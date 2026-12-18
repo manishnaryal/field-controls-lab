@@ -1,6 +1,6 @@
 # Contributing
 
-This project is currently private. Coordinate changes with the maintainer. The [rights notice](LICENSE) applies to the original work. Discuss permission before contributing or redistributing any material.
+Discuss proposed changes with the maintainer before opening a pull request. The [rights notice](LICENSE) applies to the original work. Discuss permission before contributing or redistributing any material.
 
 1. Start with the [local setup](README.md#running-locally). Use a separate browser profile or port and fictional data.
 2. For lessons, document the source, assumptions and units. Include a worked example and a test that can catch a wrong result. Explain any changes to course IDs and existing progress.
