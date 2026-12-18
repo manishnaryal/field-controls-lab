@@ -14,6 +14,8 @@
 
 Use **Node.js 26 or 24** and **npm 11 or later**. The course runs on your computer without an account, API key or environment file. Only the standalone exercises need Python or GNU Octave.
 
+Use a browser that supports [Tailwind CSS 4](https://tailwindcss.com/docs/upgrade-guide#browser-requirements). The course colors and card shadow are defined in [app/globals.css](app/globals.css). Use slash notation such as `bg-signal/10` for translucent colors.
+
 1. Clone the repository, or use **Code → Download ZIP** on GitHub and extract it into its own folder.
 
    ```sh

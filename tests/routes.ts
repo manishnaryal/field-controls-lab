@@ -124,7 +124,7 @@ async function run() {
           if (path === "/credits" || path === "/library") {
             for (const [code, s] of Object.entries(sources)) {
               assert.ok(body.includes('id="' + code + '"'), path + "#" + code);
-              const link = path === "/credits" ? s.url : "/credits#" + code;
+              const link: string = path === "/credits" ? s.url : "/credits#" + code;
               assert.ok(body.includes('href="' + link + '"'), link);
               if (path === "/credits")
                 assert.ok(body.includes(s.authors), code);

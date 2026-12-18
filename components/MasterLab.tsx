@@ -213,7 +213,7 @@ export function MasterLab({ scenario }: { scenario?: string }) {
                   type="button"
                   aria-pressed={controlTab === tab.id}
                   onClick={() => setControlTab(tab.id)}
-                  className={`rounded px-2 py-2 text-xs font-semibold ${controlTab === tab.id ? "bg-white text-ink shadow-sm" : "text-steel"}`}
+                  className={`rounded-sm px-2 py-2 text-xs font-semibold ${controlTab === tab.id ? "bg-white text-ink shadow-xs" : "text-steel"}`}
                 >
                   {tab.label}
                 </button>
@@ -373,7 +373,7 @@ export function MasterLab({ scenario }: { scenario?: string }) {
                 <select
                   value={scenarioId}
                   onChange={(event) => applyScenario(event.target.value)}
-                  className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-signal"
+                  className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-ink outline-hidden focus:border-signal"
                 >
                   {scenarioPresets.map((scenario) => (
                     <option key={scenario.id} value={scenario.id}>{scenario.name}</option>
@@ -385,7 +385,7 @@ export function MasterLab({ scenario }: { scenario?: string }) {
                 <select
                   value={params.plantType}
                   onChange={(event) => selectPlant(event.target.value as PlantType)}
-                  className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-signal"
+                  className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-ink outline-hidden focus:border-signal"
                 >
                   {plantCatalog.map((plant) => (
                     <option key={plant.id} value={plant.id}>{plant.name}</option>
@@ -397,7 +397,7 @@ export function MasterLab({ scenario }: { scenario?: string }) {
                 <select
                   value={params.controllerType}
                   onChange={(event) => selectController(event.target.value as ControllerType)}
-                  className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-signal"
+                  className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-ink outline-hidden focus:border-signal"
                 >
                   {controllerCatalog.map((controller) => (
                     <option key={controller.id} value={controller.id}>{controller.name}</option>
@@ -470,7 +470,7 @@ export function MasterLab({ scenario }: { scenario?: string }) {
                     key={tab.id}
                     type="button"
                     onClick={() => setChartView(tab.id)}
-                    className={`rounded px-3 py-1.5 text-xs font-semibold ${chartView === tab.id ? "bg-white text-ink shadow-sm" : "text-steel"}`}
+                    className={`rounded-sm px-3 py-1.5 text-xs font-semibold ${chartView === tab.id ? "bg-white text-ink shadow-xs" : "text-steel"}`}
                   >
                     {tab.label}
                   </button>
