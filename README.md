@@ -152,6 +152,8 @@ Production builds also refresh those files, the question bank and the [step resp
 
 ## Rights and participation
 
+Find the authors, editions and links behind each reading code in [Sources and credits](docs/sources.md) or [open the course credits locally](http://127.0.0.1:3000/credits). We used AI assistance in course planning, writing and development. The exercises and simulations were created for Field Controls Lab. The references identify related reading.
+
 **All rights reserved** for original software and course materials. See the [license](LICENSE) and [third-party sources and notices](THIRD_PARTY.md).
 
 Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md) before proposing changes. Report security issues [privately](SECURITY.md).

@@ -10,13 +10,17 @@
 | --- | --- | --- |
 | React, React DOM and Next.js | [React](https://github.com/facebook/react) and [Next.js](https://github.com/vercel/next.js), MIT with additional notices for bundled dependencies | Rendering and routing |
 | Inter | [Inter project](https://github.com/rsms/inter), SIL Open Font License 1.1 | Locally served variable font via Fontsource |
-| KaTeX | [KaTeX](https://github.com/KaTeX/KaTeX), MIT package with packaged maths fonts | Equations |
+| KaTeX | [KaTeX](https://github.com/KaTeX/KaTeX), MIT for the renderer. [Math font notices](docs/licenses/katex-fonts.txt) from the bundled font files, [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/) | Equations |
+| Tailwind CSS | [Tailwind Labs](https://github.com/tailwindlabs/tailwindcss/blob/v3.4.19/LICENSE), MIT | Preflight base styles and utilities in the stylesheet |
+| core-js | [Denis Pushkarev, v3.38.1](https://github.com/zloirock/core-js/blob/v3.38.1/LICENSE), [MIT notice](docs/licenses/core-js-3.38.1.txt) | Browser compatibility code bundled with Next.js |
 | Lucide React | [Lucide](https://github.com/lucide-icons/lucide), ISC with Feather portions under MIT | Interface icons |
 | Recharts and Victory vendor | [Recharts](https://github.com/recharts/recharts) and [Victory](https://github.com/FormidableLabs/victory), MIT with separate D3 notices | Interactive plots |
 | MDX, remark-math and rehype-katex | [MDX](https://github.com/mdx-js/mdx) and [remark-math](https://github.com/remarkjs/remark-math), MIT | Compiling trusted lessons |
 | Sharp and libvips | [Sharp](https://github.com/lovell/sharp) and [libvips](https://github.com/libvips/libvips), platform-dependent Apache and LGPL terms | Optional native dependencies installed by Next.js |
 
 The project uses the packages as installed. It overrides dependency resolution for PostCSS and KaTeX. For packages missing a top-level license file, the notice generator includes the React license for its client marker and upstream texts for [remark-math and rehype-katex](docs/licenses/remark-math.txt) and [Victory](docs/licenses/victory.txt). These texts come from the [remark-math repository](https://github.com/remarkjs/remark-math/blob/main/license) and [Victory v37.3.6](https://github.com/FormidableLabs/victory/blob/v37.3.6/LICENSE.txt). Upstream attributions are retained.
+
+[Preflight](https://v3.tailwindcss.com/docs/preflight) builds on [modern-normalize](https://github.com/sindresorhus/modern-normalize). Its [MIT notice](docs/licenses/modern-normalize.txt) credits Nicolas Gallagher, Jonathan Neal and Sindre Sorhus. The [core-js URL helper](https://github.com/zloirock/core-js/blob/v3.38.1/packages/core-js/internals/string-punycode-to-ascii.js) credits [Punycode.js](https://github.com/mathiasbynens/punycode.js) by Mathias Bynens. Both upstream notices are included in the generated file.
 
 The platform packages for libvips list the bundled libraries and their terms in the package README. The generator includes that notice from the installed `@img/sharp-libvips-*` package or from `@img/sharp-win32-*` on Windows. It also retains the sharp license file.
 

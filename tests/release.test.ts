@@ -1,7 +1,57 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { library, readingCodes, route } from "../lib/course";
+import { lessons } from "../lib/load-course";
+import { markdownCredit, readingCredit, sources } from "../lib/sources";
 import { emptyStudy, storageKey, studyStore } from "../lib/study-store";
+
+test("Every reading code leads to a published citation", () => {
+  const docs = readFileSync("docs/sources.md", "utf8");
+  assert.deepEqual(Object.keys(sources), Object.keys(library));
+  assert.deepEqual(readingCodes("F1 Ch. 7 · AT1 Ch. 4 · F1 Ch. 9"), [
+    "F1",
+    "AT1",
+  ]);
+  assert.throws(() => readingCodes("F1 §1 · PI99 §2"));
+  for (const [code, source] of Object.entries(sources)) {
+    assert.equal(new URL(source.url).protocol, "https:");
+    assert.ok(docs.includes(markdownCredit(code)), code);
+    if (source.further) assert.ok(docs.includes(source.further.url), code);
+  }
+});
+
+test("Downloads carry their own related reading", () => {
+  const credits = new Map(
+    lessons().map((l) => [route(l), readingCredit(l.reading)]),
+  );
+  const csv = readFileSync("public/question-bank.csv", "utf8");
+  // Quoted answers can contain follow-ups on multiple lines.
+  const rows = csv.trim().match(/^(?:"(?:[^"]|"")*",){7}"[^"]+"$/gm) ?? [];
+  assert.equal(rows.length, 211); // Header and 210 questions.
+  for (const row of rows.slice(1)) {
+    const path = row.match(/,"([^"]+)"$/)?.[1];
+    assert.ok(path && credits.has(path));
+    assert.ok(
+      row.endsWith(',"' + credits.get(path) + '","' + path + '"'),
+      path,
+    );
+  }
+  const workbook = JSON.parse(
+    readFileSync("public/practice/control-workbook.ipynb", "utf8"),
+  );
+  for (const cell of workbook.cells) {
+    if (cell.cell_type !== "markdown") continue;
+    const text = cell.source.join("");
+    const code = text.match(/^## ((?:F|AT)\d+) ·/)?.[1];
+    if (code) assert.ok(text.includes(markdownCredit(code)), code);
+  }
+  const flywheel = readFileSync("public/practice/flywheel_mpc.m", "utf8");
+  for (const code of ["AT1", "F4"]) {
+    assert.ok(flywheel.includes(sources[code].authors), code);
+    assert.ok(flywheel.includes(sources[code].url), code);
+  }
+});
 
 test("The published Lucide notice matches the installed icon library", () => {
   const notice = (file: string) =>

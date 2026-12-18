@@ -2,7 +2,7 @@ import Link from "next/link";
 import { books, bookName } from "@/lib/curriculum";
 import { studyText } from "@/lib/book-content";
 import { Block, Exercise } from "@/components/BookMath";
-export const metadata = { title: "Textbook problems | Field Controls Lab" };
+export const metadata = { title: "Practice by chapter | Field Controls Lab" };
 export default async function Problems({
   searchParams,
 }: {
@@ -15,10 +15,11 @@ export default async function Problems({
       <Link className="text-link" href="/library">
         ← Textbook curriculum
       </Link>
-      <h1>Textbook problems</h1>
+      <h1>Practice by chapter</h1>
       <p className="lede">
-        Try each problem before opening the worked solution. Correct answers and
-        self-reviewed explanations are saved in this browser.
+        Field Controls Lab created these exercises and worked solutions.
+        The chapter references point to related reading. This browser saves
+        correct answers and self-reviewed explanations.
       </p>
       <nav className="book-links" aria-label="Choose a textbook">
         {books.map((b) => (
@@ -34,6 +35,9 @@ export default async function Problems({
         ))}
       </nav>
       <h2>{bookName(current.code)}</h2>
+      <Link className="text-link" href={"/credits#" + current.code}>
+        Authors and edition →
+      </Link>
       <div className="problem-list">
         {current.units.map((u) => (
           <a key={u.id} className="row" href={"#" + u.id}>

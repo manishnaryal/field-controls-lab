@@ -12,6 +12,10 @@ export function Footer() {
           </p>
           <p className="mt-2">
             Original materials · All rights reserved.{" "}
+            <Link className="underline" href="/credits">
+              Sources and credits
+            </Link>
+            {" · "}
             <a className="underline" href="/third-party-notices.txt">
               Third-party notices
             </a>

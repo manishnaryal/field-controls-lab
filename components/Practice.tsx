@@ -56,10 +56,11 @@ export function Practice({
       <h1>Practice</h1>
       <p className="lede">
         Rehearse a technical interview, review missed concepts or diagnose a
-        machine from its response.
+        machine from its response. These practice questions were written for
+        Field Controls Lab.
       </p>
       <Link className="text-link mb-6" href="/practice/chapters">
-        Practice textbook problems with worked solutions →
+        Practice by chapter with worked solutions →
       </Link>
       <div className="tabs">
         {sorts.map((s, i) => (
@@ -125,6 +126,9 @@ export function Practice({
                 <div className="between">
                   <Link className="text-link" href={c.href}>
                     Study {c.title} →
+                  </Link>
+                  <Link className="text-link" href={c.href + "#interview"}>
+                    Related reading →
                   </Link>
                   <Queue item={c} />
                 </div>

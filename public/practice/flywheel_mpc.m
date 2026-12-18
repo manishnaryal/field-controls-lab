@@ -1,6 +1,11 @@
 function [volts, solveSeconds, exitFlag] = flywheel_mpc(input)
 % FLYWHEEL_MPC One control step for the Field Controls Lab AT1 flywheel.
 % Standalone GNU Octave example using the built-in qp solver. Simulation only.
+% Related reading for this course example:
+% AT1, ch. 7. İbrahim Beklan Küçükdemiral, Model Predictive Control:
+% From Foundations to Advanced Topics. https://zenodo.org/records/19310682
+% F4. Tyler Veness, Controls Engineering in the FIRST Robotics Competition.
+% https://github.com/calcmogul/controls-engineering-in-frc
 % input is [speed_in_radians_per_second, tick_index_starting_at_zero].
 % Add the file directory to the Octave path, then start with speed = 0.
 % Each call advances the controller by one sample of 0.02 seconds.

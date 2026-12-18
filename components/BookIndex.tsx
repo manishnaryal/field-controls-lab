@@ -93,6 +93,9 @@ export function BookIndex({
               <span className="tag">{b.code}</span>
               <h2>{bookName(b.code)}</h2>
               <p>{b.title.split(" · ")[0]}</p>
+              <Link className="text-link" href={"/credits#" + b.code}>
+                Source and edition →
+              </Link>
               <small>
                 {b.units.filter((u) => studied.includes(u.id)).length} of{" "}
                 {b.units.length} readings complete

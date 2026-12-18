@@ -130,13 +130,20 @@ export const library: Record<string, string> = {
   PI1: "Rajamani · Vehicle Dynamics and Control, 2nd ed.",
   PI2: "Ellis · Control System Design Guide, 3rd ed.",
   PI3: "Åström & Hägglund · Advanced PID Control",
-  PI4: "Texas Instruments · On-board charger functional safety application note",
-  PI5: "Isermann · Fault-Diagnosis Systems (partial copy)",
+  PI4: "Fu, You, Chen & Zhu · On-board charger functional safety (TI SFFSAY3)",
+  PI5: "Isermann · Fault-Diagnosis Systems (selected chapters)",
   PI6: "Lynch & Park · Modern Robotics",
   PI7: "Medioli & Goodwin · Practical Control System Design (Ch. 1 sample)",
   PI8: "Kuphaldt · Lessons in Industrial Instrumentation",
   PI9: "Manring & Fales · Hydraulic Control Systems, 2nd ed. (Ch. 1 sample)",
 };
+export function readingCodes(reading: string) {
+  const codes = Array.from(new Set(reading.match(/\b(?:PI|AT|F)\d+\b/g)));
+  if (!codes.length || codes.some((code) => !library[code]))
+    throw Error("Unknown reading reference in " + reading);
+  return codes;
+}
+
 export type Card = {
   q: string;
   answer: string;

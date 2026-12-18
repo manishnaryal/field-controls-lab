@@ -133,6 +133,9 @@ export default async function Reader({ params }: Props) {
             ))}
             <h3 className="mt-6">Read alongside</h3>
             <p>{library[book]}</p>
+            <Link className="text-link" href={"/credits#" + book}>
+              Source and edition →
+            </Link>
             {u.page > 0 ? (
               <LocalBook
                 key={book}

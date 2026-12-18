@@ -66,10 +66,30 @@ for (const dir of [
     }
   }
 }
+// These are shipped in CSS, font files and the legacy browser bundle.
+add("Tailwind CSS / Preflight", "node_modules/tailwindcss/LICENSE");
+add(
+  "modern-normalize (basis for Preflight)",
+  "docs/licenses/modern-normalize.txt",
+);
+add(
+  "KaTeX math fonts · SIL Open Font License 1.1",
+  "docs/licenses/katex-fonts.txt",
+);
+const polyfill = read(
+  "node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+);
+if (!polyfill.includes("core-js/blob/v3.38.1/LICENSE"))
+  throw Error("Review the core-js version and license bundled by Next.js");
+add("core-js@3.38.1 (bundled by Next.js)", "docs/licenses/core-js-3.38.1.txt");
+add(
+  "Punycode.js (basis for core-js URL conversion)",
+  "node_modules/punycode/LICENSE-MIT.txt",
+);
 const output = [
   "Field Controls Lab | Third-party notices",
   "The project rights notice does not apply to third-party components.",
-  "The inventory includes optional platforms and tools. License texts below cover installed runtime packages and bundled notices found in Next.js and Victory.",
+  "The inventory includes optional platforms and tools. Notices cover installed runtime packages, bundled components of Next.js and Victory, Tailwind CSS and KaTeX math fonts.",
   inventory.sort().join("\n"),
   ...[...notices].map(
     ([terms, labels]) => labels.sort().join("\n") + "\n\n" + terms,

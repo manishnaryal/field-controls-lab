@@ -43,7 +43,7 @@ jobs:
       - run: npm run build
       - run: npm run test:routes
       - name: Confirm reproducible downloads and documentation
-        run: git diff --exit-code -- docs/curriculum-coverage.md public/practice public/question-bank.csv public/step-response.svg package.json package-lock.json
+        run: git diff --exit-code -- docs/curriculum-coverage.md docs/sources.md public/practice public/question-bank.csv public/step-response.svg package.json package-lock.json
 
   # Branch protection requires this exact job name for both runtime versions.
   verify:
