@@ -313,10 +313,6 @@ function deterministicNoise(index: number) {
   return (x - Math.floor(x) - 0.5) * 2;
 }
 
-function getPlantMeta(plantType: PlantType) {
-  return plantCatalog.find((plant) => plant.id === plantType) ?? plantCatalog[0];
-}
-
 export function runRealWorldPidSimulation(params: SimulationParams): SimulationSample[] {
   const dt = DEFAULT_DT;
   const profileDelay = params.plantType === "timeDelay" || params.plantType === "canNetworked" ? 0.14 : 0;
@@ -334,7 +330,6 @@ export function runRealWorldPidSimulation(params: SimulationParams): SimulationS
   let estimatedOmega = 0;
   let integral = 0;
   let previousError = 0;
-  let mode = "auto";
 
   for (let i = 0; i <= steps; i += 1) {
     const time = i * dt;
@@ -373,6 +368,7 @@ export function runRealWorldPidSimulation(params: SimulationParams): SimulationS
     const fuzzyCommand = computeFuzzyCommand(error, derivative, params.saturation);
     const rlCommand = computeRlDemoPolicy(error, derivative, load, params.saturation);
 
+    let mode: SimulationSample["mode"];
     if (params.controllerType === "stateMachine") {
       if (time < 0.25) {
         mode = "standby";

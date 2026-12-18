@@ -1,10 +1,17 @@
-import nextVitals from "eslint-config-next/core-web-vitals";
+import js from "@eslint/js";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+import { defineConfig, globalIgnores } from "eslint/config";
 
-const eslintConfig = [
-  ...nextVitals,
+export default defineConfig(
+  globalIgnores([".next/**", "out/**", "build/**", "tmp/**", "next-env.d.ts"]),
   {
-    ignores: [".next/**", "node_modules/**","tmp/**"]
-  }
-];
-
-export default eslintConfig;
+    files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+  },
+  {
+    files: ["**/*.{ts,tsx,mts,cts}"],
+    extends: [tseslint.configs.recommended],
+  },
+);
