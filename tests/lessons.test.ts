@@ -159,7 +159,7 @@ test("Bode magnitude and phase at the corner, resonance, gain and pure delay", (
 test("Foundations teaches a worked calculation, a labelled table and a new question with reasoning in each lesson", () => {
   const prompts = new Set<string>();
   const track = lessons().filter((l) => l.module.startsWith("F-"));
-  assert.equal(track.length, 31);
+  assert.equal(track.length, 46);
   for (const l of track) {
     const [, , math, example, reflection] = lessonParts(l.body);
     assert.match(math.source, /\$\$\n[^$]+\n\$\$/, l.id);
@@ -250,4 +250,69 @@ test("Kalman variance and weight examples use a consistent first sample and fixe
     lessonLabs["f-d-7"].run(4, 6).metrics.map(([, s]) => +s),
     [0.6, 12, 2.4],
   );
+});
+
+test("Each later lesson can revisit an appropriate prerequisite", () => {
+  const all = lessons(),
+    topics = all.filter((l) => l.module === "F-0");
+  const later = all.filter((l) => l.module !== "F-0").map((l) => l.id);
+  assert.equal(topics.length, 15);
+  assert.deepEqual(
+    topics.map((t) => t.order),
+    Array.from({ length: 15 }, (_, i) => i + 1),
+  );
+  assert.deepEqual(
+    new Set(topics.flatMap((l) => l.applications ?? [])),
+    new Set(later),
+  );
+  for (const topic of topics) {
+    assert.ok(topic.applications && topic.applications.length >= 2, topic.id);
+    assert.equal(
+      topic.applications.length,
+      new Set(topic.applications).size,
+      topic.id,
+    );
+  }
+});
+test("Prerequisite sliders reproduce the numerical examples", () => {
+  const expected = [
+    [3, 50, 60],
+    [1.5, 12, 30],
+    [14.715, 1.386, 4.159],
+    [40, 69.282, 1.047],
+    [200, 90, 1.414],
+    [10, 2, 7],
+    [0.5, 2, 9.81],
+    [0.5, 0.926, 0.025],
+    [2, 0.2, 16, 8],
+    [2000, 0.2, 400],
+    [9, 4, -1, -4],
+    [9, 3.75, 2.003],
+    [0.75, 1.5, 0.5, 2],
+    [11, 1, 1.414],
+    [4, 3, 34, 2],
+  ];
+  expected.forEach((values, i) => {
+    const lab = lessonLabs["f-0-" + (i + 1)];
+    assert.deepEqual(
+      lab.run(...lab.knobs.map((k) => k[4])).metrics.map(([, v]) => +v),
+      values,
+      lab.title,
+    );
+  });
+});
+test("Energy, motor power and piston power balance across the plotted ranges", () => {
+  const near = (x: number, y: number) => assert.ok(Math.abs(x - y) < 1e-8);
+  for (const damping of [0, 1, 12]) {
+    const [spring, motion, total, heat] = lessonLabs["f-0-8"].run(10, damping)
+      .plots[0].lines;
+    for (let i = 0; i < spring.length; i++) {
+      near(spring[i] + motion[i] + heat[i], 0.5);
+      if (i) assert.ok(total[i] <= total[i - 1] + 1e-8);
+    }
+  }
+  const [supply, loss, shaft] = lessonLabs["f-0-9"].run(80, 2).plots[0].lines;
+  supply.forEach((power, i) => near(power, loss[i] + shaft[i]));
+  const [force, speed] = lessonLabs["f-0-10"].run(2, 12, 10).plots;
+  force.lines[0].forEach((f, i) => near(f * speed.lines[0][i], 400));
 });

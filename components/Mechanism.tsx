@@ -11,6 +11,297 @@ export function Mechanism({
   values: number[];
 }) {
   const [a, b, c, d] = values;
+  if (name === "f-0-1") {
+    const top = 188 - a * 1.5,
+      voltage = round(b + a * c);
+    return (
+      <svg
+        className="lesson-chart drawing"
+        viewBox="0 0 460 222"
+        role="img"
+        aria-label={
+          "A tank at " + a + " cm. The sensor shows " + voltage + " volts."
+        }
+      >
+        <path d="M80 28V190H222V28" stroke={ink} strokeWidth="4" fill="white" />
+        <rect x="82" y={top} width="138" height={188 - top} fill="#b5d9ff" />
+        {[0, 25, 50, 75, 100].map((h) => (
+          <g key={h} transform={"translate(0 " + (188 - h * 1.5) + ")"}>
+            <text x="59" y="5" fontSize="14" textAnchor="end" fill={ink}>
+              {h}
+            </text>
+            <path d="M65 0H78" stroke={ink} strokeWidth="2" />
+          </g>
+        ))}
+        <text x="36" y="20" fontSize="14" fill={ink}>
+          cm
+        </text>
+        <path d={"M82 " + top + "h138"} stroke={blue} strokeWidth="3" />
+        <path
+          d={"M222 " + top + "H251V75H278"}
+          stroke={blue}
+          strokeDasharray="5 4"
+          strokeWidth="2"
+          fill="none"
+        />
+        <circle cx="222" cy={top} r="5" fill={blue} />
+        <rect x="278" y="40" width="161" height="76" rx="10" fill="#163759" />
+        <text x="358" y="66" fill="#b3dbfa" fontSize="14" textAnchor="middle">
+          Gauge reading
+        </text>
+        <text
+          x="358"
+          y="98"
+          fill="white"
+          fontWeight="650"
+          fontSize="25"
+          textAnchor="middle"
+        >
+          {voltage} V
+        </text>
+        <text x="358" y="151" textAnchor="middle" fontSize="16" fill={ink}>
+          Empty at {b} V
+        </text>
+        <text
+          x="358"
+          y="179"
+          textAnchor="middle"
+          fontSize="16"
+          fontWeight="650"
+          fill={blue}
+        >
+          Height {a} cm
+        </text>
+      </svg>
+    );
+  }
+  if (name === "f-0-4") {
+    const angle = (b * Math.PI) / 180,
+      x = a * Math.cos(angle),
+      y = a * Math.sin(angle),
+      tx = 230 + 1.7 * x,
+      ty = 196 - 1.7 * y;
+    return (
+      <svg
+        className="lesson-chart drawing"
+        viewBox="0 0 460 250"
+        role="img"
+        aria-label={
+          "Arm at " +
+          b +
+          " degrees. Horizontal reach " +
+          round(x, 1) +
+          " cm and height " +
+          round(y, 1) +
+          " cm."
+        }
+      >
+        <path
+          d="M28 196H432M230 12V206"
+          fill="none"
+          stroke="#92a9c4"
+          strokeWidth="1.5"
+        />
+        <text x="436" y="200" fill={ink}>
+          x
+        </text>
+        <text x="240" y="20" fill={ink}>
+          y
+        </text>
+        <path
+          d={
+            "M" +
+            (230 - 1.7 * a) +
+            " 196a" +
+            1.7 * a +
+            " " +
+            1.7 * a +
+            " 0 0 1 " +
+            3.4 * a +
+            " 0"
+          }
+          stroke="#a4c1e9"
+          fill="none"
+          strokeDasharray="5 4"
+        />
+        <line
+          x1="230"
+          x2={tx}
+          y1="196"
+          y2="196"
+          stroke={blue}
+          strokeWidth="4"
+        />
+        <line x1={tx} x2={tx} y1="196" y2={ty} stroke={green} strokeWidth="4" />
+        <line
+          x1="230"
+          x2={tx}
+          y1="196"
+          y2={ty}
+          stroke={ink}
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+        <circle
+          cx="230"
+          cy="196"
+          r="10"
+          fill="white"
+          stroke={ink}
+          strokeWidth="4"
+        />
+        <circle
+          cx={tx}
+          cy={ty}
+          r="6"
+          fill="#e97625"
+          stroke="white"
+          strokeWidth="2"
+        />
+        <g fontSize="16" fontWeight="600" textAnchor="middle">
+          <text x="93" y="231" fill={blue}>
+            x = {round(x, 1)} cm
+          </text>
+          <text x="230" y="231" fill={ink}>
+            {b}°
+          </text>
+          <text x="365" y="231" fill={green}>
+            y = {round(y, 1)} cm
+          </text>
+        </g>
+      </svg>
+    );
+  }
+  if (name === "f-0-5") {
+    const phase = (2 * Math.PI * a * b) / 1000,
+      dx = 72 * Math.cos(phase),
+      dy = 72 * Math.sin(phase);
+    return (
+      <svg
+        className="lesson-chart drawing"
+        viewBox="0 0 460 210"
+        role="img"
+        aria-label={
+          "Two unit arrows with a lag of " +
+          round((phase * 180) / Math.PI) +
+          " degrees. The green line shows their sum."
+        }
+      >
+        <g transform="translate(125 105)">
+          <circle r="72" fill="white" stroke="#b9cde4" strokeWidth="2" />
+          <path d="M-94 0H161M0 -90V90" stroke="#b9cde4" />
+          <path
+            d={"M72 0l" + dx + " " + dy + "h-72"}
+            fill="none"
+            stroke={ink}
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+          />
+          {(
+            [
+              [72, 0, blue],
+              [dx, dy, orange],
+              [72 + dx, dy, green],
+            ] as const
+          ).map(([x, y, color]) => (
+            <g key={color} stroke={color} fill={color}>
+              <line x1="0" y1="0" x2={x} y2={y} strokeWidth="3.5" />
+              <circle cx={x} cy={y} r="4" />
+            </g>
+          ))}
+        </g>
+        <g fontSize="16" fontWeight="600">
+          <text x="292" y="59" fill={blue}>
+            Reference · 1
+          </text>
+          <text x="292" y="90" fill={orange}>
+            Lag · {round((phase * 180) / Math.PI, 1)}°
+          </text>
+          <text x="292" y="121" fill={green}>
+            Sum · {round(2 * Math.abs(Math.cos(phase / 2)), 2)}
+          </text>
+        </g>
+      </svg>
+    );
+  }
+  if (name === "f-0-6") {
+    return (
+      <svg
+        className="lesson-chart drawing"
+        viewBox="0 0 460 226"
+        role="img"
+        aria-label={
+          "Trolley of mass " +
+          c +
+          " kilograms. Push right " +
+          a +
+          " newtons, resistance left " +
+          b +
+          " newtons. Weight and support balance."
+        }
+      >
+        <path d="M165 141H295" stroke="#9bb1c8" strokeWidth="3" />
+        {[203, 257].map((x) => (
+          <circle key={x} cx={x} cy="130" r="10" fill={ink} />
+        ))}
+        <rect
+          x="186"
+          y="78"
+          width="88"
+          height="45"
+          rx="8"
+          fill="#d5e6ff"
+          stroke={ink}
+          strokeWidth="2"
+        />
+        <g textAnchor="middle" fontSize="16" fontWeight="600">
+          <text x="230" y="106" fill={ink}>
+            {c} kg
+          </text>
+          <text x="89" y="84" fill={orange}>
+            Resistance {b} N
+          </text>
+          <text x="369" y="84" fill={blue}>
+            Push {a} N
+          </text>
+          <text x="230" y="22" fill={green}>
+            Support {round(c * 9.81, 1)} N
+          </text>
+          <text x="230" y="214" fill={ink}>
+            Weight {round(c * 9.81, 1)} N
+          </text>
+        </g>
+        <path
+          d="M230 74V33m-6 8 6-8 6 8"
+          fill="none"
+          stroke={green}
+          strokeWidth="3"
+        />
+        <path
+          d="M230 144V190m-6 -8 6 8 6 -8"
+          fill="none"
+          stroke={ink}
+          strokeWidth="3"
+        />
+        {a > 0 && (
+          <path
+            d={"M280 103h" + a * 5 + "m-5 -5 5 5 -5 5"}
+            stroke={blue}
+            strokeWidth="3"
+            fill="none"
+          />
+        )}
+        {b > 0 && (
+          <path
+            d={"M180 103h" + -b * 5 + "m5 -5 -5 5 5 5"}
+            stroke={orange}
+            strokeWidth="3"
+            fill="none"
+          />
+        )}
+      </svg>
+    );
+  }
   if (name === "pi-a-1") {
     const angle = (b * Math.PI) / 180,
       r = a / Math.tan(angle),

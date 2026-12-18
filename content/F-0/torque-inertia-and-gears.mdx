@@ -1,0 +1,80 @@
+---
+order: 7
+title: "Torque, inertia and gears"
+minutes: 15
+model: "f-0-7"
+reading: "F4 §6.2"
+formula: "τ = rF sin θ,  Στ = Jα"
+problem: "Why is the end of a long spanner a better place to push than the end near the nut?"
+intuition: "Use the perpendicular lever arm to calculate torque and inertia to predict the change in spin."
+objectives: ["Use the perpendicular lever arm to calculate torque and inertia to predict the change in spin.","Compare the turning effect of a force at two distances from the same shaft."]
+note: "Use the perpendicular distance to the force line. A radial pull gives zero turning effect."
+field: "Compare the turning effect of a force at two distances from the same shaft."
+prompt: "Move a mass along the arm and watch the required torque change."
+tex: "\\tau=rF\\sin\\theta,\\qquad \\sum\\tau=J\\alpha"
+bridges: "motor.1 adaptive.3"
+applications: ["modeling-with-odes","root-locus","disturbance-rejection","dynamic-bicycle-model","motion-feedforward","r6","r8"]
+challenge: {"q":"A perpendicular 10 N force acts 0.3 m from the pivot. Which force at 0.6 m gives the same torque?","answer":"5 N","distractor":"20 N","why":"Both combinations give 3 N·m.","alt":"10 N"}
+cards: [{"q":"What does an ideal 3 to 1 speed reduction do to output torque?","answer":"Triples it","distractor":"Divides it by three","why":"Output speed falls to a third while power is conserved in an ideal gear pair."},{"q":"What happens to a point mass’s inertia when its distance from the axis doubles?","answer":"It quadruples.","distractor":"It doubles.","why":"The contribution is proportional to the square of the distance."}]
+---
+
+## Why the end of a spanner matters
+
+Imagine a tight nut at the centre of a spanner. Push sideways near the nut. Now use the same force at the far end. The second push turns the nut more easily. Finally push straight along the handle toward the nut. Even a strong force in that direction gives no turning effect.
+
+The turning effect of a force is **torque**. Choose an axis first, then choose which way of turning counts as positive. A robot arm, a bicycle pedal and a steering wheel all use the same rule.
+
+## Find the effective part of the push
+
+Draw a line from the pivot to the point where the force acts. Its length is $r$. Let $\theta$ be the angle between that line and the force. The sideways part of the force is $F\sin\theta$. Multiply that by $r$ to find torque.
+
+$$
+\tau=rF\sin\theta
+$$
+
+At right angles the sine is one. A 20 N force at 0.30 m gives 6 N·m. At 30 degrees only half the push helps, so torque falls to 3 N·m.
+
+You can also extend the force into a long straight line. The shortest distance from the pivot to that line is the perpendicular lever arm. Multiply that distance by the full force. This method is useful when gravity pulls straight down on a tilted arm.
+
+## Work out how hard the load is to spin
+
+A point mass at distance $r$ contributes $mr^2$ to rotational inertia $J$. Why the square? When an arm turns with angular speed $\omega$, its tip speed is $r\omega$. Move the mass twice as far out and it must travel twice as fast for the same spin.
+
+Substitute the tip speed into the energy of motion. The square of the speed introduces a square of the distance.
+
+$$
+\tfrac12 m(r\omega)^2=\tfrac12(mr^2)\omega^2
+$$
+
+Add all the inertia contributions about the shaft. To change angular speed at rate $\alpha$, the motor needs net torque $J\alpha$. Equal motor and opposing torques give zero angular acceleration. An arm can still be turning.
+
+## Size the torque for a rotating arm
+
+A horizontal arm rotates about a vertical shaft on a table. A 2 kg payload sits 0.5 m from the shaft. Ignore the arm's own inertia and bearing losses. Gravity acts along the shaft, so it supplies no turning torque about that axis.
+
+We want angular acceleration of 4 rad/s². First find $J=2(0.5)^2=0.5$ kg·m². Then multiply by four to get 2 N·m.
+
+<table className="worked-values">
+  <caption>Same mass and angular acceleration</caption>
+  <thead>
+    <tr><th scope="col">Radius</th><th scope="col">Inertia (kg·m²)</th><th scope="col">Required torque</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0.25 m</th><td>0.125</td><td>0.5 N·m</td></tr>
+    <tr><th scope="row">0.50 m</th><td>0.50</td><td>2 N·m</td></tr>
+    <tr><th scope="row">1.00 m</th><td>2.00</td><td>8 N·m</td></tr>
+  </tbody>
+</table>
+
+An ideal reduction gear can trade speed for torque. A motor gear with 12 teeth driving one with 36 teeth gives one output turn for three input turns. The same tooth force acts at three times the radius, so output torque triples. Real gears lose some energy to friction.
+
+## Compare turning with holding
+
+In the lab, move the load outward. Compare the torque needed for acceleration on the table with the torque needed to hold the same arm horizontal about a different, horizontal hinge. The first grows with radius squared. The second grows in direct proportion to radius.
+
+<details className="reasoning">
+  <summary>How much torque holds the 2 kg payload half a metre from a horizontal hinge?</summary>
+
+The payload weighs $2(9.81)=19.62$ N. With the arm horizontal, gravity acts at right angles. Multiply by 0.5 m to get 9.81 N·m. The motor must oppose this torque even when the arm is stationary.
+
+</details>

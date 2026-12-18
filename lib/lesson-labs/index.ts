@@ -1,3 +1,4 @@
+import { prerequisites } from "./prerequisites";
 import { foundations } from "./foundations";
 import { digitalLessons } from "./digital";
 import { advanced } from "./advanced";
@@ -5,6 +6,7 @@ import { motion } from "./motion";
 import { industrial } from "./industrial";
 import type { Experiment } from "./graph";
 export const lessonLabs: Record<string, Experiment> = {
+  ...prerequisites,
   ...foundations,
   ...digitalLessons,
   ...advanced,

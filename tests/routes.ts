@@ -53,8 +53,8 @@ async function run() {
       else assert.match(text, /function .*flywheel_mpc/);
     }
     const search = await (await fetch(root + "/api/search")).json();
-    // 101 formulas, 134 lesson interview cards and 46 standalone bank questions.
-    assert.equal(search.length, 281 + studyHits().length);
+    // 116 formulas, 164 lesson interview cards and 46 standalone bank questions.
+    assert.equal(search.length, 326 + studyHits().length);
     for (let i = 0; i < paths.length; i += 4)
       await Promise.all(
         paths.slice(i, i + 4).map(async (path) => {
@@ -72,7 +72,7 @@ async function run() {
                 body.includes("module-quiz"),
               path,
             );
-          if (path.split("/").length === 4 && path.startsWith("/course/"))
+          if (path.split("/").length === 4 && path.startsWith("/course/")) {
             assert.ok(
               body.includes('id="interview"') &&
                 body.includes('id="lab"') &&
@@ -83,7 +83,65 @@ async function run() {
                 body.includes('type="number"'),
               path,
             );
-          if (/^\/course\/F-[A-D]\//.test(path)) {
+            const course = modules.find((m) => m.id === path.split("/")[2])!;
+            const outline = body.match(
+              /<nav aria-label="Lesson sections">([\s\S]*?)<\/nav>/,
+            )?.[1];
+            const menu = body.match(
+              /<nav aria-label="Module lessons">([\s\S]*?)<\/nav>/,
+            )?.[1];
+            assert.ok(outline && menu, path);
+            const sections = Array.from(
+              body.matchAll(
+                /<section class="lesson-section [^"]+" id="([^"]+)"/g,
+              ),
+              (m) => m[1],
+            );
+            const links = Array.from(
+              outline.matchAll(/href="#([^"]+)"/g),
+              (m) => m[1],
+            );
+            assert.ok(sections.length > 0, path);
+            assert.deepEqual(links, sections, path);
+            assert.ok(
+              body.includes('id="lesson-links"') &&
+                body.indexOf('id="lesson-links"') < body.indexOf("<article>"),
+              path,
+            );
+            for (const lesson of course.lessons)
+              assert.ok(
+                menu.includes('href="' + route(lesson) + '"'),
+                path + " missing " + lesson.title,
+              );
+            assert.ok(menu.includes('aria-current="page"'), path);
+            if (course.id === "F-0") {
+              const topic = lessons().find((l) => route(l) === path)!;
+              assert.ok(
+                body.includes("Where you’ll use this in the course"),
+                path,
+              );
+              for (const target of lessons().filter((l) =>
+                topic.applications?.includes(l.id),
+              ))
+                assert.ok(
+                  body.includes('href="' + route(target) + '"'),
+                  path + " → " + target.id,
+                );
+            } else {
+              assert.ok(
+                body.includes('aria-label="Review prerequisites"'),
+                path,
+              );
+              for (const topic of lessons().filter((l) =>
+                l.applications?.includes(path.split("/").at(-1)!),
+              ))
+                assert.ok(
+                  body.includes('href="' + route(topic) + '"'),
+                  path + " → " + topic.id,
+                );
+            }
+          }
+          if (/^\/course\/F-[0A-D]\//.test(path)) {
             for (const marker of [
               'id="principle"',
               'id="math"',

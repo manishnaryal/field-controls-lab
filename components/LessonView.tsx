@@ -17,9 +17,11 @@ import {
   type CourseModule,
   type Lesson,
 } from "@/lib/course";
+import { isTemplateCard } from "@/lib/question-bank";
 import { Checks, Calculation } from "./Checks";
 import { useStudy, save } from "./progress";
 import { Widget } from "./Widget";
+import { LessonNavigation } from "./LessonNavigation";
 import { Typeset } from "./Equation";
 import type { lessonReading } from "@/lib/lesson-reading";
 
@@ -28,11 +30,13 @@ export function LessonView({
   modules,
   parts,
   readings,
+  relatedIds,
 }: {
   l: Lesson;
   modules: CourseModule[];
   parts: { title: string; text: ReactNode }[];
   readings: ReturnType<typeof lessonReading>;
+  relatedIds: string[];
 }) {
   const { done, revision } = useStudy();
   const m = modules.find((x) => x.id === l.module)!,
@@ -44,6 +48,10 @@ export function LessonView({
   }, [l.id]);
   const book = l.reading.split(" ")[0];
   const foundations = l.module.startsWith("F-");
+  const refresher = l.module === "F-0";
+  const related = modules
+    .flatMap((m) => m.lessons)
+    .filter((lesson) => relatedIds.includes(lesson.id));
   const [open, principle] = parts;
   const [idea, example, reflection] = parts.slice(foundations ? 2 : 1);
   const lab = {
@@ -119,17 +127,35 @@ export function LessonView({
         <>
           <Calculation l={l} />
           <p>{l.field}</p>
-          <div className="actions">
-            <Link className="text-link" href={scenario(l.module)}>
-              <FlaskConical size={17} />
-              Open Master Lab
-            </Link>
-            {l.id === "r8" && (
-              <Link className="text-link" href="/course/PI-C/anti-windup">
-                PI-C · Anti-windup
+          {refresher ? (
+            <details className="applications">
+              <summary>Where you’ll use this in the course</summary>
+              {related.map((topic) => (
+                <Link
+                  key={topic.id}
+                  className="row"
+                  href={route(topic)}
+                  prefetch={false}
+                >
+                  <span className="tag">{num(topic)}</span>
+                  {topic.title}
+                  <ChevronRight size={16} />
+                </Link>
+              ))}
+            </details>
+          ) : (
+            <div className="actions">
+              <Link className="text-link" href={scenario(l.module)}>
+                <FlaskConical size={17} />
+                Open Master Lab
               </Link>
-            )}
-          </div>
+              {l.id === "r8" && (
+                <Link className="text-link" href="/course/PI-C/anti-windup">
+                  PI-C · Anti-windup
+                </Link>
+              )}
+            </div>
+          )}
         </>
       ),
     },
@@ -157,7 +183,7 @@ export function LessonView({
               {l.reading} · {library[book]}
             </Link>
             {l.cards
-              .filter((_, i) => i !== 1)
+              .filter((c) => !isTemplateCard(c.q))
               .map((c) => (
                 <details key={c.q}>
                   <summary>{c.q}</summary>
@@ -194,6 +220,13 @@ export function LessonView({
         {num(l)}
       </div>
       <div className="two-col">
+        <LessonNavigation
+          sections={blocks}
+          course={m}
+          lessonId={l.id}
+          review={refresher ? [] : related}
+          quiz={quiz}
+        />
         <article>
           <div className="between">
             <span className="meta">
@@ -245,6 +278,7 @@ export function LessonView({
               key={b.id}
               className={"lesson-section learn-" + b.id}
               id={b.id}
+              tabIndex={-1}
             >
               <h2>{b.name}</h2>
               {b.body}
@@ -270,24 +304,6 @@ export function LessonView({
             </Link>
           </div>
         </article>
-        <aside>
-          <div className="surface sticky-card">
-            <h3>In this lesson</h3>
-            {blocks.map((b, i) => (
-              <a className="row" href={"#" + b.id} key={b.id}>
-                <span className="muted">{String(i + 1).padStart(2, "0")}</span>
-                {b.short}
-              </a>
-            ))}
-            <Link href={"/course/" + m.id} className="text-link mt-5">
-              All module lessons <ArrowRight size={16} />
-            </Link>
-            <Link className="row" href={quiz}>
-              Module quiz · {m.lessons.length} questions{" "}
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-        </aside>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -20,6 +20,12 @@ import {
 } from "@/lib/course";
 import { Checks, Calculation } from "./Checks";
 import { useStudy, Ring, percent } from "./progress";
+const refresherGroups: Record<number, string> = {
+  1: "Maths for measurements and graphs",
+  6: "Physics of moving machines",
+  11: "Models, data and decisions",
+};
+
 export function ModuleView({
   moduleInfo: m,
   studies,
@@ -64,6 +70,11 @@ export function ModuleView({
               Cheat sheet
             </Link>
           </div>
+          {m.id === "F-0" && (
+            <Link className="text-link mt-4" href="/course/F-A">
+              Go straight to Classical control <ArrowRight size={16} />
+            </Link>
+          )}
           <div className="tabs" id="module-quiz">
             {["Lessons", "Problem set", "Module quiz"].map((v, i) => (
               <button
@@ -78,21 +89,28 @@ export function ModuleView({
           <div className="surface">
             {step === 0 ? (
               data.map((l) => (
-                <Link key={l.id} className="row" href={route(l)}>
-                  {done.includes(l.id) ? (
-                    <CheckCircle2 color="#059375" size={18} />
-                  ) : (
-                    <Circle size={17} color="#a4b2c7" />
+                <Fragment key={l.id}>
+                  {m.id === "F-0" && refresherGroups[l.order] && (
+                    <h3 className="refresher-group">
+                      {refresherGroups[l.order]}
+                    </h3>
                   )}
-                  <span className="muted">
-                    {m.id === "PI-E"
-                      ? num(l)
-                      : String(l.order).padStart(2, "0")}
-                  </span>
-                  {l.title}
-                  <small>{l.minutes} min</small>
-                  <ChevronRight />
-                </Link>
+                  <Link className="row" href={route(l)}>
+                    {done.includes(l.id) ? (
+                      <CheckCircle2 color="#059375" size={18} />
+                    ) : (
+                      <Circle size={17} color="#a4b2c7" />
+                    )}
+                    <span className="muted">
+                      {m.id === "PI-E"
+                        ? num(l)
+                        : String(l.order).padStart(2, "0")}
+                    </span>
+                    {l.title}
+                    <small>{l.minutes} min</small>
+                    <ChevronRight />
+                  </Link>
+                </Fragment>
               ))
             ) : step === 1 ? (
               data.map((l) => (

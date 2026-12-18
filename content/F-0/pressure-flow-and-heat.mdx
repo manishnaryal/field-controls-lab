@@ -1,0 +1,88 @@
+---
+order: 10
+title: "Pressure, flow and heat"
+minutes: 15
+model: "f-0-10"
+reading: "F2 Ch. 2"
+formula: "F = Δp A,  v = Q/A"
+problem: "Why can the same pump move a wide piston slowly but push a heavy load?"
+intuition: "Use conservation of volume and energy to explain pressure, flow and temperature changes."
+objectives: ["Use conservation of volume and energy to explain pressure, flow and temperature changes.","Double the piston area and compare the changes in force and speed."]
+note: "Use square metres for area with pascals and cubic metres per second for flow with metres per second."
+field: "Double the piston area and compare the changes in force and speed."
+prompt: "Hold the supply flow steady while comparing two cylinder sizes."
+tex: "F=\\Delta p\\,A,\\qquad v=Q/A"
+bridges: "models.2 feedback.3"
+applications: ["the-laplace-transform","zoh-and-tustin-discretization","valve-flow-equation","cylinder-model","deadband-and-hysteresis","pressure-and-load","shared-pump-flow","hydraulic-position-control"]
+challenge: {"q":"A tank receives 6 L/min and drains 4 L/min. How much water is added in three minutes?","answer":"6 L","distractor":"18 L","why":"Net inflow is 2 L/min for three minutes.","alt":"30 L"}
+cards: [{"q":"What changes when piston area doubles at fixed pressure difference and flow?","answer":"Force doubles and speed halves.","distractor":"Both double.","why":"More area gives more force and also needs more volume for each metre moved."},{"q":"What happens to stored heat energy when heating and heat loss balance?","answer":"It stays constant.","distractor":"It falls at the full heat-loss rate.","why":"Equal incoming and outgoing power give zero net change in stored energy."}]
+---
+
+## Two syringes and a surprising trade
+
+Imagine two frictionless syringes filled with water, one narrow and one wide. Push the same small volume of water into each. Which plunger travels farther? Picture the extra water as a short cylinder. A narrow cylinder must be longer to contain the same volume.
+
+Now imagine equal pressure differences across the two plungers. Each square centimetre feels the same push. The wide plunger has more square centimetres, so it produces more force. These two observations explain the trade between force and speed in hydraulic machines.
+
+## Change volume and area into speed
+
+Pressure is force divided by area. One pascal means one newton per square metre. The effective pressure difference $\Delta p$ on equal opposing areas gives a net force $F=\Delta p A$. On a real cylinder with unequal faces, calculate the two pressure forces separately and subtract.
+
+Flow $Q$ is volume per unit time. When a piston moves a distance $\Delta x$, it sweeps out volume $A\Delta x$. Divide by the time interval.
+
+$$
+Q=A\frac{\Delta x}{\Delta t}=Av
+$$
+
+This assumes the liquid barely compresses and none leaks away. A valve can restrict the flow. A pressure difference can exist even when a closed valve allows no flow.
+
+## Use the same balance for water and heat
+
+Start with any stored quantity. Add what came in and subtract what went out. A tank receiving six litres per minute while losing four gains two litres each minute. Divide net flow by the tank's horizontal area to find how quickly the level rises.
+
+$$
+A_{\rm tank}\frac{dh}{dt}=Q_{\rm in}-Q_{\rm out}
+$$
+
+Now imagine a heater warming water. The stored quantity is energy. A mass $m$ needs $mc$ joules for each degree of temperature rise, where $c$ is the specific heat capacity. Incoming electrical power and outgoing heat loss are both measured in watts.
+
+$$
+mc\frac{dT}{dt}=P_{\rm in}-P_{\rm loss}
+$$
+
+For 1 kg of water with $c\approx4200$ J per kilogram per degree, a net 210 W gives $210/4200=0.05$ degree per second. If heat loss grows as the water gets hotter, the temperature curve gradually flattens.
+
+## Compare two piston sizes
+
+Take a pressure difference of 2 MPa, meaning two million pascals. Use a flow of 12 litres per minute. One litre is 0.001 cubic metre. Divide by 60 to change minutes to seconds.
+
+$$
+Q=\frac{12(0.001)}{60}=0.0002\,\mathrm{m^3/s}
+$$
+
+A square centimetre is $0.01\times0.01=0.0001$ square metre. An area of 10 cm² is therefore 0.001 m². Multiply by pressure for force and divide flow by area for speed.
+
+<table className="worked-values">
+  <caption>Same pressure and flow, different pistons</caption>
+  <thead>
+    <tr><th scope="col">Area</th><th scope="col">Ideal force</th><th scope="col">Speed</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">5 cm²</th><td>1000 N</td><td>0.40 m/s</td></tr>
+    <tr><th scope="row">10 cm²</th><td>2000 N</td><td>0.20 m/s</td></tr>
+    <tr><th scope="row">20 cm²</th><td>4000 N</td><td>0.10 m/s</td></tr>
+  </tbody>
+</table>
+
+Multiply force by speed in each row. All give 400 W. The hydraulic input is also $\Delta p Q=400$ W. This is the ideal power balance. A real machine loses some power in the pump, lines and seals.
+
+## Separate the pressure knob from the flow knob
+
+In the lab, double pressure while keeping flow fixed. Compare the force and speed graphs. Restore pressure and double flow. The experiment treats the two supplies as independently adjustable so you can see which quantity enters each equation.
+
+<details className="reasoning">
+  <summary>A cylinder must move twice as fast at the same force and piston area. What else must double?</summary>
+
+The flow must double because $Q=Av$. The pressure difference can stay the same because area and force are unchanged. The useful power $Fv$ also doubles. A pump with a fixed power limit may be unable to supply both demands.
+
+</details>

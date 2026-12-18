@@ -59,7 +59,6 @@
   .study .two-col {
     grid-template-columns: minmax(0, 1fr);
   }
-  .course-reader .lesson-section,
   .book-part,
   #module-quiz {
     scroll-margin-top: 103px;
@@ -166,9 +165,161 @@
   font-weight: 450;
   margin-top: 4px;
 }
-.lesson-section,
 #module-quiz {
   scroll-margin-top: 90px;
+}
+
+@media (min-width: 821px) {
+  .course-reader .two-col {
+    grid-template-columns: clamp(238px, 25%, 288px) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+  }
+}
+.course-reader .lesson-nav {
+  position: sticky;
+  top: 98px;
+  align-self: start;
+  z-index: 10;
+}
+.lesson-nav-panel,
+.lesson-nav-toggle {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+.lesson-nav-panel {
+  padding: 16px 12px;
+  max-height: calc(100dvh - 118px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d4e4 transparent;
+}
+.lesson-nav-toggle {
+  display: none;
+}
+.lesson-nav nav + nav {
+  margin-top: 15px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.lesson-nav h2,
+.lesson-nav h2 a,
+.lesson-nav-quiz,
+.lesson-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lesson-nav h2 {
+  margin: 0 10px 9px;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+}
+.lesson-nav h2 svg,
+.lesson-nav-quiz {
+  color: var(--accent);
+}
+.lesson-nav h2 a,
+.lesson-nav-quiz {
+  justify-content: space-between;
+  width: 100%;
+}
+.lesson-nav-link,
+.lesson-nav-quiz {
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-weight: 530;
+}
+.lesson-nav-link {
+  color: #40536f;
+  align-items: baseline;
+}
+.lesson-nav-link span {
+  min-width: 18px;
+  color: #64748b;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.lesson-nav-link svg {
+  margin-left: auto;
+  align-self: center;
+  color: #00846c;
+}
+.lesson-nav svg {
+  flex-shrink: 0;
+}
+.lesson-nav-link:hover,
+.lesson-nav-quiz:hover {
+  color: var(--accent);
+  background: #f4f7fb;
+}
+.lesson-nav-link[aria-current] {
+  color: var(--accent);
+  background: var(--pale);
+  font-weight: 650;
+}
+.lesson-nav-link[aria-current] span {
+  color: inherit;
+}
+.lesson-nav-link[aria-current="location"] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.lesson-nav h2 a:hover {
+  color: var(--accent);
+}
+.lesson-nav-quiz {
+  margin-top: 6px;
+}
+@media (max-width: 820px) {
+  .course-reader .lesson-nav {
+    top: 103px;
+  }
+  .course-reader .lesson-section {
+    scroll-margin-top: 44px;
+  }
+  .lesson-nav-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--accent);
+    font-weight: 630;
+  }
+  .lesson-nav-toggle span {
+    margin-left: auto;
+    font-weight: 500;
+    color: #40536f;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lesson-nav-toggle[aria-expanded="true"] svg:last-child {
+    transform: rotate(180deg);
+  }
+  .lesson-nav-toggle[aria-expanded="false"] + .lesson-nav-panel {
+    display: none;
+  }
+  .lesson-nav-panel {
+    position: absolute;
+    inset: calc(100% + 6px) 0 auto;
+    max-height: max(100px, calc(100dvh - 246px));
+    box-shadow: 0 12px 32px #132f5926;
+  }
+  .lesson-nav-link,
+  .lesson-nav-quiz {
+    font-size: 14px;
+    min-height: 44px;
+    padding-block: 12px;
+  }
 }
 .lesson-chart {
   display: block;
@@ -343,4 +494,29 @@
 .course-reader .reasoning p {
   margin-top: 14px;
   line-height: 1.75;
+}
+
+.lesson-nav details.review-links {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.lesson-nav .review-links summary {
+  margin: 0 10px;
+  color: var(--blue);
+  font-size: 14px;
+}
+.lesson-nav .review-links[open] summary {
+  margin-bottom: 6px;
+}
+.study h3.refresher-group {
+  font-size: 16px;
+  color: #174985;
+  margin: 28px 5px 4px;
+}
+.study h3.refresher-group:first-child {
+  margin-top: 0;
+}
+.study .applications .tag {
+  white-space: nowrap;
 }

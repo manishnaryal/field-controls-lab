@@ -1,0 +1,86 @@
+---
+order: 2
+title: "Graphs, slopes and areas"
+minutes: 15
+model: "f-0-2"
+reading: "F4 §2.1"
+formula: "a = Δv/Δt,   Δx = ∫v dt"
+problem: "Can a rider be moving fast at the very instant their acceleration is zero?"
+intuition: "Read a slope as a rate of change and an area as a total built up over time."
+objectives: ["Read a slope as a rate of change and an area as a total built up over time.","Estimate the distance travelled by splitting a speed graph into triangles and rectangles."]
+note: "Check the vertical axis first. Area under velocity gives displacement, while area under acceleration gives a velocity change."
+field: "Estimate the distance travelled by splitting a speed graph into triangles and rectangles."
+prompt: "Compare constant speed with a rising speed that ends at the same value."
+tex: "a_{\\rm avg}=\\frac{\\Delta v}{\\Delta t},\\qquad \\Delta x=\\int v\\,dt"
+bridges: "implementation.3 limits.1"
+applications: ["steady-state-error-and-system-type","pid-fundamentals","the-bode-integral","digital-pid-implementation","local-linearization","feedback-linearization","derivative-kick-and-filtering","sensor-plausibility","r7"]
+challenge: {"q":"Speed rises evenly from 2 to 6 m/s in 3 s. How far does the cart travel?","answer":"12 m","distractor":"18 m","why":"The average speed is 4 m/s, so three seconds cover 12 m.","alt":"6 m"}
+cards: [{"q":"A graph of position against time is flat. What is the velocity?","answer":"Zero","distractor":"Constant and positive","why":"A flat position graph has zero slope."},{"q":"What does a negative area under a velocity graph mean?","answer":"A displacement in the negative direction.","distractor":"Time moved backwards.","why":"Signed velocity tells which way each part of the trip went."}]
+---
+
+## Three graphs of one bicycle ride
+
+A cyclist starts from rest and reaches 6 m/s in four seconds. She then holds that speed for three seconds. Draw time along the bottom of a page. What goes up the side? That choice completely changes the story the line tells.
+
+A **position** graph records where she is relative to a starting mark. A **velocity** graph records how quickly and in which direction her position changes. An **acceleration** graph records how quickly velocity changes. Let forward be positive. A negative velocity means she is travelling back toward the start.
+
+## Read the steepness with a ruler
+
+On the velocity graph draw a straight line from zero at the start to six at four seconds. Trace across four squares and up six. Divide the vertical change by the horizontal change. This is the slope. The triangle symbol $\Delta$ means final value minus initial value.
+
+$$
+\frac{\Delta v}{\Delta t}=\frac{6-0}{4-0}=1.5\,\mathrm{m/s^2}
+$$
+
+Every second she adds 1.5 m/s to her velocity. After four seconds draw a horizontal line at six. The cyclist is moving quickly while acceleration is zero. On a position graph those same three seconds appear as a steep straight climb.
+
+For a curved graph, draw a line through two nearby points. Move them closer together. The slope you approach at one instant is a **derivative**. Read $dv/dt$ and $\dot v$ as two ways to write the same instantaneous acceleration.
+
+## Add thin strips to recover the journey
+
+At a constant velocity of 6 m/s over three seconds the cyclist travels $6\times3=18$ m. On a velocity graph that is a rectangle. Its height gives metres per second, and its width gives seconds. The seconds cancel.
+
+For changing velocity, replace the curve with many narrow rectangles. Each one contributes about $v_i\Delta t$ metres, where $i$ counts the rectangles. The capital Greek sigma $\sum$ means add them.
+
+$$
+\Delta x\approx\sum_i v_i\Delta t
+$$
+
+Make the strips thinner. Their signed total approaches the **integral**, written with a long S. Area below zero subtracts from displacement. For total distance, count each strip positively.
+
+The ideas undo each other. The slope of position gives velocity. Adding the signed area under velocity gives the change in position. You still need the starting position to find the final one.
+
+## Check the area with simple shapes
+
+For the first four seconds the area is a triangle, exactly half a rectangle of the same width and height. The next three seconds form a rectangle.
+
+$$
+\Delta x=\tfrac12(4)(6)+3(6)=30\,\mathrm{m}
+$$
+
+<table className="worked-values">
+  <caption>Reading the trip at three instants</caption>
+  <thead>
+    <tr><th scope="col">Time</th><th scope="col">Velocity</th><th scope="col">Distance so far</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">2 s</th><td>3 m/s</td><td>3 m</td></tr>
+    <tr><th scope="row">4 s</th><td>6 m/s</td><td>12 m</td></tr>
+    <tr><th scope="row">7 s</th><td>6 m/s</td><td>30 m</td></tr>
+  </tbody>
+</table>
+
+Halfway through the acceleration the cyclist has covered only one quarter of the first 12 metres. Early seconds count less because she is moving slowly. Compare with a cyclist already doing 6 m/s at the start. In the same four seconds that cyclist covers 24 metres.
+
+On the lab's lower graph, watch how the line gets steeper as the bicycle speeds up. The slope there equals the height of the upper graph at the same time.
+
+## Read a trip backwards
+
+Keep the final speed at six and vary the time taken to reach it. A longer ramp means gentler acceleration. The distance covered during the ramp increases. Explain how both statements can be true using a triangle.
+
+<details className="reasoning">
+  <summary>After riding 30 m forward she comes back at 3 m/s for four seconds. What are her displacement and total distance?</summary>
+
+Coming back adds a signed area of $-3\times4=-12$ metres. Her displacement from the start is $30-12=18$ metres. The tyres travelled $30+12=42$ metres in all. A position sensor and a distance counter can therefore disagree while both work correctly.
+
+</details>

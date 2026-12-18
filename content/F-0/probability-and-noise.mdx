@@ -1,0 +1,80 @@
+---
+order: 14
+title: "Probability, averages and noise"
+minutes: 20
+model: "f-0-14"
+reading: "F5 Notebook 03"
+formula: "μ = Σx/N,   σ² = Σ(x−μ)²/N"
+problem: "How can a sensor be correct on average and still give a poor reading every time?"
+intuition: "Separate a constant bias from random scatter and use probability to weigh uncertain evidence."
+objectives: ["Separate a constant bias from random scatter and use probability to weigh uncertain evidence.","Compare repeated measurements of a fixed target before trusting a moving measurement."]
+note: "Variance has squared units. Standard deviation is its square root and has the original units."
+field: "Compare repeated measurements of a fixed target before trusting a moving measurement."
+prompt: "Change the bias and spread separately on the same set of readings."
+tex: "\\mu=\\frac{\\sum x_i}{N},\\qquad \\sigma^2=\\frac{\\sum(x_i-\\mu)^2}{N}"
+bridges: "belief.3 belief.5"
+applications: ["controllability-and-observability","the-kalman-filter","tuning-q-and-r","ekf-and-ukf","sensor-fusion","lqg-control","model-order-selection","model-validation","noise-and-filtering","fault-types","residual-based-detection","sensor-plausibility","failure-modes-and-effects-analysis","functional-safety-concepts","r10"]
+challenge: {"q":"Errors of −3 m and +3 m are equally likely. What is their variance?","answer":"9 m²","distractor":"0 m²","why":"The mean is zero and both squared errors are nine.","alt":"3 m²"}
+cards: [{"q":"All readings miss a fixed target by 2 m in the same direction. What is the main error?","answer":"Bias","distractor":"Random scatter","why":"A consistent offset can remain even if repeated readings agree perfectly."},{"q":"Why square deviations when measuring scatter?","answer":"To prevent positive and negative departures from cancelling.","distractor":"To turn them into percentages.","why":"Every squared distance is nonnegative."}]
+---
+
+## Two sensors enter a measuring contest
+
+Place a target exactly 10 m away. Sensor A reads 12 m every time. Sensor B alternates between 9 m and 11 m. Which is better? The answer depends on whether you care about the centre of many readings or the spread of a single one.
+
+Sensor A is consistent but always two metres high. This steady offset is **bias**. Sensor B has the correct centre but scatters around it. Random scatter is often called measurement noise. A useful test checks both. Keep the physical target fixed while comparing the instruments.
+
+## Describe the centre and the spread
+
+For a list of $N$ readings, add them and divide by $N$. The result is the mean $\mu$. For B, the mean of 9, 11, 9 and 11 is 10. Subtract this mean from each value. The deviations are −1, +1, −1 and +1.
+
+Adding the deviations gives zero. To keep their sizes from cancelling, square each one. Their average is the **variance**, one square metre. Take the square root to get the **standard deviation** $\sigma$ of one metre.
+
+These equations describe the full set of equally weighted outcomes in our example. When using a small random sample to estimate an unknown population variance, you will often see division by $N-1$ instead.
+
+## Give each possible result a weight
+
+Probability runs from zero to one. If a reading of 9 occurs three quarters of the time and 11 occurs one quarter, an ordinary halfway point is misleading. Multiply each value by its probability and add. This weighted average is the expected value.
+
+$$
+0.75(9)+0.25(11)=9.5
+$$
+
+A bell-shaped Gaussian model uses a mean and a standard deviation. Values near the centre are more likely than distant ones. For this model about 68% of the readings lie within one standard deviation of the mean. Do not assume every kind of error has this shape.
+
+If two sensors make the same mistakes together, their errors are correlated. A shared timing fault can move both readings in the same direction. A simple measure called covariance averages the product of the two deviations. Independent errors have zero covariance when their variances are finite. Copying one reading provides no new evidence.
+
+## Check accuracy against the true mark
+
+Take a third sensor whose errors relative to 10 m are 0, 2, 0 and 2 m. Its mean error is +1 m. Subtract that bias and the remaining deviations are −1, +1, −1 and +1. Its variance is 1 m².
+
+Another useful score is the root mean square error, or RMSE. Square the errors relative to the **true mark**, average them and take the square root.
+
+$$
+\mathrm{RMSE}=\sqrt{\frac{0+4+0+4}{4}}=\sqrt2\,\mathrm m
+$$
+
+<table className="worked-values">
+  <caption>Four readings from the same fixed target</caption>
+  <thead>
+    <tr><th scope="col">Readings (m)</th><th scope="col">Bias</th><th scope="col">Standard deviation</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">12, 12, 12, 12</th><td>+2 m</td><td>0 m</td></tr>
+    <tr><th scope="row">9, 11, 9, 11</th><td>0 m</td><td>1 m</td></tr>
+    <tr><th scope="row">10, 12, 10, 12</th><td>+1 m</td><td>1 m</td></tr>
+  </tbody>
+</table>
+
+For these examples the squared RMSE equals bias squared plus variance. Compare the last two rows. They have identical spread and different accuracy.
+
+## Update a belief after seeing a clue
+
+Set the lab's bias to one and spread to one. Reduce scatter without changing bias. Check where the readings gather. Then consider a different uncertainty question. How much does an alarm tell you about the likely cause?
+
+<details className="reasoning">
+  <summary>Of 100 test runs, 10 had a fault. A sensor flagged eight faulty runs and nine healthy runs. What fraction of alarms indicated a fault?</summary>
+
+Count the flagged runs first. There were $8+9=17$ alarms. Eight indicated a fault, so the fraction is $8/17$, about 47%. Catching eight of ten faults answers a different question. Updating the original chance of a fault using an observation is the central idea of Bayesian reasoning.
+
+</details>

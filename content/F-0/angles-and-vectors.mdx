@@ -1,0 +1,89 @@
+---
+order: 4
+title: "Angles, triangles and vectors"
+minutes: 20
+model: "f-0-4"
+reading: "F1 §4.2"
+formula: "x = L cos θ,  y = L sin θ"
+problem: "How does a robot turn an arm length and an angle into the location of its tip?"
+intuition: "Resolve a length into horizontal and vertical components and reconstruct it with Pythagoras."
+objectives: ["Resolve a length into horizontal and vertical components and reconstruct it with Pythagoras.","Check the tip of a rotating arm at zero, ninety and one hundred eighty degrees."]
+note: "Measure the angle from the chosen reference axis and check whether the calculator expects degrees or radians."
+field: "Check the tip of a rotating arm at zero, ninety and one hundred eighty degrees."
+prompt: "Change the arm length and read both projections as the angle changes."
+tex: "x=L\\cos\\theta,\\qquad y=L\\sin\\theta"
+bridges: "feedback.5 directions.2"
+applications: ["kinematic-bicycle-model","tire-slip-and-forces","lateral-control","preview-and-feedforward","r2","r3","r4","r5","r9"]
+challenge: {"q":"A robot moves 3 m east and 4 m north. How far is it from the start?","answer":"5 m","distractor":"7 m","why":"The straight separation is the hypotenuse of a 3–4–5 triangle.","alt":"1 m"}
+cards: [{"q":"At 90 degrees above horizontal, what is the horizontal reach of a straight arm?","answer":"Zero","distractor":"The entire arm length","why":"The arm points straight up, so its horizontal projection vanishes."},{"q":"Why does the horizontal part become negative past 90 degrees?","answer":"The tip moves left of the pivot.","distractor":"The arm becomes shorter.","why":"A component includes direction even when the length stays positive."}]
+---
+
+## Give a robot directions it can use
+
+You are guiding a robot across a tiled floor. “Move five metres” leaves your partner wondering which way to go. “Move three metres east and four metres north” gives the robot a destination. Mark the start at the origin. Draw east as positive $x$ and north as positive $y$.
+
+A **scalar** has a size, like the length of a cable. A **vector** has size and direction. Draw an arrow from the starting point to the destination. Its two components are the signed lengths of its shadows on the axes. A robot arm uses the same geometry even if its tip never touches a tile.
+
+## Connect the arrow to a right triangle
+
+Complete the triangle with the two shadows. Its longest side, opposite the right angle, is the hypotenuse. Pythagoras gives the length of the arrow.
+
+$$
+L=\sqrt{x^2+y^2}=\sqrt{3^2+4^2}=5\,\mathrm m
+$$
+
+Measure the angle $\theta$ counterclockwise from the positive horizontal axis. The horizontal side touches the angle and is called adjacent. The vertical side is opposite. Sine, cosine and tangent are names for ratios of these sides.
+
+$$
+\cos\theta=\frac{x}{L},\quad \sin\theta=\frac{y}{L},\quad \tan\theta=\frac{y}{x}
+$$
+
+For this triangle the tangent is $4/3$. In degree mode, inverse tangent gives $53.13^\circ$. If the arrow points left, check the signs of both components. A calculator function called atan2 uses both signs to choose the correct part of the circle.
+
+## Choose degrees or radians
+
+One complete turn measures 360 degrees. It also sweeps an arc of length $2\pi L$ for an arm of length $L$. Dividing arc length by radius gives the angle in **radians**. A complete turn is therefore $2\pi$ radians.
+
+$$
+60^\circ\times\frac{\pi}{180^\circ}=\frac{\pi}{3}\ \mathrm{rad}
+$$
+
+To get the position from an angle, multiply each of the first two ratios above by $L$. Cosine gives the horizontal share. Sine gives the vertical share. At 90 degrees the horizontal share is zero and the full length points upward.
+
+When you add two movements, add their horizontal parts together and their vertical parts together. That is also how a two-link arm finds the location of its hand.
+
+## Reach over a box
+
+A robot has an 80 cm straight arm. A box stands 60 cm high. Can the tip reach a point directly above the far edge at 40 cm horizontally from the pivot? Assume both heights use the pivot as zero.
+
+At 60 degrees above horizontal, $\cos60^\circ=0.5$ and $\sin60^\circ\approx0.866$. Multiply each by 80.
+
+$$
+x=40\,\mathrm{cm},\qquad y\approx69.3\,\mathrm{cm}
+$$
+
+<table className="worked-values">
+  <caption>Tip coordinates relative to the pivot</caption>
+  <thead>
+    <tr><th scope="col">Angle</th><th scope="col">Horizontal (cm)</th><th scope="col">Vertical (cm)</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0°</th><td>80</td><td>0</td></tr>
+    <tr><th scope="row">60°</th><td>40</td><td>69.3</td></tr>
+    <tr><th scope="row">90°</th><td>0</td><td>80</td></tr>
+    <tr><th scope="row">120°</th><td>−40</td><td>69.3</td></tr>
+  </tbody>
+</table>
+
+The tip clears the corner by 9.3 cm. This only checks the tip at one pose. A real motion plan must also check the whole arm along its path. Notice how the last row has the same height as 60 degrees but reaches to the other side.
+
+## Turn the arm through half a circle
+
+Use the lab's angle axis to compare both projections. Find where the two curves meet while both coordinates are positive. Try a longer arm. The angle at which they meet stays the same because both projections scale by the same factor.
+
+<details className="reasoning">
+  <summary>An arm has horizontal reach −30 cm and height 40 cm. How long is it and which way is it pointing?</summary>
+
+Squaring removes the sign when we find length. The result is $\sqrt{900+1600}=50$ cm. The negative horizontal component puts the tip left of the pivot. The positive height puts it above. Its angle from the positive horizontal axis is about 126.9 degrees.
+
+</details>

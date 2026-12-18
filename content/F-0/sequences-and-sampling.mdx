@@ -1,0 +1,89 @@
+---
+order: 12
+title: "Sequences, sums and sampling"
+minutes: 15
+model: "f-0-12"
+reading: "F2 Ch. 3"
+formula: "xₖ = x₀ pᵏ,  Tₛ = 1/fₛ"
+problem: "A computer sees one reading every 20 milliseconds. How can it predict the next one?"
+intuition: "Use a recurrence to calculate individual samples and a geometric sum to count their total effect."
+objectives: ["Use a recurrence to calculate individual samples and a geometric sum to count their total effect.","Compare repeated multiplication with the power formula at the same tick."]
+note: "Count intervals from the first reading. Sample zero is already present before any updates."
+field: "Compare repeated multiplication with the power formula at the same tick."
+prompt: "Try positive and negative multipliers of the same size."
+tex: "x_k=x_0p^k,\\qquad T_s=1/f_s"
+bridges: "transforms.3 sampling.2"
+applications: ["sampling-and-aliasing","zero-order-hold","the-z-transform","zoh-and-tustin-discretization","digital-pid-implementation","choosing-sample-time","delay-and-jitter","luenberger-observers","horizon-and-tuning","explicit-and-online-mpc","experiment-design-and-excitation","least-squares-and-arx","smith-predictor","degraded-modes-and-state-machines"]
+challenge: {"q":"A gap starts at 16. Each update keeps half. What remains after three updates?","answer":"2","distractor":"4","why":"The values after the three updates are 8, 4 and 2.","alt":"8"}
+cards: [{"q":"What does a multiplier of −0.8 do to successive gaps?","answer":"Alternates the sign and shrinks their size.","distractor":"Always makes the size grow.","why":"Its magnitude is less than one and its sign is negative."},{"q":"Five samples are recorded at 20 ms intervals. How long from the first to the last?","answer":"80 ms","distractor":"100 ms","why":"Five readings have four gaps between them."}]
+---
+
+## Number the photographs before doing any maths
+
+Imagine photographing a rolling ball every 20 milliseconds. The camera saves a list of positions. The first photo is taken at time zero. Label it $x_0$. The next is $x_1$, and the fifth is $x_4$. A subscript is the position in the list.
+
+One second contains 1000 milliseconds. Divide by 20 to get 50 intervals in one second. The sample rate is $f_s=50$ Hz and the period is $T_s=0.020$ s. The time of photo $k$ is $kT_s$. To include both ends of a one-second recording you need 51 photos.
+
+## Write one instruction you can repeat
+
+Suppose a motor closes half its remaining gap on each visit. If the old gap is 16 mm, the new one is 8 mm. On the next visit it becomes 4 mm. Write a rule for the next gap in terms of the current one.
+
+$$
+x_{k+1}=p x_k
+$$
+
+This is a recurrence. The multiplier $p$ is 0.5 here. Starting at $x_0$ and using the rule three times gives $p(p(px_0))=p^3x_0$. After $k$ updates the gap is $x_0p^k$.
+
+For a negative multiplier the sign switches every time. A size below one shrinks the gap, a size above one grows it. At exactly −1 the answer flips forever between two equal and opposite values. These are patterns worth recognising in a digital control graph.
+
+## Add a list without writing every term
+
+Now a tiny constant disturbance adds $u$ millimetres at every update. The new rule is $x_{k+1}=px_k+u$. From zero the first three values are $u$, $pu+u$ and $p^2u+pu+u$. Older contributions have been multiplied more times.
+
+Call the sum of the first $n$ powers $S_n$. Write it twice, once with every term multiplied by $p$.
+
+$$
+S_n=1+p+p^2+\cdots+p^{n-1}
+$$
+
+$$
+pS_n=p+p^2+\cdots+p^n
+$$
+
+Subtract the second line from the first. The middle terms disappear. Divide by $1-p$ if $p$ differs from one.
+
+$$
+S_n=\frac{1-p^n}{1-p}
+$$
+
+For a multiplier of one, just count the $n$ identical contributions. This is how a digital controller can remember a long history with one stored number.
+
+## Follow a gap tick by tick
+
+Start with 16 mm and a 20 ms clock. Compare $p=0.5$ with $p=-0.5$ and zero added disturbance. The two columns differ in direction but have equal sizes.
+
+<table className="worked-values">
+  <caption>Two correction rules on the same clock</caption>
+  <thead>
+    <tr><th scope="col">Time</th><th scope="col">Positive half</th><th scope="col">Negative half</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0 ms</th><td>16 mm</td><td>16 mm</td></tr>
+    <tr><th scope="row">20 ms</th><td>8 mm</td><td>−8 mm</td></tr>
+    <tr><th scope="row">40 ms</th><td>4 mm</td><td>4 mm</td></tr>
+    <tr><th scope="row">60 ms</th><td>2 mm</td><td>−2 mm</td></tr>
+  </tbody>
+</table>
+
+Now add 1 mm at each update with $p=0.5$. The new values are 9, 5.5 and 3.75 mm. Long after starting, the gap approaches a value that repeats unchanged. Call it $g$ and solve $g=0.5g+1$. The answer is 2 mm. Substitute it into the rule to check.
+
+## Separate changes in the rule from changes in time
+
+Try adding a disturbance, then remove it. Compare the two curves. A faster clock with the same multiplier would squeeze this graph into less physical time. For a real object with fixed decay rate $\alpha$, the multiplier itself changes to $e^{-\alpha T_s}$ when the clock changes.
+
+<details className="reasoning">
+  <summary>Can a 50 Hz camera tell a stationary wheel from one making 50 turns per second using a single painted dot?</summary>
+
+At each new picture the second wheel has completed exactly one more turn. Both dots land in the same place. Faster sampling can reveal the missing movement. This ambiguity is called aliasing, and it matters before you trust a sequence of measurements.
+
+</details>

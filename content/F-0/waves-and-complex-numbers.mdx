@@ -1,0 +1,85 @@
+---
+order: 5
+title: "Waves, phase and complex numbers"
+minutes: 20
+model: "f-0-5"
+reading: "F1 §9.6"
+formula: "T = 1/f,  phase lag = 360 f Δt"
+problem: "Two tuning forks vibrate at the same frequency. Why can their sounds reinforce or cancel?"
+intuition: "Describe a repeating wave by its amplitude, frequency and phase, then represent it with a rotating arrow."
+objectives: ["Describe a repeating wave by its amplitude, frequency and phase, then represent it with a rotating arrow.","Compare the time between peaks with the duration of one cycle."]
+note: "Convert delay into seconds when the frequency is in hertz. A late signal has negative phase relative to the reference."
+field: "Compare the time between peaks with the duration of one cycle."
+prompt: "Move the delay until two waves cancel."
+tex: "T=1/f,\\qquad \\phi_{\\rm lag}=360^\\circ f\\Delta t"
+bridges: "frequency.2 frequency.3"
+applications: ["poles-and-zeros","bode-plots","nyquist-and-stability-margins","lead-and-lag-compensation","sensitivity-and-complementary-sensitivity","cascade-control","zero-order-hold","delay-and-jitter","describing-functions-and-limit-cycles","uncertainty-models","h-infinity-intuition","frequency-response-identification","servo-loop-structure","frequency-domain-tuning","smith-predictor"]
+challenge: {"q":"A 4 Hz wave arrives 0.0625 s late. What fraction of a cycle has passed?","answer":"One quarter","distractor":"One half","why":"The period is 0.25 s. Divide the delay by that period.","alt":"One full cycle"}
+cards: [{"q":"What does multiplying a complex number by j do to its arrow?","answer":"Rotates it 90 degrees counterclockwise","distractor":"Doubles its length","why":"The point (x,y) becomes (−y,x), which is a quarter turn."},{"q":"What angle separates matching waves that are half a cycle apart?","answer":"180 degrees","distractor":"90 degrees","why":"A complete cycle is 360 degrees."}]
+---
+
+## Two waves arrive at the same microphone
+
+Picture a loudspeaker cone moving forward and backward. Air pressure at a microphone rises and falls around its usual value. A second speaker plays the same tone. If both pressure peaks arrive together, the swings add. If a peak meets an equal dip, they cancel at that spot.
+
+Three numbers describe a simple repeating wave. **Amplitude** is the height above the middle at a peak. **Frequency** counts complete cycles per second in hertz. **Phase** tells us where in a cycle the wave is compared with a reference.
+
+## Make a wave from a spinning arrow
+
+Imagine a marker on the rim of a bicycle wheel. Follow only its height relative to the axle. As the wheel turns steadily, the marker rises, slows near the top, drops through the middle and repeats. Its vertical shadow is a sine wave.
+
+If the wheel turns $f$ times per second it completes $2\pi f$ radians each second. Call this angular frequency $\omega$. For a radius $A$, starting at the right edge, the vertical coordinate is
+
+$$
+y(t)=A\sin(\omega t),\qquad \omega=2\pi f
+$$
+
+Mark two neighbouring peaks. Their time separation is the period $T$. Four cycles in one second means each cycle lasts $1/4$ second. At one frequency a late arrival can be described either as a time or as a fraction of a turn.
+
+## Keep both shadows with a complex number
+
+The horizontal shadow is $A\cos\theta$ and the vertical shadow is $A\sin\theta$. Write an arrow with those two components as $x+jy$. The letter $j$ marks the vertical component. Electrical engineers use it because $i$ often means current.
+
+Multiplying by $j$ rotates the arrow a quarter turn counterclockwise. Start at 1, turn once to $j$, turn again to −1. That explains the unusual rule $j^2=-1$. A number of the form $3+4j$ has length $\sqrt{3^2+4^2}=5$.
+
+$$
+e^{j\theta}=\cos\theta+j\sin\theta
+$$
+
+This is Euler's formula, a compact way of writing a unit arrow at angle $\theta$ in radians. Multiplying two such arrows adds their angles because the exponents add. That is why a timing shift can be represented by multiplication.
+
+To convert a delay $\Delta t$ to an angle, multiply by cycles per second, then by 360 degrees per cycle. A lag appears with a minus sign on a phase graph.
+
+## Cancel a tone with a short delay
+
+Take a 5 Hz wave with amplitude one. Its period is $1/5=0.2$ s, or 200 ms. Delay the second wave by 50 ms. The delay is one quarter of the period.
+
+$$
+360^\circ(5)(0.050)=90^\circ
+$$
+
+<table className="worked-values">
+  <caption>Two equal waves at one point</caption>
+  <thead>
+    <tr><th scope="col">Delay</th><th scope="col">Lag</th><th scope="col">Amplitude of their sum</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0 ms</th><td>0°</td><td>2</td></tr>
+    <tr><th scope="row">50 ms</th><td>90°</td><td>1.414</td></tr>
+    <tr><th scope="row">100 ms</th><td>180°</td><td>0</td></tr>
+    <tr><th scope="row">200 ms</th><td>360°</td><td>2</td></tr>
+  </tbody>
+</table>
+
+At 90 degrees the two arrows form a right angle. Pythagoras gives a sum length of $\sqrt{1^2+1^2}=\sqrt2$. At 180 degrees they point in opposite directions. The zero in the table assumes equal amplitudes and an exact half-turn delay.
+
+## Change the frequency while the delay stays fixed
+
+Find cancellation with a delay of 100 ms at 5 Hz. Keep that delay and double the frequency. Watch the sum. The same arrival time difference now represents a whole cycle. A controller that works beautifully at one rhythm can behave very differently at another.
+
+<details className="reasoning">
+  <summary>If two waves are half a turn apart but have amplitudes 3 and 2, how much remains?</summary>
+
+Their arrows point in opposite directions, so the larger one wins by $3-2=1$. The remaining wave has amplitude one and follows the phase of the larger wave. Exact cancellation also requires matching heights.
+
+</details>

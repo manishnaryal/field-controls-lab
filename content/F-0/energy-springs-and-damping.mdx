@@ -1,0 +1,84 @@
+---
+order: 8
+title: "Energy, power and vibration"
+minutes: 20
+model: "f-0-8"
+reading: "F1 §5.4"
+formula: "E = ½mv² + ½kx²"
+problem: "Where does a spring’s energy go as a bouncing platform comes to rest?"
+intuition: "Follow energy between motion and stretch and calculate the power needed to move a load."
+objectives: ["Follow energy between motion and stretch and calculate the power needed to move a load.","Add kinetic and spring energies at the same instant to see how much mechanical energy remains."]
+note: "A spring stores energy. A damper converts mechanical energy into heat."
+field: "Add kinetic and spring energies at the same instant to see how much mechanical energy remains."
+prompt: "Turn damping off, then restore it and follow the energy curves."
+tex: "E=\\tfrac12 mv^2+\\tfrac12 kx^2"
+bridges: "response.2 models.3"
+applications: ["first-and-second-order-responses","phase-plane-analysis","lyapunov-stability","describing-functions-and-limit-cycles","resonance-and-notch-filters","commissioning-a-motion-loop"]
+challenge: {"q":"The speed of a cart doubles at the same mass. What happens to its kinetic energy?","answer":"Four times as large","distractor":"Two times as large","why":"Kinetic energy contains speed squared.","alt":"Half as large"}
+cards: [{"q":"Where is a free spring’s stored energy greatest?","answer":"At maximum stretch or compression","distractor":"At its relaxed length","why":"Spring energy is proportional to the square of the displacement."},{"q":"How much useful power does lifting 60 joules in three seconds require on average?","answer":"20 W","distractor":"180 W","why":"A watt is one joule each second."}]
+---
+
+## Follow a bouncing platform
+
+A small camera platform sits on a spring. Push it down a few centimetres and hold it still. The platform has no speed, yet you know it will move when released. Where is the ability to move stored?
+
+Your push did **work** on the spring. The stretched or compressed spring stores energy. Release the platform and the spring gives that energy back as motion. A damper converts some of this mechanical energy into heat. Following the energy helps us understand both the bounce and the gradual return to rest.
+
+## Connect force, work and power
+
+Work measures energy transferred by a force through a distance. For a constant force along the motion, multiply force by distance. One joule is one newton acting through one metre. A force at right angles to the movement does no work on that movement.
+
+$$
+W=Fd\cos\theta,\qquad P_{\rm avg}=\frac{W}{\Delta t}
+$$
+
+Power is the rate of transferring energy. Moving 60 joules in three seconds takes an average of 20 watts. The same job in one second needs 60 watts. For straight motion at speed $v$ with force along it, power is $Fv$. For rotation the matching product is torque times angular speed, $\tau\omega$.
+
+Raising mass $m$ through vertical height $h$ adds gravitational energy $mgh$. In the spring example measure movement from the loaded balance position, where spring force already supports the camera's weight.
+
+## Build the energy equation from two areas
+
+A spring of stiffness $k$ needs a force $kx$ to hold it a distance $x$ from its balance point. Draw force against distance. The straight line forms a triangle. Its area is the work required to move slowly from zero to $x$.
+
+$$
+E_{\rm spring}=\tfrac12 x(kx)
+$$
+
+For motion, imagine a constant force accelerating a mass from rest. The distance travelled is average speed times time, $vt/2$. The force is $mv/t$. Multiply them to get kinetic energy.
+
+$$
+E_{\rm motion}=\frac{mv}{t}\frac{vt}{2}=\tfrac12 mv^2
+$$
+
+An ideal spring and mass exchange these two forms of energy. For a damper that resists with force $-cv$, the power removed is $cv^2$. Squaring makes the loss positive whichever way the platform moves.
+
+## Predict the fastest point of the swing
+
+Use a 1 kg platform and a spring with stiffness 100 N/m. Pull it 0.10 m from balance and release from rest. The starting energy is $100(0.10)^2/2=0.50$ J. First imagine no damping.
+
+<table className="worked-values">
+  <caption>One trip toward the centre with no losses</caption>
+  <thead>
+    <tr><th scope="col">Displacement</th><th scope="col">Spring energy</th><th scope="col">Kinetic energy</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">10 cm</th><td>0.50 J</td><td>0 J</td></tr>
+    <tr><th scope="row">8 cm</th><td>0.32 J</td><td>0.18 J</td></tr>
+    <tr><th scope="row">0 cm</th><td>0 J</td><td>0.50 J</td></tr>
+  </tbody>
+</table>
+
+At the centre all 0.50 J is kinetic. Solve $\tfrac12(1)v^2=0.50$ to get a speed of 1 m/s. At 8 cm the speed is $\sqrt{2(0.18)/1}=0.60$ m/s.
+
+The natural angular frequency is $\sqrt{k/m}=10$ rad/s, about 1.59 cycles per second. Repeated pushes timed to the motion can build large swings. This is resonance. Damping limits how much energy accumulates.
+
+## Track the total as the platform settles
+
+Set damping to zero. Watch the sum while the spring and motion curves trade places. Increase damping and see where the missing energy appears. Try doubling the release distance before looking at the new vertical scale.
+
+<details className="reasoning">
+  <summary>Why does the platform keep moving at the centre even when the spring’s extra force is zero?</summary>
+
+The spring has already transferred energy into motion. At the centre the platform has speed and therefore momentum. It keeps going, stretches the spring in the opposite direction and slows as the spring takes energy back.
+
+</details>

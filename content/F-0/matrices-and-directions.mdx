@@ -1,0 +1,80 @@
+---
+order: 13
+title: "Matrices and simultaneous equations"
+minutes: 20
+model: "f-0-13"
+reading: "F1 §6.2"
+formula: "y = Ax,   det A = ad − bc"
+problem: "Two motors lift one platform. Which pair of commands raises it without tilting it?"
+intuition: "Read a matrix row as an equation and check whether two controls can act independently."
+objectives: ["Read a matrix row as an equation and check whether two controls can act independently.","Try equal commands and opposite commands to identify two independent motions."]
+note: "For a two-by-two matrix, a zero determinant means that the two columns cannot cover every output direction."
+field: "Try equal commands and opposite commands to identify two independent motions."
+prompt: "Bring the coupling toward one and see which direction becomes hard to move."
+tex: "y=Ax,\\qquad \\det A=ad-bc"
+bridges: "response.4 directions.1"
+applications: ["state-space-models","controllability-and-observability","luenberger-observers","pole-placement","lqg-control","mimo-transfer-matrices","interaction-and-the-rga","singular-values","uncertainty-models","h-infinity-intuition","decoupling","r2","r4","r8"]
+challenge: {"q":"A sensor gives two readings with the second always twice the first. How many independent clues are available?","answer":"One","distractor":"Two","why":"The second reading is a scaled copy of the first.","alt":"None"}
+cards: [{"q":"How do you calculate one entry of a matrix times a column?","answer":"Multiply matching entries of one row and the column, then add.","distractor":"Multiply the largest entries only.","why":"Each row describes one output equation."},{"q":"Why does a tiny determinant deserve a closer look when the entries are near one?","answer":"Small measurement errors can be magnified by solving the equations.","distractor":"Every output must be zero.","why":"Nearly dependent rows can carry very little independent information."}]
+---
+
+## How can two motors share two jobs?
+
+A small platform has one motor on each side. Equal upward movements lift it. Moving one side up and the other down tilts it. You want to choose two commands so that the platform reaches a specified height and angle.
+
+Begin with a simpler model of two interacting controls. The first motor changes mostly the left reading but also affects the right. The second does the reverse. Each reading supplies one clue about what both motors did. Put the clues in two equations and solve them together.
+
+## Read a matrix like a table of instructions
+
+Let $u$ and $v$ be motor commands. A value $c$ describes how much one motor affects the other side. Set $c=0.5$ for now. The two outputs are $y_1=u+0.5v$ and $y_2=0.5u+v$.
+
+$$
+\begin{bmatrix}y_1\\y_2\end{bmatrix}=\begin{bmatrix}1&0.5\\0.5&1\end{bmatrix}\begin{bmatrix}u\\v\end{bmatrix}
+$$
+
+The tall list is a column vector. The square table is a **matrix**. For the first output read along the first row. Multiply each entry by the matching command, then add. This operation is a dot product. Repeat with the second row.
+
+You can also read down a column. Put $u=1$ and $v=0$. The result is exactly the first column. This tells you which direction a single motor can move the pair of readings.
+
+## Decide if the clues are independent
+
+For a general two-by-two matrix, call the top row $a,b$ and the bottom row $c,d$. Start with $y_1=au+bv$ and $y_2=cu+dv$. Multiply the first by $d$ and the second by $b$. Subtract to remove $v$.
+
+$$
+dy_1-by_2=(ad-bc)u
+$$
+
+The factor $ad-bc$ is the **determinant**. If it is zero, you cannot divide to recover a unique pair of commands. The two columns lie along a single line or collapse to zero. You have lost at least one independent direction.
+
+When the determinant is nonzero, a reverse matrix called the inverse undoes the mixing. You can still get very large commands when two directions nearly coincide. Check how much input is needed for different directions of motion.
+
+## Move just one side of the platform
+
+Ask for $y_1=3$ and $y_2=0$. With coupling 0.5, the second equation says $v=-0.5u$. Substitute into the first. You get $3=u-0.25u=0.75u$. Divide to find $u=4$, so $v=-2$.
+
+<table className="worked-values">
+  <caption>One output held at zero while the other reaches three</caption>
+  <thead>
+    <tr><th scope="col">Coupling</th><th scope="col">First command</th><th scope="col">Second command</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>3</td><td>0</td></tr>
+    <tr><th scope="row">0.5</th><td>4</td><td>−2</td></tr>
+    <tr><th scope="row">0.9</th><td>15.79</td><td>−14.21</td></tr>
+  </tbody>
+</table>
+
+Now try equal commands $(1,1)$. The matrix multiplies that direction by $1+c$. Opposite commands $(1,-1)$ are multiplied by $1-c$. A direction preserved up to a scale factor is called an eigenvector. Its scale factor is an eigenvalue.
+
+At $c=1$ the opposite direction produces zero. Both sensors respond only to the sum. No amount of opposite effort can create the desired difference.
+
+## Find the direction that almost disappears
+
+Compare the output for equal and opposite unit commands. As coupling approaches one, one curve nearly disappears. In robot control, a matrix called a Jacobian performs a similar job locally. Its columns tell how small changes in each joint move the hand.
+
+<details className="reasoning">
+  <summary>If coupling is 0.99, how large must the opposite commands be to get outputs of +1 and −1?</summary>
+
+The gain for opposite commands is $1-0.99=0.01$. Divide the requested size by that tiny gain to get +100 and −100. The inverse exists, but a small motor may be unable to deliver these commands.
+
+</details>

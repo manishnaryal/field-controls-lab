@@ -1,0 +1,85 @@
+---
+order: 6
+title: "Forces, friction and motion"
+minutes: 20
+model: "f-0-6"
+reading: "F1 §4.1"
+formula: "ΣF = ma"
+problem: "Why can a trolley keep moving at steady speed even while you push it?"
+intuition: "Draw a force diagram and use the signed sum of forces to predict acceleration."
+objectives: ["Draw a force diagram and use the signed sum of forces to predict acceleration.","Check the direction of acceleration against the direction of the net force."]
+note: "A constant speed in a straight line means balanced forces. Individual forces can still be large."
+field: "Check the direction of acceleration against the direction of the net force."
+prompt: "Change the push and compare two masses on the same rough floor."
+tex: "\\sum F=ma"
+bridges: "feedback.4 feedback.5"
+applications: ["disturbance-rejection","phase-plane-analysis","tire-slip-and-forces","longitudinal-control","path-tracking","sensor-plausibility"]
+challenge: {"q":"A 5 kg cart feels 18 N to the right and 8 N to the left. What is the acceleration?","answer":"2 m/s² right","distractor":"5.2 m/s² right","why":"Net force is 10 N right, divided by 5 kg.","alt":"2 m/s² left"}
+cards: [{"q":"What happens to straight-line velocity when the forces balance?","answer":"It stays constant.","distractor":"It must become zero.","why":"The acceleration is zero, so a moving object keeps its current velocity."},{"q":"What is the unit of momentum?","answer":"kg·m/s","distractor":"kg·m/s²","why":"Momentum is mass times velocity. Force measures how fast momentum changes."}]
+---
+
+## Push a trolley across a rough floor
+
+An empty trolley is easy to start. Load it with books and you need a stronger push to get the same change in speed. Now keep it rolling down a straight corridor at walking speed. Your hands are working, yet the speedometer barely moves.
+
+The key is to count **all the forces** acting on one object. Draw the trolley as a box. Draw your push to the right, rolling resistance to the left, weight downward and the support from the floor upward. This sketch is called a free-body diagram.
+
+## Separate mass, weight and resistance
+
+Mass $m$ tells us how strongly the trolley resists changes in velocity. We measure it in kilograms. Weight is the pull of gravity. Near the surface of Earth a 10 kg trolley has a weight of approximately $10\times9.81=98.1$ newtons.
+
+On a level floor with no vertical acceleration and a horizontal push, the floor supports that weight. These two vertical forces balance. On a slope, part of gravity points along the slope. For an incline of angle $\theta$ that part is $mg\sin\theta$ down the hill.
+
+Static friction can keep surfaces from slipping until its limit is reached. Rolling tyres also lose energy as they deform. For a simple moving trolley, model the opposing force as a fixed number while it rolls forward. This approximation breaks down when it stops or reverses.
+
+## Keep a sign on every horizontal force
+
+Take right as positive. Newton's second law says the signed total force equals mass times acceleration when mass is constant. A newton is the force that gives one kilogram an acceleration of one metre per second each second.
+
+$$
+ma=F_{\rm push}-F_{\rm resistance}
+$$
+
+$$
+a=\frac{F_{\rm push}-F_{\rm resistance}}{m}
+$$
+
+At constant acceleration, velocity gains $a$ metres per second on each passing second. Starting at velocity $v_0$, after time $t$ it is $v_0+at$.
+
+Multiply a velocity change by mass to get the change in **momentum**, $m\Delta v$. Rearranging the force rule shows that a constant net force acting over time gives exactly that change. This product is called impulse.
+
+$$
+F_{\rm net}\Delta t=m\Delta v
+$$
+
+## Follow the trolley for three seconds
+
+A trolley already rolls right at 1 m/s. Push with 18 N against 8 N of resistance. The net force is 10 N. With a 5 kg trolley, divide by five to get 2 m/s². A second trolley has twice the mass and the same assumed resistance.
+
+<table className="worked-values">
+  <caption>Speeds during a constant push</caption>
+  <thead>
+    <tr><th scope="col">Time</th><th scope="col">5 kg trolley</th><th scope="col">10 kg trolley</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0 s</th><td>1 m/s</td><td>1 m/s</td></tr>
+    <tr><th scope="row">1 s</th><td>3 m/s</td><td>2 m/s</td></tr>
+    <tr><th scope="row">2 s</th><td>5 m/s</td><td>3 m/s</td></tr>
+    <tr><th scope="row">3 s</th><td>7 m/s</td><td>4 m/s</td></tr>
+  </tbody>
+</table>
+
+Check the lighter trolley using impulse. Ten newtons for three seconds gives 30 N·s. The momentum change is $5(7-1)=30$ kg·m/s. Both calculations describe the same physical change.
+
+To keep the lighter trolley at 7 m/s, reduce the push to 8 N. Net force and acceleration become zero while velocity stays positive.
+
+## Try pushing less than the resistance
+
+Set the push to 6 N and leave resistance at 8 N. The velocity now slopes downward. The lab stops each curve at zero because our resistance model only describes rolling forward. Predict which trolley coasts farther before stopping.
+
+<details className="reasoning">
+  <summary>If the lighter trolley is already moving right at 3 m/s and the net force is 5 N left, when does it stop?</summary>
+
+The acceleration is $-5/5=-1$ m/s². Each second removes one metre per second of rightward velocity. After three seconds it reaches zero. To predict what happens next, check which forces are still present at rest.
+
+</details>

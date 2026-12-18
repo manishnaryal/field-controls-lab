@@ -1,10 +1,17 @@
 export const tracks = ["Foundations", "Advanced theory", "Practice & industry"];
 export const definitions = [
   [
+    "F-0",
+    "Maths and physics prerequisites",
+    "Start here for a refresher, or try the quiz first and revisit the topics you miss. You can open any later module at any time.",
+    "",
+    "F1 F2 F3 F4 F5",
+  ],
+  [
     "F-A",
     "Classical control",
     "Start with a spinning wheel. Use forces, graphs and simple equations to predict how a machine starts, settles and sometimes overshoots.",
-    "",
+    "F-0",
     "F1 F2",
   ],
   [
@@ -106,7 +113,7 @@ export const definitions = [
   books: books.split(" "),
   track: id.startsWith("F") ? 0 : id.startsWith("AT") ? 1 : 2,
 }));
-export const pathOrder = ["F-A", "F-B", "PI-C", "F-C", "F-D"];
+export const pathOrder = ["F-0", "F-A", "F-B", "PI-C", "F-C", "F-D"];
 export const library: Record<string, string> = {
   F1: "Åström & Murray · Feedback Systems, 2nd ed.",
   F2: "Chen & Tomizuka · Introduction to Modern Controls (three-chapter preview)",
@@ -147,6 +154,7 @@ export type Lesson = {
   formula: string;
   tex: string;
   bridges: string;
+  applications?: string[];
   challenge: Card;
   model: string;
   problem: string;

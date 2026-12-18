@@ -1,0 +1,86 @@
+---
+order: 15
+title: "Optimisation, limits and fitting data"
+minutes: 20
+model: "f-0-15"
+reading: "F1 §7.4"
+formula: "J = (r − u)² + λu²,  u* = r/(1+λ)"
+problem: "Should a motor always push as hard as it can to reach a target quickly?"
+intuition: "Balance tracking error against effort and find the best command inside a permitted range."
+objectives: ["Balance tracking error against effort and find the best command inside a permitted range.","Compare the total cost of nearby commands and test the best feasible choice."]
+note: "This optimum assumes no command limit and a nonnegative effort weight. Check the allowed interval afterwards."
+field: "Compare the total cost of nearby commands and test the best feasible choice."
+prompt: "Change the effort penalty and command limit separately."
+tex: "J=(r-u)^2+\\lambda u^2,\\qquad u_*=\\frac{r}{1+\\lambda}"
+bridges: "states.3 regression.1"
+applications: ["linear-quadratic-regulation","lqg-control","mpc-formulation","input-and-state-constraints","horizon-and-tuning","explicit-and-online-mpc","local-linearization","sliding-mode-control","backstepping","singular-values","h-infinity-intuition","step-response-identification","frequency-response-identification","least-squares-and-arx","model-order-selection","model-validation","setpoint-weighting","anti-windup","pid-tuning-rules","r7","capstone"]
+challenge: {"q":"A target of 8 and penalty of 1 give a free optimum of 4. The allowed command runs from 0 to 3. Which command is best?","answer":"3","distractor":"4","why":"The cost falls up to 4, so the best available point is the upper boundary.","alt":"0"}
+cards: [{"q":"Why square the errors when fitting a line?","answer":"Large misses count more and opposite signs cannot cancel.","distractor":"It guarantees perfect predictions.","why":"A squared miss is nonnegative and grows quickly with its size."},{"q":"What happens to optimal effort as its penalty increases in this one-step model?","answer":"It decreases for a positive target.","distractor":"It increases for a positive target.","why":"The denominator of the unconstrained command grows."}]
+---
+
+## Is the biggest correction always best?
+
+You are designing the first move of a small camera slider. The target is eight marks away. A move of eight gets there immediately but takes a lot of effort. A move of zero saves effort but leaves the whole error. Can we compare choices before commanding the motor?
+
+Optimisation means choosing the best available option under a stated rule. First name the decision, then decide how to score it and which choices are possible. A controller can only optimise the score you give it. A poor score can reward behaviour you never intended.
+
+## Turn two competing goals into one score
+
+Let $r$ be the request and $u$ be the chosen movement. In this simplified example, one command unit gives one mark of movement. The miss is $r-u$. Squaring treats equal misses on opposite sides equally and gives large misses a bigger penalty.
+
+Add a second term to discourage excessive movement. A weight $\lambda$ (lambda) sets its importance. Use comparable, scaled units so the two scores can be added.
+
+$$
+J(u)=(r-u)^2+\lambda u^2
+$$
+
+The letter $J$ here means cost. A smaller cost is better. The second term is a design choice that discourages effort. Actual energy use would need a physical power model. A rule such as $0\le u\le3$ is a constraint. A move outside that interval is unavailable regardless of its cost.
+
+## Find the bottom of the curve
+
+Expand the bracket. The result is a quadratic, which draws a bowl for any nonnegative weight. Use completing the square to see exactly where the bottom sits.
+
+$$
+J=(1+\lambda)u^2-2ru+r^2
+$$
+
+$$
+J=(1+\lambda)\left(u-\frac{r}{1+\lambda}\right)^2+\frac{\lambda r^2}{1+\lambda}
+$$
+
+You can check by expanding the square. The last term stays fixed as the command changes. The square reaches its smallest possible value, zero, when the command equals the fraction inside.
+
+Another method uses slope. A tiny change $h$ in $u$ changes $u^2$ by $2uh+h^2$. Divide by $h$ and shrink the step to zero. The slope is $2u$. For our cost the slope is $2(1+\lambda)u-2r$. Setting it to zero gives the same optimum.
+
+## Compare commands before and after a limit
+
+Set the request to 8 and the effort weight to 1. The best unrestricted command is $8/(1+1)=4$. Check its neighbours by adding squared error and squared command.
+
+<table className="worked-values">
+  <caption>Looking for the lowest cost</caption>
+  <thead>
+    <tr><th scope="col">Move</th><th scope="col">Miss cost + effort cost</th><th scope="col">Total</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>64 + 0</td><td>64</td></tr>
+    <tr><th scope="row">3</th><td>25 + 9</td><td>34</td></tr>
+    <tr><th scope="row">4</th><td>16 + 16</td><td>32</td></tr>
+    <tr><th scope="row">5</th><td>9 + 25</td><td>34</td></tr>
+    <tr><th scope="row">8</th><td>0 + 64</td><td>64</td></tr>
+  </tbody>
+</table>
+
+Now suppose the motor can move only three marks this tick. The best available choice is three. Its cost is 34. We lose two cost units by respecting the limit. This nearest-boundary rule works for this single bowl and interval. Several interacting controls need a more careful search.
+
+In predictive control we score a sequence of possible moves. In data fitting we choose model parameters instead. The same habit of checking the score against the physical meaning helps in both cases.
+
+## Fit a simple model to real readings
+
+Raise the effort weight and watch the bottom of the total cost curve shift. Then lower the movement limit and watch the allowed choice separate from the free choice. For a final pencil exercise, imagine fitting one constant to three sensor readings.
+
+<details className="reasoning">
+  <summary>Which constant best fits readings 2, 4 and 6 when you minimise the sum of squared errors?</summary>
+
+Try four. The squared misses add to $4+0+4=8$. For a trial value $4+h$, expand the three squared misses and add them. The total is $8+3h^2$. Every nonzero change raises the cost. The mean is the best constant under this least-squares rule.
+
+</details>

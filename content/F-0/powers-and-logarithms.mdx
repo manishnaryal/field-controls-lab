@@ -1,0 +1,91 @@
+---
+order: 3
+title: "Powers, decay and logarithms"
+minutes: 15
+model: "f-0-3"
+reading: "F2 Ch. 3"
+formula: "x = x₀ exp(−t/τ)"
+problem: "If a hot sensor loses half its excess temperature every minute, when will only a quarter remain?"
+intuition: "Use powers for repeated multiplication and logarithms to recover the elapsed time."
+objectives: ["Use powers for repeated multiplication and logarithms to recover the elapsed time.","Use two readings to estimate the fraction left and check a third reading."]
+note: "For cooling, calculate the gap above room temperature before taking a ratio."
+field: "Use two readings to estimate the fraction left and check a third reading."
+prompt: "Change the time constant and compare two fading gaps."
+tex: "x(t)=x_0e^{-t/\\tau}"
+bridges: "transforms.1 frequency.2"
+applications: ["the-laplace-transform","bode-plots","lead-and-lag-compensation","the-bode-integral","zoh-and-tustin-discretization","model-order-selection","noise-and-filtering"]
+challenge: {"q":"A detector shrinks a signal by a factor of ten in amplitude. What is the decibel change?","answer":"−20 dB","distractor":"−10 dB","why":"Twenty times log base ten of 0.1 is −20 for an amplitude ratio.","alt":"+20 dB"}
+cards: [{"q":"After two half-lives, what fraction is left?","answer":"One quarter","distractor":"Zero","why":"Each halving acts on what remains."},{"q":"Why do we take a logarithm of a ratio?","answer":"It measures a multiplication factor as an addition on a log scale.","distractor":"It removes all measurement errors.","why":"Multiplication becomes addition when taking logarithms of positive numbers."}]
+---
+
+## Losing five degrees or losing half?
+
+Two cups start at 60 °C in a room at 20 °C. Imagine that one loses five degrees every minute. The other loses half of its remaining temperature difference every minute. Work out the first three readings for each cup.
+
+The first rule subtracts a fixed amount. Keep going long enough and it predicts a temperature below the room even though nothing is refrigerating the drink. The second rule gives 40, 30 and 25 °C. As the temperature gap shrinks, less heat flows out per second. A rule based on a **fraction** can describe this behaviour.
+
+## Replace repeated multiplication with a power
+
+Call the starting gap $x_0=40$ degrees. Each minute multiply by $1/2$. After $n$ minutes the product contains $n$ copies of that fraction.
+
+$$
+x_n=40(1/2)^n
+$$
+
+At zero minutes the multiplier is one. After two minutes it is a quarter. A negative power means take the reciprocal, so $2^{-2}=1/2^2=1/4$. When powers share the same base, multiplication adds exponents. Two minutes followed by three gives $(1/2)^2(1/2)^3=(1/2)^5$.
+
+Now ask for the gap after half a minute. Two identical half-minute multipliers must multiply to one half. Each equals $\sqrt{1/2}\approx0.707$. Fractional powers let the clock move smoothly between whole readings.
+
+## Use a logarithm to recover time
+
+An exponential gives the result when we know the power. A **logarithm** answers the reverse question. What power produced this result? Since $10^3=1000$, the base-ten logarithm of 1000 is 3. Try LOG on a calculator.
+
+Engineering models often use a base called $e$, approximately 2.71828. Its inverse key is LN, the natural logarithm. The time constant $\tau$ is how long a fading gap takes to reach $1/e$, about 36.8% of its starting value. Divide elapsed time by $\tau$ so that the power has no units.
+
+$$
+\frac{x}{x_0}=e^{-t/\tau}
+$$
+
+Take LN on both sides. It undoes the exponential. Multiply by $-\tau$ to isolate time.
+
+$$
+t=-\tau\ln(x/x_0)
+$$
+
+Use a positive ratio. A negative logarithm of a fraction makes the elapsed time positive after the minus sign.
+
+## Predict when a sensor is close enough
+
+A small sensor starts 40 degrees above the room. Its time constant is two seconds. We want the gap below five degrees. The fraction remaining at the boundary is $5/40=0.125$. Press LN and multiply by −2.
+
+$$
+t=-2\ln(0.125)\approx4.16\,\mathrm{s}
+$$
+
+<table className="worked-values">
+  <caption>Cooling toward a room at 20 °C</caption>
+  <thead>
+    <tr><th scope="col">Time</th><th scope="col">Gap remaining</th><th scope="col">Sensor temperature</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0 s</th><td>40.00°</td><td>60.00 °C</td></tr>
+    <tr><th scope="row">2 s</th><td>14.72°</td><td>34.72 °C</td></tr>
+    <tr><th scope="row">4 s</th><td>5.41°</td><td>25.41 °C</td></tr>
+    <tr><th scope="row">6 s</th><td>1.99°</td><td>21.99 °C</td></tr>
+  </tbody>
+</table>
+
+The answer fits between four and six seconds. This is a quick way to spot a sign mistake.
+
+Logarithms also help compare signal sizes. For an amplitude ratio $A$, the decibel change is $20\log_{10} A$. Halving gives about −6.02 dB. Two halvings add to about −12.04 dB. Power ratios use a factor of 10 instead of 20.
+
+## Change how quickly the gap disappears
+
+Set the time constant to two seconds. Compare the gap at two seconds with a reference curve whose time constant is one second. Double the adjustable time constant. Predict how long the new signal needs to reach the same fraction.
+
+<details className="reasoning">
+  <summary>Does a two-second time constant mean a two-second half-life?</summary>
+
+Set the remaining fraction to one half. The time is $-2\ln(0.5)=1.386$ seconds. At two seconds the remaining fraction is already below half. Half-life and time constant describe the same curve using different landmarks.
+
+</details>

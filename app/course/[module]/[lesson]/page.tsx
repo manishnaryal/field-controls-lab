@@ -12,7 +12,8 @@ export default async function Page({
   params: Promise<{ module: string; lesson: string }>;
 }) {
   const { module: id, lesson } = await params;
-  const l = lessons().find((x) => x.module === id && x.id === lesson);
+  const all = lessons();
+  const l = all.find((x) => x.module === id && x.id === lesson);
   if (!l) notFound();
   const parts = await Promise.all(
     lessonParts(l.body).map(async ({ title, source }) => {
@@ -29,6 +30,12 @@ export default async function Page({
       key={l.id}
       l={l}
       modules={catalog()}
+      relatedIds={
+        l.applications ??
+        all
+          .filter((topic) => topic.applications?.includes(l.id))
+          .map((topic) => topic.id)
+      }
       parts={parts}
       readings={lessonReading(l)}
     />

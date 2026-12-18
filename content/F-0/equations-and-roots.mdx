@@ -1,0 +1,90 @@
+---
+order: 11
+title: "Equations, roots and changing systems"
+minutes: 20
+model: "f-0-11"
+reading: "F2 Ch. 3"
+formula: "s² + bs + c = 0,  D = b² − 4c"
+problem: "What can the roots of a quadratic tell you about a machine that rings?"
+intuition: "Translate a physical balance into a differential equation and connect the roots to motion."
+objectives: ["Translate a physical balance into a differential equation and connect the roots to motion.","Predict whether a displaced mass will cross its balance point using the roots and starting conditions."]
+note: "Divide by the leading coefficient before using this form. The discriminant tells the root type, and the real parts tell whether motion fades."
+field: "Predict whether a displaced mass will cross its balance point using the roots and starting conditions."
+prompt: "Move the damping through the point where the two roots meet."
+tex: "s^2+bs+c=0,\\qquad D=b^2-4c"
+bridges: "transforms.1 transforms.2"
+applications: ["modeling-with-odes","transfer-functions","first-and-second-order-responses","poles-and-zeros","root-locus","why-feedback-works","sensitivity-and-complementary-sensitivity","pole-placement","phase-plane-analysis","lyapunov-stability","feedback-linearization","sliding-mode-control","backstepping"]
+challenge: {"q":"Which pair solves s² + 5s + 6 = 0?","answer":"−2 and −3","distractor":"2 and 3","why":"The factors are (s + 2) and (s + 3).","alt":"−1 and −6"}
+cards: [{"q":"What does a dot above a position variable mean?","answer":"Velocity","distractor":"Distance squared","why":"It means the rate of change of position with time."},{"q":"How do you check whether −2 is a root?","answer":"Substitute −2 and see whether the polynomial equals zero.","distractor":"Check only the sign of the constant term.","why":"Both sides of the equation must agree for a valid root."}]
+---
+
+## What kind of answer does the equation need?
+
+A shopkeeper asks how many batteries cost 24 rupees at six rupees each. Solving $6x=24$ gives a number, four. A motor designer asks how the shaft speed changes after power is applied. Here we need a whole curve, one speed for every instant.
+
+A **function** is a rule that assigns an output to each input. Write $x(t)$ for the position at time $t$. Its first derivative $\dot x$ describes velocity. Its second derivative $\ddot x$ describes acceleration. An equation involving these rates of change is a differential equation.
+
+## Read a physical law as a rule for the next moment
+
+A cart rests between a spring and a damper. Move it by $x$ metres from balance and release it. The spring pulls toward the centre with force $-kx$. The damper resists motion with force $-d\dot x$. The total force equals mass times acceleration.
+
+$$
+m\ddot x=-d\dot x-kx
+$$
+
+Divide by the positive mass and move everything to the left. Call $d/m$ the coefficient $b$ and $k/m$ the coefficient $c$. Now the equation reads $\ddot x+b\dot x+cx=0$.
+
+To predict the motion we also need starting position and velocity. At $x=1$ with zero speed the first acceleration is $-c$. At the same position with a large speed toward the centre, the damping force can make the acceleration point the other way.
+
+## Look for a curve that keeps its shape
+
+Try the curve $x(t)=e^{st}$. The special feature of this exponential is that its slope is $s$ times its own height. The slope of that slope is $s^2$ times the height. Substitute those three expressions into the motion equation.
+
+$$
+s^2e^{st}+bse^{st}+ce^{st}=0
+$$
+
+Each term contains $e^{st}$, which never equals zero. Divide through by it. The result is an ordinary quadratic. A value of $s$ that makes it zero is called a **root**. Each root identifies a possible pattern of motion.
+
+To solve, move $c$ to the right and add $(b/2)^2$ to both sides. The left side becomes a perfect square.
+
+$$
+(s+b/2)^2=b^2/4-c
+$$
+
+$$
+s=\frac{-b\pm\sqrt{b^2-4c}}{2}
+$$
+
+The quantity under the square root is the discriminant $D$. Positive gives two real roots, zero gives a repeated root, negative gives a complex pair. The symbol $\pm$ tells you to try both signs.
+
+## Predict three ways to return to the centre
+
+Use $m=1$ kg and $k=4$ N/m, so $c=4$. Start one metre away with zero speed. Set $b=5$. The quadratic factors as $(s+1)(s+4)=0$. A product is zero if either factor vanishes. The roots are −1 and −4.
+
+<table className="worked-values">
+  <caption>Same spring, different damping</caption>
+  <thead>
+    <tr><th scope="col">Coefficient b</th><th scope="col">Discriminant</th><th scope="col">Roots</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">5</th><td>9</td><td>−1 and −4</td></tr>
+    <tr><th scope="row">4</th><td>0</td><td>−2 twice</td></tr>
+    <tr><th scope="row">2</th><td>−12</td><td>−1 ± 1.732j</td></tr>
+  </tbody>
+</table>
+
+For the first row the position is a mixture of $e^{-t}$ and $e^{-4t}$. The first curve fades more slowly, so it dominates late in the run. In the last row the imaginary part supplies a turn, while the real part shrinks the swing. The cart crosses the centre repeatedly.
+
+A repeated root needs a second pattern, here $te^{-2t}$. Starting at rest gives $(1+2t)e^{-2t}$. The factor containing time lets the curve start with zero slope.
+
+## Predict the shape before moving the slider
+
+Leave the stiffness coefficient at four. Change damping through four and watch the first crossing. The lab compares the response with a reference having exactly enough damping to avoid oscillation. Describe the slow final approach when the damping becomes very large.
+
+<details className="reasoning">
+  <summary>Can both roots be real and the machine still run away?</summary>
+
+Yes. The equation $s^2-s-2=0$ factors into $(s-2)(s+1)=0$. One root is +2. A starting condition that excites $e^{2t}$ produces growth. Check the sign of each real part as well as the discriminant.
+
+</details>

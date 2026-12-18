@@ -1,0 +1,94 @@
+---
+order: 1
+title: "Units, ratios and algebra"
+minutes: 20
+model: "f-0-1"
+reading: "F4 §1.1"
+formula: "x = (V − V₀)/k"
+problem: "How can one sensor call a tank half full while another says 3 volts?"
+intuition: "Turn a reading into a physical quantity by subtracting its starting value and dividing by the scale."
+objectives: ["Turn a reading into a physical quantity by subtracting its starting value and dividing by the scale.","Check a calibration at both ends and halfway between them."]
+note: "The offset is the reading at zero. Subtract it before dividing by sensitivity."
+field: "Check a calibration at both ends and halfway between them."
+prompt: "Move the zero reading and compare the two height estimates."
+tex: "x=\\frac{V-V_0}{k}"
+bridges: "implementation.1 models.1"
+applications: ["transfer-functions","why-feedback-works","feedforward","commissioning-a-motion-loop","pid-forms","setpoint-weighting","bumpless-transfer","gain-scheduling","fault-types","r1","capstone"]
+challenge: {"q":"An empty tank reads 1 V and a full tank reads 5 V. A linear gauge shows 4 V. How full is it?","answer":"75%","distractor":"80%","why":"The useful change is 3 V out of a four-volt span.","alt":"60%"}
+cards: [{"q":"A ruler starts at the 5 cm mark and ends at 17 cm. How long is the object?","answer":"12 cm","distractor":"17 cm","why":"Length is the difference between the two marks."},{"q":"How do you convert 25 milliseconds to seconds?","answer":"Divide by 1000 to get 0.025 s.","distractor":"Multiply by 1000.","why":"A millisecond is one thousandth of a second."}]
+---
+
+## Who is right about the water level?
+
+Imagine a clear tank with a ruler taped to the side. Its height is 100 centimetres. Your friend reads the ruler and calls out “50 centimetres!” The electronic sensor shows 3 volts. Both readings describe the same water level. We need a rule that translates between them.
+
+Throughout this course, a measurement has two parts, a **number** and a **unit**. A volt tells us about an electrical signal. A centimetre tells us about length. Before writing any equations, name what you want to find and the unit you want it in. Today we want the water height in centimetres.
+
+## Keep the size the same while changing units
+
+A centimetre is a hundredth of a metre. A millimetre is a thousandth. Our 50 cm of water is also 0.50 m or 500 mm. The number changes because the marks on the ruler get closer together.
+
+Use a fraction equal to one to change units. Choose which unit goes underneath so that the unwanted unit cancels. For a cart moving 120 centimetres in 400 milliseconds, convert both quantities before dividing.
+
+$$
+120\,\mathrm{cm}\times\frac{1\,\mathrm{m}}{100\,\mathrm{cm}}=1.2\,\mathrm{m}
+$$
+
+$$
+400\,\mathrm{ms}=400\times10^{-3}\,\mathrm{s}=0.4\,\mathrm{s}
+$$
+
+The speed is $1.2/0.4=3$ metres per second. The small power $-3$ means divide by ten three times. A kilo means a thousand, a milli means one thousandth and a micro means one millionth.
+
+## Turn a straight line into a rule
+
+Return to the tank. When empty, its sensor reads 1 V. When full, it reads 5 V. Mark these as two dots on a graph with height across and voltage up. Suppose equal increases in height give equal increases in voltage. Then a straight line joins the dots.
+
+Call the empty reading $V_0$. The voltage changes by $5-1=4$ V as height changes by 100 cm. The ratio $k=4/100=0.04$ V per cm is the **slope**. Each extra centimetre adds 0.04 V.
+
+$$
+V=V_0+kx
+$$
+
+Algebra lets us run this rule backwards. Think of the equals sign as a balanced scale. Subtract the same empty reading from both sides. Then divide both sides by $k$, which must be nonzero.
+
+$$
+V-V_0=kx
+$$
+
+The result below finds height $x$ from the reading. The units check too. Volts divided by volts per centimetre leaves centimetres.
+
+## Find the level and check it backwards
+
+The sensor reads 3 V. First subtract 1 V to find the useful change. Divide the remaining 2 V by 0.04 V per cm.
+
+$$
+x=\frac{3-1}{0.04}=50\,\mathrm{cm}
+$$
+
+As a fraction of the full height this is $50/100=0.5$. A percentage tells you how many per hundred, so multiply the fraction by 100 to get 50%. Substitute the height back into the original rule. One plus $0.04\times50$ gives exactly 3 V.
+
+<table className="worked-values">
+  <caption>Checking three positions on a 100 cm ruler</caption>
+  <thead>
+    <tr><th scope="col">Water height</th><th scope="col">Sensor reading</th><th scope="col">Reading above empty</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0 cm</th><td>1 V</td><td>0 V</td></tr>
+    <tr><th scope="row">50 cm</th><td>3 V</td><td>2 V</td></tr>
+    <tr><th scope="row">100 cm</th><td>5 V</td><td>4 V</td></tr>
+  </tbody>
+</table>
+
+Dividing 3 by 5 gives 60%. That shortcut counts the empty volt as water. On the plot the wrong estimate starts above zero even when the tank is empty.
+
+## Move the zero mark
+
+Set the lab to 50 cm. Keep the sensitivity at 0.04 and raise the empty reading to 2 V. Predict the new sensor voltage. Compare the heights found by the two rules. Try setting the offset to zero and explain why the curves then coincide.
+
+<details className="reasoning">
+  <summary>A different gauge reads 2 V when empty and 6 V at 80 cm. What height gives 5 V?</summary>
+
+The slope is $(6-2)/80=0.05$ V per cm. The new signal is three volts above empty. Divide $3/0.05$ to get 60 cm. That is three quarters of the useful range, which agrees with the position of 5 between 2 and 6.
+
+</details>

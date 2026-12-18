@@ -18,6 +18,12 @@ function problem(l: Lesson, kind: "check" | "practice" | "worked") {
         ? 3
         : m.bv;
   const condition: Record<string, string> = {
+    "f-0-11": "Assume the quadratic is s² + bs + c = 0. ",
+    "f-0-12": "Assume no added disturbance. ",
+    "f-0-13":
+      "The first motor contributes its full command, and the other adds half of its command. ",
+    "f-0-15":
+      "Add squared tracking error to the weighted square of the command. ",
     "f-a-7": "Assume one low-pass stage with unit gain and no extra delay. ",
     "f-b-8": "Assume the low block has height −1 and the two blocks balance. ",
     "f-b-4": "The damping supplied here includes the controller. ",

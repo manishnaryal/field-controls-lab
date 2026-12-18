@@ -18,9 +18,9 @@ test("every activity has a unique route and complete MDX, references and assessm
   const all = lessons();
   assert.deepEqual(
     catalog().map((m) => m.lessons.length),
-    [9, 8, 7, 7, 7, 7, 6, 6, 7, 6, 8, 6, 11, 6],
+    [15, 9, 8, 7, 7, 7, 7, 6, 6, 7, 6, 8, 6, 11, 6],
   );
-  assert.equal(new Set(all.map((l) => l.id)).size, 101);
+  assert.equal(new Set(all.map((l) => l.id)).size, 116);
   assert.equal(Object.keys(interviews).length, 31);
   assert.equal(all.filter((l) => interviews[l.model]).length, 31);
   for (const l of all) {
