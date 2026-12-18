@@ -1,9 +1,9 @@
 function [volts, solveSeconds, exitFlag] = flywheel_mpc(input)
 % FLYWHEEL_MPC One control step for the Field Controls Lab AT1 flywheel.
-% MATLAB + Optimization Toolbox (quadprog) or GNU Octave (qp). Simulation only.
+% Standalone GNU Octave example using the built-in qp solver. Simulation only.
 % input is [speed_in_radians_per_second, tick_index_starting_at_zero].
-% For Simulink, mux speed and tick into an Interpreted MATLAB Function
-% block with expression flywheel_mpc(u). Output width 1. Sample time 0.02.
+% Add the file directory to the Octave path, then start with speed = 0.
+% Each call advances the controller by one sample of 0.02 seconds.
 % Feed its output into the plant with A=exp(-0.1), B=4*(1-A), C=1, D=0.
 % No estimator or delay. Constraints and cost match browser lab defaults.
 % Run tests/check_flywheel.m from the repository root for a closed-loop check.
@@ -20,11 +20,6 @@ M = 5;
 vmax = 8;
 xmax = 20;
 assert(abs(speed)<=xmax+1e-6, 'Start inside the speed constraint.');
-persistent opts
-isOctave = exist('OCTAVE_VERSION','builtin') ~= 0;
-if ~isOctave && isempty(opts)
-    opts = optimoptions('quadprog','Algorithm','active-set','Display','off');
-end
 clockStart = tic;
 D = zeros(N,M);
 Gamma = zeros(N,M);
@@ -43,13 +38,9 @@ f = Gamma'*(phi*speed-r(2:end)) - .25*D'*ff;
 G = [Gamma; -Gamma];
 h = [xmax-phi*speed; xmax+phi*speed];
 lim = vmax*ones(M,1);
-if isOctave
-    % qp takes two-sided inequalities, with no lower bound on G*U.
-    [U,~,status] = qp(zeros(M,1),H,f,[],[],-lim,lim,-inf(size(h)),G,h);
-    exitFlag = double(status.info == 0);
-else
-    [U,~,exitFlag] = quadprog(H,f,G,h,[],[],-lim,lim,zeros(M,1),opts);
-end
+% qp takes two-sided inequalities, with no lower bound on G*U.
+[U,~,status] = qp(zeros(M,1),H,f,[],[],-lim,lim,-inf(size(h)),G,h);
+exitFlag = double(status.info == 0);
 solveSeconds = toc(clockStart);
 if exitFlag > 0 && all(isfinite(U)) && all(G*U <= h+1e-6) && all(abs(U)<=lim+1e-6)
     volts = U(1);

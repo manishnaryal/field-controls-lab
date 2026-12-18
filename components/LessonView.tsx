@@ -31,12 +31,14 @@ export function LessonView({
   parts,
   readings,
   relatedIds,
+  questions,
 }: {
   l: Lesson;
   modules: CourseModule[];
   parts: { title: string; text: ReactNode }[];
   readings: ReturnType<typeof lessonReading>;
   relatedIds: string[];
+  questions: { id: string; question: string; answer: string }[];
 }) {
   const { done, revision } = useStudy();
   const m = modules.find((x) => x.id === l.module)!,
@@ -196,6 +198,12 @@ export function LessonView({
               Review the {m.title.toLowerCase()} question bank →
             </Link>
           </details>
+          {questions.map(({ id, question, answer }) => (
+            <details key={id} id={id}>
+              <summary>{question}</summary>
+              <p className="whitespace-pre-line">{answer}</p>
+            </details>
+          ))}
         </>
       ),
     },

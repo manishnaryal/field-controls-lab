@@ -6,7 +6,7 @@ This guide follows the assigned chapter ranges and topic list for F1–F6 and AT
 
 Each section ends with a practice question and a worked solution. PDF page references count from the cover of the supplied edition. F5 follows the notebook numbers. The two MPC readings share the same benchmark. The lab directory lists it once.
 
-The original [practice workbook](../public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [F5 execution notes](notebook-verification.md) document the separate runs of the supplied notebooks. The [flywheel controller](../public/practice/flywheel_mpc.m) was [checked in GNU Octave](accuracy.md). Its MATLAB branch needs Optimization Toolbox and remains unverified.
+The original [practice workbook](../public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [F5 execution notes](notebook-verification.md) document the separate runs of the supplied notebooks. The [flywheel controller](../public/practice/flywheel_mpc.m) was [checked in GNU Octave](accuracy.md). The browser lab and standalone Octave script use the same plant and limits.
 
 ## F1 · Åström & Murray · Feedback Systems, 2nd ed.
 
@@ -281,13 +281,13 @@ MPC formulation · constrained optimization · QP · state space · controllabil
 
 ### [Ch. 7–9 · Implement constrained tracking](http://127.0.0.1:3000/library/AT1/linear-mpc)
 
-Prediction and control horizons · state and actuator constraints · receding horizon · output feedback · offset-free control · Simulink
+Prediction and control horizons · state and actuator constraints · receding horizon · output feedback · offset-free control · sampled implementation
 
 - [Prediction horizon and free moves](http://127.0.0.1:3000/library/AT1/linear-mpc#part-1) · Ch. 7 · PDF 194
 - [Enforce limits and apply only the first move](http://127.0.0.1:3000/library/AT1/linear-mpc#part-2) · Ch. 7 · PDF 195–220
   - [Lab · Preview versus voltage-limited LQR](http://127.0.0.1:3000/library/AT1/linear-mpc#lab-mpc)
 - [Output feedback and offset-free tracking](http://127.0.0.1:3000/library/AT1/linear-mpc#part-3) · Ch. 8 · PDF 230
-- [Simulink implementation exercise](http://127.0.0.1:3000/library/AT1/linear-mpc#part-4) · Ch. 9 · PDF 270–287
+- [Implement the sampled flywheel loop](http://127.0.0.1:3000/library/AT1/linear-mpc#part-4) · Ch. 9 · PDF 270–287
 
 [Practice this reading](http://127.0.0.1:3000/practice/chapters?book=AT1#linear-mpc)
 

@@ -132,6 +132,13 @@ test("standalone interview bank links to real lessons and replaces template card
     );
     assert.ok(b.answer.length > 120 && b.followUps.length >= 1, b.id);
     assert.ok(!isTemplateCard(b.q), b.id);
+    if (b.set === "Case study") {
+      assert.match(b.id, /^case-[a-z0-9-]+$/);
+      assert.ok(b.followUps.length >= 2);
+      for (const [prompt, answer] of b.followUps) {
+        assert.ok(prompt.endsWith("?") && answer.length > 35, b.id);
+      }
+    }
   }
   const templates = all
     .flatMap((l) => l.cards)

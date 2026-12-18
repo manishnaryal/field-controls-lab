@@ -21,7 +21,7 @@ for k in range(int(5 / dt)):
     load = load_step if k * dt > 1.0 else 0.0
     omega += ((K * actuator - b * omega - load) / J) * dt
     previous_error = error`,
-  matlab: `dt = 0.01;
+  octave: `dt = 0.01;
 omega = 0;
 integral = 0;
 previousError = 0;
@@ -42,17 +42,17 @@ end`
 };
 
 export function CodeTabs() {
-  const [activeTab, setActiveTab] = useState<"python" | "matlab">("python");
+  const [activeTab, setActiveTab] = useState<"python" | "octave">("python");
 
   return (
     <section className="min-w-0 rounded-lg border border-slate-200 bg-white shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
         <div className="flex items-center gap-2">
           <Code2 className="h-5 w-5 text-signal" aria-hidden="true" />
-          <h3 className="font-semibold text-ink">Reference implementation</h3>
+          <h3 className="font-semibold text-ink">PID loop pseudocode</h3>
         </div>
         <div className="flex rounded-md border border-slate-200 bg-slate-50 p-1">
-          {(["python", "matlab"] as const).map((tab) => (
+          {(["python", "octave"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
@@ -65,6 +65,10 @@ export function CodeTabs() {
           ))}
         </div>
       </div>
+      <p className="px-4 pt-3 text-sm text-steel">
+        This outline assumes a plant model, sensor and delay buffer. The helpers
+        represent simulation steps and are not included in this snippet.
+      </p>
       <pre tabIndex={0} className="m-4 overflow-x-auto rounded-md bg-ink text-sm leading-6 text-slate-100">
         <code className="block min-w-max p-4">{snippets[activeTab]}</code>
       </pre>

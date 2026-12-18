@@ -17,7 +17,7 @@ export function GET() {
       ].map((c) => ({
         name: c.q,
         label: num(l) + " · Interview · " + l.title,
-        href: route(l) + "#interview",
+        href: route(l) + "#" + ("id" in c ? c.id : "interview"),
       })),
     ]),
     ...studyHits(),

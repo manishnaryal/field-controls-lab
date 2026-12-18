@@ -65,7 +65,7 @@ const allowed = new Set([
 for (const file of files) {
   if (
     file.startsWith("public/") ||
-    /\.(?:csv|png|ipynb|webp|jpe?g|zip|pdf|map|key|pem|db|log)$/i.test(file)
+    /\.(?:csv|png|svg|ipynb|webp|jpe?g|zip|pdf|map|key|pem|db|log)$/i.test(file)
   )
     assert.ok(allowed.has(file), "Unreviewed artifact " + file);
   if (!file.endsWith(".md")) continue;

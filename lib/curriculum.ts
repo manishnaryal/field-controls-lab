@@ -189,7 +189,7 @@ export const scope = [
     194,
     "linear-mpc",
     "Implement constrained tracking",
-    "Prediction and control horizons · state and actuator constraints · receding horizon · output feedback · offset-free control · Simulink",
+    "Prediction and control horizons · state and actuator constraints · receding horizon · output feedback · offset-free control · sampled implementation",
     "AT-A",
   ],
   [

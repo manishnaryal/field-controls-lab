@@ -1,5 +1,6 @@
 # Keep the generated downloads stable across checkouts.
 public/question-bank.csv text eol=lf
+public/step-response.svg text eol=lf
 public/practice/*.ipynb text eol=lf
 public/practice/*.m text eol=lf
 docs/curriculum-coverage.md text eol=lf

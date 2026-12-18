@@ -26,7 +26,7 @@ const lines = [
   "",
   "Each section ends with a practice question and a worked solution. PDF page references count from the cover of the supplied edition. F5 follows the notebook numbers. The two MPC readings share the same benchmark. The lab directory lists it once.",
   "",
-  "The original [practice workbook](../public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [F5 execution notes](notebook-verification.md) document the separate runs of the supplied notebooks. The [flywheel controller](../public/practice/flywheel_mpc.m) was [checked in GNU Octave](accuracy.md). Its MATLAB branch needs Optimization Toolbox and remains unverified.",
+  "The original [practice workbook](../public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [F5 execution notes](notebook-verification.md) document the separate runs of the supplied notebooks. The [flywheel controller](../public/practice/flywheel_mpc.m) was [checked in GNU Octave](accuracy.md). The browser lab and standalone Octave script use the same plant and limits.",
 ];
 for (const book of books) {
   lines.push("", "## " + book.code + " · " + book.title, "");

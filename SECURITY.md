@@ -1,6 +1,6 @@
 # Reporting a security problem
 
-This local course has no public reporting endpoint or hosted support service. For a private copy, contact the maintainer through the same private channel used to arrange access. A public release requires a verified private reporting route first.
+On GitHub, use the repository’s **Security → Report a vulnerability** button when available. For a private copy, contact the maintainer through the same private channel used to arrange access. If neither route is available, request a private contact channel without including any vulnerability details.
 
 Do not post a vulnerability, token, notebook with output, browser profile or real machine log in an issue or pull request. Share the affected revision, a description of the impact and the smallest synthetic example needed to reproduce the problem. Redact names and local paths.
 

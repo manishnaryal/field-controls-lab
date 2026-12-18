@@ -1,4 +1,4 @@
-% Run from the project root with GNU Octave or MATLAB + Optimization Toolbox.
+% Run from the project root with GNU Octave.
 % When run via run(...), locate the controller relative to this file.
 addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'public', 'practice'));
 speed = 0;

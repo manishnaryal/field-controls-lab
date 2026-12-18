@@ -310,7 +310,8 @@
     background: #f6f8fc;
     box-shadow: 0 0 0 5px #f6f8fc;
   }
-  .course-reader .lesson-section {
+  .course-reader .lesson-section,
+  .course-reader .lesson-section details[id] {
     scroll-margin-top: 44px;
   }
   .lesson-nav-toggle {

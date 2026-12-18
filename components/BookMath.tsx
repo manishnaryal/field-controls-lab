@@ -58,11 +58,10 @@ export function Block({ text }: { text: string }) {
           Download flywheel_mpc.m ↓
         </a>
         <p>
-          For Simulink, use a Mux to combine speed
-          and zero-based tick, then call flywheel_mpc(u) in an Interpreted
-          MATLAB Function block. The example implements the browser lab’s
-          full-state controller. The standalone example runs in GNU Octave.
-          The MATLAB path requires Optimization Toolbox and is unverified.
+          Run this example in GNU Octave. Save the file in the current
+          directory and call <code>flywheel_mpc([0, 0])</code> for the first
+          voltage at rest. Update the speed every 20 ms and increase the tick
+          by one. The browser lab uses the same model and constraints.
         </p>
       </div>
     );

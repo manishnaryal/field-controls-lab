@@ -31,4 +31,11 @@ Both controllers start from rest. For every 0.02 s interval the modeled speed ch
 
 Octave uses its built-in quadratic programming solver. The two solvers use the same ideal plant, constraints and objective. Agreement checks the numerical implementation for this trace. It cannot establish hardware behavior, solve-time guarantees or performance under disturbances.
 
-To check the separate MATLAB branch, run `run('tests/check_flywheel.m')` from the project root in MATLAB with Optimization Toolbox. That branch and the Simulink integration remain unverified.
+Run a single step in GNU Octave from the project root with the following commands.
+
+```octave
+addpath(fullfile(pwd, 'public', 'practice'));
+[volts, elapsedSeconds, status] = flywheel_mpc([0, 0])
+```
+
+A positive status means the optimization succeeded. A negative status means the example chose its zero-input fallback. Use `run('tests/check_flywheel.m')` for a full simulated trace. This release supports GNU Octave and the browser. It provides no MATLAB or Simulink integration.

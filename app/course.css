@@ -733,10 +733,10 @@ a.row:hover {
     margin: 10px 0 14px;
   }
   .hero:after {
-    background-size: auto 62%;
-    background-position: right 15%;
-    mask-image: linear-gradient(90deg, transparent 48%, #000a 79%);
-    opacity: 0.8;
+    background-size: 57% auto;
+    background-position: right 61%;
+    mask-image: linear-gradient(90deg, transparent 48%, #000b 70%);
+    opacity: 0.75;
   }
   .hero .stats {
     display: grid;

@@ -5,6 +5,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { catalog, lessons } from "@/lib/load-course";
 import { lessonReading, lessonParts } from "@/lib/lesson-reading";
+import { bankAnswer, bankFor } from "@/lib/question-bank";
 import { LessonView } from "@/components/LessonView";
 export default async function Page({
   params,
@@ -36,6 +37,11 @@ export default async function Page({
           .filter((topic) => topic.applications?.includes(l.id))
           .map((topic) => topic.id)
       }
+      questions={bankFor(l.module, l.id).map((item) => ({
+        id: item.id,
+        question: item.q,
+        answer: bankAnswer(item),
+      }))}
       parts={parts}
       readings={lessonReading(l)}
     />

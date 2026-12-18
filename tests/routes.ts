@@ -5,6 +5,7 @@ import { studyHits, contents } from "../lib/book-content";
 import { lessonReading } from "../lib/lesson-reading";
 import { catalog, lessons } from "../lib/load-course";
 import { route } from "../lib/course";
+import { bankFor, bankQuestions } from "../lib/question-bank";
 import assert from "node:assert/strict";
 async function run() {
   const app = next({ dev: false, hostname: "127.0.0.1" });
@@ -55,6 +56,15 @@ async function run() {
       if (file.endsWith(".ipynb")) assert.equal(JSON.parse(text).nbformat, 4);
       else assert.match(text, /function .*flywheel_mpc/);
     }
+    const diagram = await fetch(root + "/step-response.svg");
+    assert.equal(diagram.status, 200);
+    assert.match(diagram.headers.get("content-type") ?? "", /image\/svg\+xml/);
+    const drawing = await diagram.text();
+    assert.match(drawing, /<polyline id="curve"/);
+    assert.doesNotMatch(drawing, /<script|<image|<foreignObject|\bhref="(?!#)/i);
+    const csv = await fetch(root + "/question-bank.csv");
+    assert.equal(csv.status, 200);
+    const exported = await csv.text();
     const notices = await fetch(root + "/third-party-notices.txt");
     assert.equal(notices.status, 200);
     const terms = await notices.text();
@@ -69,6 +79,11 @@ async function run() {
     const search = await (await fetch(root + "/api/search")).json();
     // 116 formulas, 164 lesson interview cards and 46 standalone bank questions.
     assert.equal(search.length, 326 + studyHits().length);
+    for (const item of bankQuestions) {
+      const match = search.find((hit: { name: string }) => hit.name === item.q);
+      assert.equal(match?.href, `/course/${item.module}/${item.lesson}#${item.id}`);
+      assert.ok(exported.includes('"' + item.q.replaceAll('"', '""') + '"'), item.id);
+    }
     for (let i = 0; i < paths.length; i += 4)
       await Promise.all(
         paths.slice(i, i + 4).map(async (path) => {
@@ -81,6 +96,11 @@ async function run() {
             path,
           );
           assert.ok(body.includes('href="/third-party-notices.txt"'), path);
+          if (path === "/practice") {
+            for (const item of bankQuestions) {
+              assert.ok(body.includes(item.id), item.id);
+            }
+          }
           if (path === "/progress")
             assert.ok(body.includes("Clear course progress"));
           if (path.includes("real-world-pid"))
@@ -102,6 +122,9 @@ async function run() {
                 body.includes('type="number"'),
               path,
             );
+            for (const item of bankFor(path.split("/")[2], path.split("/")[3])) {
+              assert.ok(body.includes('id="' + item.id + '"'), item.id);
+            }
             const course = modules.find((m) => m.id === path.split("/")[2])!;
             const outline = body.match(
               /<nav aria-label="Lesson sections">([\s\S]*?)<\/nav>/,

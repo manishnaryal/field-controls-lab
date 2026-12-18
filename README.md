@@ -4,11 +4,13 @@ Learn control systems by changing a model and comparing the result with a calcul
 
 ![Root locus lab showing two closed-loop poles, gain and pole-rate sliders, the course list on the left and lesson sections on the right](docs/course-preview.jpg)
 
+The preview shows [Root locus](http://127.0.0.1:3000/course/F-A/root-locus#lab) with a loop gain of 5 and pole rate of 2. Select **Meet** to see where the two poles come together.
+
 For a first experiment, open [Calibrate a tank gauge](http://127.0.0.1:3000/course/F-0/units-and-algebra#lab). With a 1 V empty reading and sensitivity of 0.04 V/cm, a 50 cm water level produces 3 V. Move the height to 75 cm and predict the reading before checking the simulated gauge. It should show 4 V. Use the left list to change lessons and the right outline to jump to the worked example. On narrow screens both menus are above the lesson.
 
 ## Running locally
 
-Use Node.js 24 and npm 11. Start from an authorized source ZIP extracted into its own folder, or clone an existing local copy with `git clone --no-local "<path-to-repository>" field-controls-lab`. Open the folder containing `package.json`. There is no public download URL.
+Use Node.js 24 and npm 11. Start from an authorized source ZIP extracted into its own folder, or clone an existing copy with `git clone --no-local "<path-to-repository>" field-controls-lab`. Open the folder containing `package.json`. If you obtained the source from GitHub, use the clone URL shown under **Code** in the repository.
 
 ```sh
 npm ci
@@ -24,7 +26,7 @@ The instructions were tested on Windows. The npm scripts use Node.js and require
 - [Maths and physics prerequisites](http://127.0.0.1:3000/course/F-0) starts Foundations with 15 optional lessons. Try the module quiz to find gaps, or open **Review prerequisites** in a later lesson’s navigation.
 - **Books** follows the [assigned topics and chapter references](docs/curriculum-coverage.md). Search by book, topic or chapter. Choose a local PDF inside a reading to open the corresponding page. The selection lasts for the current tab session and the site never uploads the PDF. See the [F5 notebook run](docs/notebook-verification.md) for execution details.
 - **Textbook problems** at [Practice by chapter](http://127.0.0.1:3000/practice/chapters) let you review the setup, enter numerical results and open worked solutions. Reading and exercise completion are saved separately from the original lesson scores.
-- **Textbook labs** at [Labs by chapter](http://127.0.0.1:3000/labs/textbooks) include editable controls, CSV download of plotted values and settings, and a solve-time benchmark in AT1. The [Python workbook](public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [flywheel example](public/practice/flywheel_mpc.m) runs in GNU Octave. Its MATLAB branch requires Optimization Toolbox and remains unverified.
+- **Textbook labs** at [Labs by chapter](http://127.0.0.1:3000/labs/textbooks) include editable controls, CSV download of plotted values and settings, and a solve-time benchmark in AT1. The [Python workbook](public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [flywheel example](public/practice/flywheel_mpc.m) runs in GNU Octave with the built-in `qp` solver. See [setup and validation](docs/accuracy.md#flywheel-controller) for this standalone exercise and the browser comparison.
 - **Lesson checks** pair a concept question with a numeric answer. The last activity in each module leads to a new application quiz, with feedback and links to revisit missed topics. Try [Root locus](http://127.0.0.1:3000/course/F-A/root-locus#lab), [Bode plots](http://127.0.0.1:3000/course/F-A/bode-plots#lab) or the [Classical control quiz](http://127.0.0.1:3000/course/F-A?quiz=1#module-quiz).
 - **Course** supports grid and list views, a suggested interview path and unrestricted module navigation. Ctrl+K searches lesson titles, formulas and interview cards.
 - **Practice** includes the full question bank, a 31-question core set, spaced review, 90-second mock answers and four response plots. [Download the CSV](public/question-bank.csv).
@@ -70,7 +72,7 @@ npm run test:routes
 npm audit
 ```
 
-The file check needs Git metadata. The route checks start the production build on a temporary loopback port. Builds regenerate the tracked question bank, coverage guide and Python workbook. The flywheel script is tracked source. Its optional [closed-loop check](docs/accuracy.md) runs separately. Generated third-party notices are installation-specific and excluded from Git. If tracked outputs change, review the source and regenerated diff together. Only trusted contributors should edit the executable MDX.
+The file check needs Git metadata. The route checks start the production build on a temporary loopback port. Builds regenerate the tracked question bank, [step response diagram](docs/illustration.md), coverage guide and Python workbook. The flywheel script is tracked source. Its optional `npm run check:flywheel` test requires `octave-cli` on PATH. Generated third-party notices are installation-specific and excluded from Git. If tracked outputs change, review the source and regenerated diff together. Only trusted contributors should edit the executable MDX.
 
 ## Rights and participation
 

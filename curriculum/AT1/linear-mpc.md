@@ -32,13 +32,28 @@ If the target violates hard constraints, solve a small steady-state optimization
 
 ? With a 5 V limit and a −1 V equivalent load, what maximum positive steady speed in rad/s is attainable? | 16 | The effective drive is 4 V. Multiply by the DC gain of 4 rad/s per volt. A target of 20 requires more authority.
 
-## Simulink implementation exercise | Ch. 9 · PDF 270–287
+## Implement the sampled flywheel loop | Ch. 9 · PDF 270–287
 
-Use a fixed-step discrete model with sample time 0.02 s. For a first pass, connect a reference sequence, a controller subsystem, a voltage saturation block and a Discrete State-Space plant with $A=a,B=b,C=1,D=0$. Branch measured output to the controller. Branch the applied voltage through a Unit Delay into the estimator. The plant's zero feedthrough already avoids an instantaneous command-to-state loop. Inserting an extra delay in the drive path changes the dynamics.
+Start at zero speed. Every 0.02 s, call the controller with the current speed and the zero-based tick number. Its first output is a voltage. Update the simulated speed using that voltage before calling the controller again. The browser and the GNU Octave example both use the exact state and the same voltage and speed limits.
 
 ! flywheel
 
-For the downloadable implementation use the first output, a scalar voltage, and run the function every 20 ms. Count ticks starting at zero. It builds prediction matrices each call to include assembly in offline timings. For deployment, initialize constant prediction matrices once. In simulation, a MATLAB function can call a compatible quadratic solver with fixed-size matrices. The following pseudocode shows the clock contract. A production code-generation target requires a solver supported on that target and bounded execution time.
+Save the file in the current Octave directory. This loop records the speed before each command so that sample zero lines up with the browser graph. The solver time includes building the prediction matrices.
+
+~~~
+a = exp(-0.1);
+speed = 0;
+trace = zeros(100, 4);
+for tick = 0:99
+    [volts, seconds, status] = flywheel_mpc([speed, tick]);
+    assert(status > 0);
+    trace(tick+1, :) = [tick*0.02, speed, volts, seconds];
+    speed = a*speed + 4*(1-a)*volts;
+end
+disp(trace(1:10, :))
+~~~
+
+For an extension, replace perfect measurement with an estimator. The following pseudocode describes the update order. The estimator needs the voltage actually applied after clipping. Adding an extra delay to the drive path would change the plant.
 
 ~~~
 [posterior, covariance] = correct(prior, covariance, measurement)
@@ -50,6 +65,6 @@ applied = actuator(requested)
 [prior, covariance] = predict(posterior, covariance, applied)
 ~~~
 
-Log measured and estimated speed, load estimate, target, voltage, solver status and elapsed time. Compare the first ten samples against the browser lab with perfect measurement and no load before adding the estimator. At zero initial speed and unconstrained exact tracking, the first voltage is approximately 2.102 V. Then inject a known load and compare the steady results with the target calculation. These are steps for reproducing the simulation in Simulink.
+Compare the first ten speed and voltage samples with the browser lab at its default settings. For the initial 0.8 rad/s change, unconstrained exact tracking would require about 2.102 V. To explore the extended design, introduce a known load in the browser and compare the measured speed with the estimated speed and the feasible steady target.
 
 ? If the controller predicts with a requested 9 V but saturation applies 7 V, what is the magnitude of the one-step prediction bias in rad/s? | 0.761~0.003 | The mismatch is $2b=8(1-e^{-0.1})$. Feed the applied command into the prediction or the disturbance estimate will absorb clipping.

@@ -21,7 +21,7 @@ export default function PricingPage() {
           <p className="mt-2 text-steel">Future paid pack with guided validation reports, datasets, tuning worksheets, and implementation templates.</p>
           <p className="mt-6 text-4xl font-semibold text-ink">TBD</p>
           <ul className="mt-6 space-y-3 text-sm text-steel">
-            {["Command-vs-feedback review", "Saturation and anti-windup cases", "Python and MATLAB project files", "Validation report template"].map((item) => (
+            {["Command-vs-feedback review", "Saturation and anti-windup cases", "Python and GNU Octave examples", "Validation report template"].map((item) => (
               <li key={item} className="flex gap-2"><CheckCircle2 className="h-5 w-5 text-emerald-600" /> {item}</li>
             ))}
           </ul>
