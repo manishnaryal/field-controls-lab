@@ -5,13 +5,32 @@ minutes: 15
 model: "pi-b-5"
 reading: "PI2 Ch. 8"
 formula: "τff = J αd"
-problem: "A slide lags during acceleration but catches up at cruise. What anticipatory torque is missing?"
+problem: "A spool falls behind as it speeds up. Can we predict how much extra push it needs at the start?"
 intuition: "A planned acceleration predicts the inertial torque demand."
 objectives: ["Calculate feedforward torque (N·m) from reflected inertia (kg·m²) and acceleration (rad/s²).","Use the model to answer “Which error does acceleration feedforward target?”"]
 note: "A payload change alters reflected inertia."
 field: "Compare errors on acceleration and deceleration segments separately."
 prompt: "Double reflected inertia (kg·m²) and hold acceleration (rad/s²) fixed. Predict the new feedforward torque (N·m) before moving the slider."
+tex: "\\tau_{\\rm ff}=J\\alpha_d"
+bridges: "motor.1 implementation.2"
+challenge: {"q":"A spool turns forward at a constant speed. Ignoring friction, what acceleration feedforward torque does it need?","answer":"Zero","distractor":"The same torque as during startup","alt":"Negative torque equal to its speed","why":"A constant speed has zero acceleration. The inertia term is therefore zero even while the spool turns."}
 cards: [{"q":"Which error does acceleration feedforward target?","answer":"Transient inertial lag","distractor":"A constant sensor offset","why":"Multiply desired angular acceleration by inertia referred to the motor shaft."},{"q":"Motion feedforward — what would you look for in a test?","answer":"Compare errors on acceleration and deceleration segments separately.","distractor":"Use only a long constant-speed interval to assess acceleration compensation.","why":"A payload change alters reflected inertia."}]
 ---
 
-Multiply desired angular acceleration by inertia referred to the motor shaft.
+## A heavy spool needs an earlier push
+
+A label printer must speed up a spool and slow it again at just the right moments. The controller already knows the planned acceleration. Waiting for a position error wastes part of the move.
+
+Use the planned acceleration to estimate the torque needed to start, cruise and brake. Feedback can then correct the remaining gap instead of supplying the entire push from an error.
+
+## Read three stretches of the motion
+
+Inertia $J$ is resistance to a change in spin. Reflected inertia means the load as the motor experiences it through gears. Multiply it by the desired angular acceleration $\alpha_d$ to estimate the acceleration torque.
+
+On a speed graph, a rising straight line means positive acceleration. A flat top means zero acceleration. A falling line means negative acceleration even while the spool still turns forward. Friction may also need a separate command.
+
+## Build the torque schedule
+
+Let inertia be 0.4 in kilogram metres squared. To speed up at 10 radians per second squared, request $0.4\times10=4$ newton metres. For a flat speed section the acceleration term is zero. To slow at the same rate, request −4.
+
+Compare the speed and torque traces. Change the actual load while keeping the estimate fixed. Underestimating the spool’s inertia leaves extra acceleration for feedback to supply.

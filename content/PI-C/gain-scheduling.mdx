@@ -5,13 +5,32 @@ minutes: 20
 model: "pi-c-7"
 reading: "PI3 Ch. 9, 13"
 formula: "K = (1 − w)K₀ + wK₁"
-problem: "An empty hopper responds faster than a loaded one. Can two local tunes be blended?"
+problem: "An empty cart moves faster than a loaded one. How do we choose a setting for a half-full cart?"
 intuition: "A measured operating variable selects neighboring controller settings."
 objectives: ["Calculate interpolated gain from low-point gain and schedule fraction.","Use the model to answer “What must be checked between tuning points?”"]
 note: "Stable endpoint loops alone do not prove stability during scheduling."
 field: "Ramp the scheduling signal and monitor command continuity and stability."
 prompt: "Double low-point gain and hold schedule fraction fixed. Predict the new interpolated gain before moving the slider."
+tex: "K=(1-w)K_0+wK_1,\\qquad 0\\le w\\le1"
+bridges: "response.3 implementation.4"
+challenge: {"q":"The low gain is 1 and the high gain is 5. At one quarter of the load range, what gain is used?","answer":"2","distractor":"3","alt":"4","why":"One quarter of the four-unit difference adds one to the low setting."}
 cards: [{"q":"What must be checked between tuning points?","answer":"Transitions and intermediate stability","distractor":"Only endpoint labels","why":"Interpolate linearly toward a high-point gain of five as the scheduling fraction moves from zero to one."},{"q":"Gain scheduling — what would you look for in a test?","answer":"Ramp the scheduling signal and monitor command continuity and stability.","distractor":"Jump between the end gains and ignore intermediate loads.","why":"Stable endpoint loops alone do not prove stability during scheduling."}]
 ---
 
-Interpolate linearly toward a high-point gain of five as the scheduling fraction moves from zero to one.
+## A different tune for a full cart
+
+An empty cart responds sharply to a small motor command. Load it with bricks and the same push barely gets it moving. A gain chosen for the full cart might be much too strong after unloading.
+
+**Gain scheduling** means choosing a tuning setting from a measured operating condition such as load or speed. A simple schedule joins settings tested at two ends of a range.
+
+## Slide between the end marks
+
+Label empty as $w=0$ and full as $w=1$. Half full is 0.5. Give the high-load gain a share $w$ and the low-load gain the remaining share $1-w$. The shares always add to one.
+
+On a graph of gain against load this is a straight line. The value should agree with the known tuning at both ends. Limit the fraction to the range the schedule covers.
+
+## Find a setting between tests
+
+With an empty gain of 2 and full gain of 5, a load fraction of 0.4 gives $0.6(2)+0.4(5)=3.2$. You can check it by travelling 40 percent of the gap of three from the starting value.
+
+Try a sudden change of load as well as a slow one. Smooth gain values alone cannot promise a smooth command. The controller’s memory and the changing machine still matter.

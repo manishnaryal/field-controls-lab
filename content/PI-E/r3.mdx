@@ -5,13 +5,32 @@ minutes: 25
 model: "pi-e-3"
 reading: "PI6 Ch. 4"
 formula: "x = L₁ cos q₁ + L₂ cos(q₁ + q₂)"
-problem: "A tool misses its fixture even though both encoders match their targets. How do those angles map to position?"
+problem: "A drawing robot knows its joint angles. How can it work out where the pen tip is?"
 intuition: "Each link points along a direction inherited from the links before it."
 objectives: ["Calculate tool x for unit links (m) from first angle (deg) and elbow angle (deg).","Use the model to answer “Which direction is used for the second link?”"]
 note: "A tool offset belongs in the final transform, even when all motor readings are correct."
 field: "Compare predicted tip coordinates with a measured home position and a folded posture."
 prompt: "Hold the shoulder and wrist fixed. Rotate the elbow and watch how both downstream links contribute to the tool position."
+tex: "x=L_1\\cos q_1+L_2\\cos(q_1+q_2),\\quad y=L_1\\sin q_1+L_2\\sin(q_1+q_2)"
+bridges: "feedback.3 approximation.1"
+challenge: {"q":"The shoulder is at 40° and the elbow reads −10° relative to the first link. Which direction does the second link point in the room?","answer":"30°","distractor":"−10°","alt":"50°","why":"Start with the shoulder turn and add the signed elbow turn. Forty minus ten gives thirty."}
 cards: [{"q":"Which direction is used for the second link?","answer":"The sum of shoulder and elbow angles","distractor":"The elbow reading alone","why":"Rotate the next link by the cumulative angle and sum the horizontal and vertical projections to recover the tip."},{"q":"Forward kinematics — what would you look for in a test?","answer":"Compare predicted tip coordinates with a measured home position and a folded posture.","distractor":"Compare encoder counts only and omit the fixed tool offset.","why":"A tool offset belongs in the final transform, even when all motor readings are correct."}]
 ---
 
-Rotate the next link by the cumulative angle and sum the horizontal and vertical projections to recover the tip.
+## Walk from the shoulder to the pen
+
+Imagine a drawing robot with two sticks joined at an elbow. Each motor reports an angle. How do we find the pen tip? Start at the shoulder and walk along the arrows made by the two sticks. This is **forward kinematics**.
+
+Split each arrow into a horizontal part and a vertical part. Cosine gives the horizontal fraction of its length. Sine gives the vertical fraction. Add matching parts to find the final point.
+
+## Remember what the elbow measures
+
+The shoulder angle $q_1$ is measured from the room’s x-axis. The elbow angle $q_2$ is measured from the first stick. A straight elbow reads zero in this convention.
+
+The second stick has already turned with the shoulder, so its angle in the room is $q_1+q_2$. A third link would carry both earlier rotations along with its own. Forgetting an earlier angle rotates everything downstream incorrectly.
+
+## Point the second link straight up
+
+Take two one-metre sticks. Set the shoulder to 30° and the elbow to 60°. The second stick points at 90°. Its horizontal contribution is zero. The first contributes about 0.866 metre. Height is $0.5+1=1.5$ metres.
+
+In the three-link lab follow the drawing to the second joint endpoint first. Then add the final link. Rotate just the shoulder and watch the whole shape rotate together.

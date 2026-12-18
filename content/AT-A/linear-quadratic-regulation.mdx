@@ -5,13 +5,32 @@ minutes: 15
 model: "at-a-2"
 reading: "AT1 Ch. 5"
 formula: "K = √(Q/R)"
-problem: "A carriage must return home without excessive effort. How should error compete with current?"
+problem: "A carriage has to come home. How much motor effort is a quicker return worth?"
 intuition: "The cost charges for both displacement and command."
 objectives: ["Calculate integrator feedback gain from state penalty Q and input penalty R.","Use the model to answer “Which change makes this regulator more aggressive?”"]
 note: "Scale states by meaningful tolerances before comparing weights."
 field: "Log integrated squared error and squared effort at several weight ratios."
 prompt: "Double state penalty Q and hold input penalty R fixed. Predict the new integrator feedback gain before moving the slider."
+tex: "J=\\int_0^\\infty (Qx^2+Ru^2)\\,dt,\\qquad K=\\sqrt{Q/R}"
+bridges: "states.3 qp.4"
+challenge: {"q":"For the simple velocity-controlled cart, Q and R both increase by a factor of nine. What changes about the optimal gain?","answer":"It stays the same","distractor":"It triples","alt":"It drops to one ninth","why":"Only the ratio enters this gain. Both factors of nine cancel."}
 cards: [{"q":"Which change makes this regulator more aggressive?","answer":"Increasing Q alone","distractor":"Increasing R alone","why":"For a continuous unit integrator the Riccati equation reduces to P² = QR. Choose the positive solution and divide by R."},{"q":"Linear quadratic regulation — what would you look for in a test?","answer":"Log integrated squared error and squared effort at several weight ratios.","distractor":"Compare effort alone with no tracking-error measurement.","why":"Scale states by meaningful tolerances before comparing weights."}]
 ---
 
-For a continuous unit integrator the Riccati equation reduces to P² = QR. Choose the positive solution and divide by R.
+## Put a price on rushing
+
+A camera carriage must return to the centre. Leaving it far away spoils the shot. Slamming the motor at full power drains the battery. To compare plans we need a way to score both mistakes at once.
+
+Charge points for distance squared and for command squared at every instant. Add them over the whole trip. Doubling the distance costs four times as much at that instant, so large errors deserve attention.
+
+## Choose what matters more
+
+The weight $Q$ sets the price of being away from home. The weight $R$ sets the price of effort. A linear quadratic regulator, called **LQR**, chooses feedback that makes the total cost as small as possible for a linear model.
+
+Here the command directly sets velocity, $\dot x=u$. The rule is $u=-Kx$. A stronger gain makes the return faster but costs more effort at the start. For this simple machine the best balance has $K^2=Q/R$.
+
+## Compare two price lists
+
+Take $Q=4$ and $R=1$. Gain is 2. From position 3 the first velocity is −6. Make effort four times more expensive by setting $R=4$. Gain drops to 1 and the first velocity is −3.
+
+Compare the starting commands and the time spent away from home. Scaling both prices by the same factor changes the bill but keeps the winning plan.

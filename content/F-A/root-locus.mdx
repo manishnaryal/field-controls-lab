@@ -5,13 +5,32 @@ minutes: 25
 model: "f-a-6"
 reading: "F1 Ch. 12"
 formula: "s² + ps + K = 0,  ωₙ = √K"
-problem: "A position drive starts ringing as gain rises. Where do its closed-loop poles meet?"
+problem: "A camera motor swings past its mark as we turn up the gain. Where do the two poles meet, and when does the bouncing begin?"
 intuition: "Gain moves the roots of the closed-loop characteristic polynomial."
 objectives: ["Calculate natural frequency (rad/s) from loop gain K and plant pole rate p.","Use the model to answer “What happens above the breakaway gain?”"]
 note: "The pole rate changes the damping even though it drops out of the natural frequency."
 field: "Sweep gain in simulation and compare the onset of ringing with the predicted breakaway."
 prompt: "Double loop gain K and hold plant pole rate p fixed. Predict the new natural frequency (rad/s) before moving the slider."
+tex: "s^2+ps+K=0,\\qquad s=-\\frac p2\\pm\\sqrt{\\frac{p^2}{4}-K},\\qquad\\omega_n=\\sqrt K"
+bridges: "limits.4 frequency.1"
+challenge: {"q":"With a pole at zero and another at −4, at what gain do the branches meet and where?","answer":"Gain 4 at −2","distractor":"Gain 2 at −4","alt":"Gain 16 at zero","why":"The midpoint is −2. The square root vanishes when the gain equals the square of half the separation, which is 4."}
 cards: [{"q":"What happens above the breakaway gain?","answer":"Two real roots become a complex pair","distractor":"One root stays at zero","why":"For a plant with an integrator and one lag, multiply the unity-feedback equation by the denominator. The discriminant changes sign at K equal to p squared over four."},{"q":"Root locus — what would you look for in a test?","answer":"Sweep gain in simulation and compare the onset of ringing with the predicted breakaway.","distractor":"Use the open-loop poles as the closed-loop poles for every gain.","why":"The pole rate changes the damping even though it drops out of the natural frequency."}]
 ---
 
-For a plant with an integrator and one lag, multiply the unity-feedback equation by the denominator. The discriminant changes sign at K equal to p squared over four.
+## Why a stronger motor correction can overshoot
+
+Imagine moving a camera to the centre of a screen. The farther it is from the centre, the harder its motor pulls. The strength of that correction is the **gain** $K$. A large gain gets the camera moving quickly. Its momentum may carry it straight past the mark.
+
+There are two ways to watch this happen. The time graph shows the camera’s position. The **root locus** shows the paths of the two poles as we turn up the gain. A pole describes one part of the motion.
+
+## Follow each branch with a finger
+
+The drive has a pole at zero because speed builds up into position. Its other pole is at $-p$ because drag slows it down. With position fed back, the two roots obey the quadratic below. Completing the square gives $(s+p/2)^2=p^2/4-K$.
+
+At first the square root is real. One branch moves left and the other right. At $K=p^2/4$ the square root becomes zero. This meeting place is the **breakaway point**. Above that gain the square root contains a negative number. Write $j=\sqrt{-1}$ and draw the two answers above and below the meeting point.
+
+## Try three gains with p equal to two
+
+Start with $K=0$. The crosses are at 0 and −2. Choose **Meet**. Now $K=1$ and both poles sit at −1. The camera approaches the mark without crossing it. Choose **After meeting**. At $K=5$ the poles are $-1\pm2j$. The camera passes the mark and swings back.
+
+Watch what happens if you increase the gain again. The vertical distance grows, so the ripples come closer together. The real part stays at −1, so their decay rate stays fixed. Ringing can still die away. The poles are on the left.

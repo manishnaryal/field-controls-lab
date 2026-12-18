@@ -11,7 +11,26 @@ objectives: ["Calculate position change (m) from velocity (m/s) and interval (s)
 note: "A state can be unmeasured. It still belongs in the dynamics."
 field: "Compare a constant-velocity prediction against the next encoder sample during coasting and braking."
 prompt: "Double velocity (m/s) and hold interval (s) fixed. Predict the new position change (m) before moving the slider."
+tex: "x_{k+1}=Ax_k+Bu_k,\\qquad p_{k+1}=p_k+v_k\\Delta t"
+bridges: "feedback.3 tracking.1"
+challenge: {"q":"A cart starts at 7 m moving at −2 m/s. Where will it be after 1.5 s without acceleration?","answer":"4 m","distractor":"−3 m","alt":"10 m","why":"The change is minus three metres. Add that change to the starting position."}
 cards: [{"q":"Why keep velocity in a position model?","answer":"Position alone cannot predict the next position","distractor":"It eliminates sensor noise","why":"Keep both position and velocity in the state. At constant speed integrate velocity over the sample interval to advance position."},{"q":"State-space models — what would you look for in a test?","answer":"Compare a constant-velocity prediction against the next encoder sample during coasting and braking.","distractor":"Use only the final position to check both speed and acceleration.","why":"A state can be unmeasured. It still belongs in the dynamics."}]
 ---
 
-Keep both position and velocity in the state. At constant speed integrate velocity over the sample interval to advance position.
+## What a still photo leaves out
+
+Two footballs appear at the same spot in two photos. One is on the way up. The other is falling. Knowing just the height leaves you guessing where each ball will be in the next frame. Add velocity and you can start predicting.
+
+A **state** is a list of the facts about the present that a model needs to predict the future, given what happens next. For a cart on a track, try position and velocity.
+
+## Write a rule for each row
+
+The little $k$ counts pictures. The letter $x$ holds the list. A matrix is a table of numbers that mixes entries of one list to make another. The table $A$ describes how the cart carries its motion forward. The table $B$ describes how the input $u$ changes that motion.
+
+At constant velocity the new position is the old position plus velocity times elapsed time. Velocity itself stays the same. That gives two rows.
+
+## Predict before seeing the next frame
+
+Start at 2 metres moving at 3 metres per second. Half a second later the change is $3\times0.5=1.5$ metres, so position is 3.5 metres. With velocity −3 the same starting point would lead to 0.5 metre.
+
+Trace both paths from their common start. A sensor that sees only position can report the same first reading for very different states.

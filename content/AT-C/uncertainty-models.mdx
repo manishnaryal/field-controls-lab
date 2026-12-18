@@ -5,13 +5,32 @@ minutes: 20
 model: "at-c-4"
 reading: "AT4 Ch. 7–8"
 formula: "abs(W T) < 1"
-problem: "A flexible mode changes with payload. Can uncertainty overwhelm the nominal loop?"
+problem: "Real motors differ slightly. Will one controller still work when the machine is different from our prediction?"
 intuition: "Multiplicative uncertainty scales the nominal response."
 objectives: ["Calculate weighted gain from relative uncertainty and complementary gain.","Use the model to answer “Is one frequency below unity a complete certificate?”"]
 note: "The modeled uncertainty must cover observed variation."
 field: "Compare measured frequency responses across payloads against the proposed envelope."
 prompt: "Double relative uncertainty and hold complementary gain fixed. Predict the new weighted gain before moving the slider."
+tex: "G_{\\rm real}=G(1+W\\Delta),\\qquad |\\Delta|\\le1,\\qquad |WT|<1"
+bridges: "robustness.1 robustness.2"
+challenge: {"q":"The weighted gain is 0.4 at low frequency and 1.1 near a resonance. Does the below-one test pass?","answer":"No, the peak exceeds one","distractor":"Yes, the average is below one","alt":"Yes, only the low end counts","why":"The bound must hold at every frequency. One peak above one removes this guarantee."}
 cards: [{"q":"Is one frequency below unity a complete certificate?","answer":"No, check the entire frequency range","distractor":"Yes, the largest frequency suffices","why":"For stable nominal feedback and normalized unstructured uncertainty, the small-gain test bounds the peak product across frequency."},{"q":"Uncertainty models — what would you look for in a test?","answer":"Compare measured frequency responses across payloads against the proposed envelope.","distractor":"Fit the weight only around the nominal response and omit the worst load.","why":"The modeled uncertainty must cover observed variation."}]
 ---
 
-For stable nominal feedback and normalized unstructured uncertainty, the small-gain test bounds the peak product across frequency.
+## Draw a band around the prediction
+
+Several motors from the same box can respond differently. Bearings rub, batteries age and payloads change. A single curve through the middle cannot show how far the actual machines may wander.
+
+Use a nominal model for the middle and surround it with an uncertainty band. In a **relative** model, a width of 0.25 allows a change up to a quarter of the nominal size at that frequency.
+
+## Check the whole frequency range
+
+The weight $W$ describes the allowed size of the change. The unknown part $\Delta$ can take different directions within that allowance. The closed loop sends that error around through its complementary sensitivity $T$.
+
+For this unstructured uncertainty and a stable nominal interconnection, keeping the product magnitude below one at every frequency gives a robust stability guarantee. A failure of the test alone does not identify which physical motor will fail.
+
+## Check two rhythms
+
+With width 0.25 and gain 2, the product is $0.25\times2=0.5$. That rhythm passes. At a faster rhythm a width of 0.6 with the same gain gives 1.2. The guarantee no longer covers the full band.
+
+Look along the entire curve for the highest product. Then compare the band with measured machines. A narrow band that excludes the real variation makes the test misleading.

@@ -6,6 +6,7 @@ export function GET() {
     ...lessons().flatMap((l) => [
       {
         name: l.formula,
+        tex: l.tex,
         label: num(l) + " · Formula · " + l.title,
         href: route(l) + "#math",
       },

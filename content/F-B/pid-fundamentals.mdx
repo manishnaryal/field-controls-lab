@@ -5,13 +5,32 @@ minutes: 15
 model: "f-b-5"
 reading: "F1 Ch. 11"
 formula: "u = Kp e + Ki ∫e dt + Kd ė"
-problem: "An oven warms quickly but stalls below target. Which controller term can keep increasing at constant error?"
+problem: "A cart is heading for a line. When should you push harder, keep pushing or start braking?"
 intuition: "Proportional action responds now, integral action remembers and derivative action anticipates a trend."
 objectives: ["Calculate p contribution from proportional gain and error.","Use the model to answer “Which term removes persistent offset in a stable unsaturated loop?”"]
 note: "Integrating an unreachable request can delay recovery."
 field: "Plot proportional and integral contributions during a long limited command and its release."
 prompt: "Double proportional gain and hold error fixed. Predict the new p contribution before moving the slider."
+tex: "u=K_p e+K_i\\int e\\,dt+K_d\\frac{de}{dt}"
+bridges: "limits.1 implementation.3"
+challenge: {"q":"The error stays at +2 for three seconds. Which part keeps growing during that interval with positive gains and no limits?","answer":"Integral","distractor":"Proportional","alt":"Derivative","why":"The area grows by two error-seconds each second. Height is fixed and slope is zero."}
 cards: [{"q":"Which term removes persistent offset in a stable unsaturated loop?","answer":"Integral","distractor":"Derivative","why":"Hold error fixed so the derivative vanishes. The proportional contribution stays fixed while the integral grows in proportion to elapsed time."},{"q":"PID fundamentals — what would you look for in a test?","answer":"Plot proportional and integral contributions during a long limited command and its release.","distractor":"Infer the integral state from a single instantaneous error.","why":"Integrating an unreachable request can delay recovery."}]
 ---
 
-Hold error fixed so the derivative vanishes. The proportional contribution stays fixed while the integral grows in proportion to elapsed time.
+## Stop a cart on a chalk mark
+
+Push a cart toward a line. Far away, you push hard. After struggling against a slope for several seconds, you add a steady shove. As the cart races toward the mark, you start braking. These are three different clues to the same decision.
+
+A PID controller combines the present gap, the history of the gap and how fast the gap is changing. Each gain sets the strength of one clue.
+
+## Read the shape of the error
+
+**P** looks at height on the error graph. **I** looks at signed area. Count squares above zero as positive and squares below as negative. **D** looks at slope, the change in height divided by time.
+
+During a flat positive error, P stays fixed, I grows and D is zero. When the error falls quickly, D becomes negative. Real sensors can make a jagged line, so the slope usually needs smoothing.
+
+## Add three instructions
+
+Let error be 2 and proportional gain be 3. That gives 6. Suppose the stored area is 4 with gain 0.5. Add 2. If the error is shrinking by 3 per second and derivative gain is one, subtract 3. The motor gets $6+2-3=5$.
+
+Hide one contribution at a time. Find a moment when the error reaches zero but the motor is still pushing. The integral can remember the effort needed on the slope.

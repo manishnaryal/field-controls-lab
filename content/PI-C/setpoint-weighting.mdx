@@ -5,13 +5,32 @@ minutes: 25
 model: "pi-c-3"
 reading: "PI3 Ch. 3"
 formula: "uP = Kp(βr − y)"
-problem: "A loop rejects loads well but overshoots new targets. Can tracking change independently?"
+problem: "A tank handles leaks well but overshoots new targets. Can we make the first push gentler?"
 intuition: "A proportional weight softens how strongly the request enters the controller."
 objectives: ["Calculate p jump for Kp = 2 from weight β and reference step.","Use the model to answer “Which path does β change directly?”"]
 note: "The integral term should still see the full tracking error."
 field: "Compare setpoint steps and load steps with the same gains at two weights."
 prompt: "Double weight β and hold reference step fixed. Predict the new p jump for Kp = 2 before moving the slider."
+tex: "u_P=K_p(\\beta r-y),\\qquad \\dot I=K_i(r-y)"
+bridges: "limits.1 motor.2"
+challenge: {"q":"With gain 2, weight 0.25 and a target increase of 6, how large is the immediate proportional change?","answer":"3","distractor":"12","alt":"1.5","why":"The weighted change is one and a half. The gain of two makes the command jump by three."}
 cards: [{"q":"Which path does β change directly?","answer":"Reference to proportional command","distractor":"Sensor calibration","why":"Hold measurement fixed during the step and multiply the change in reference by its weight and gain."},{"q":"Setpoint weighting — what would you look for in a test?","answer":"Compare setpoint steps and load steps with the same gains at two weights.","distractor":"Change proportional gain and setpoint weight simultaneously and attribute the difference to the weight alone.","why":"The integral term should still see the full tracking error."}]
 ---
 
-Hold measurement fixed during the step and multiply the change in reference by its weight and gain.
+## Make the first push gentler
+
+A tank controller handles sudden leaks well, but opening it up to a new target sends the level far past the mark. Weakening every correction might spoil its response to leaks. Can we soften just the way it hears a new instruction?
+
+Setpoint weighting puts a multiplier $\beta$ on the target in the proportional part. The measured level still enters with its full strength.
+
+## Keep two different gaps
+
+For the proportional action, subtract the measurement from the weighted target. For the integral action, keep the full target minus measurement. That way the stored correction keeps building until the real gap closes, assuming the loop can settle.
+
+When only the target jumps, the measured value has not yet moved. The immediate proportional change is $K_p\beta$ times the target change. A load disturbance at a fixed target still acts through the full measurement term.
+
+## Compare three starts
+
+Set proportional gain to 2 and increase the target by 4. With full weight the first jump is 8. At half weight it is 4. At zero weight the target creates no immediate proportional jump, but the integral can still move the output.
+
+Watch the start and finish of each curve. A gentler beginning can reduce overshoot at the expense of a longer approach. Check that the final target itself has stayed fixed.

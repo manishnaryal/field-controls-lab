@@ -11,7 +11,26 @@ objectives: ["Calculate fraction of tolerance used from peak error (deg) and all
 note: "A nominal simulation does not establish hardware safety or robustness to every disturbance."
 field: "Run a nominal move and a noisy loaded one. Export the results with the model assumptions and identify the limiting joint."
 prompt: "Start with the default move. Increase the payload and shorten the move until a limit is exceeded. Recover a passing result and download the report."
+tex: "\\eta=\\frac{\\max_{i,t}|q_{d,i}(t)-q_i(t)|}{e_{\\rm limit}}"
+bridges: "adaptive.3 regulator.4"
+challenge: {"q":"Tracking uses 80 percent of its allowance but one joint exceeds its angle limit. How should the whole simulated move be marked?","answer":"Fail because a separate limit was exceeded","distractor":"Pass because tracking stayed under one","alt":"Pass if the average error was small","why":"A move must meet each stated requirement. Tracking room cannot compensate for a joint crossing its stop."}
 cards: [{"q":"Does a low average error prove the move passed?","answer":"No, peak error and limits also matter","distractor":"Yes, it certifies the trajectory","why":"Compute the maximum absolute error across time and joints. Divide by the acceptance threshold and independently check torque and joint limits."},{"q":"Pick-and-place with a payload — what would you look for in a test?","answer":"Run a nominal move and a noisy loaded one. Export the results with the model assumptions and identify the limiting joint.","distractor":"Accept a low mean error without checking peak deviations or torque constraints.","why":"A nominal simulation does not establish hardware safety or robustness to every disturbance."}]
 ---
 
-Compute the maximum absolute error across time and joints. Divide by the acceptance threshold and independently check torque and joint limits.
+## Can the arm deliver the part?
+
+A pick-and-place arm reaches for a part, closes the gripper and carries the part to a tray. Its load changes during the trip. A controller that looks excellent with an empty hand might miss the tray with a heavy one.
+
+Treat this as a small design investigation. Decide the maximum allowed joint error, the permitted angles and the available torque. Keep the same limits when comparing runs.
+
+## Look for the worst instant
+
+Overlay each desired joint angle and its measured angle. Their vertical gap is tracking error. Take the absolute value so that being ahead counts just as much as falling behind. Find the largest gap over both joints and every recorded time.
+
+Divide by the allowed error. A fraction below one means some tracking room remains. A fraction above one means the tracking rule failed. Torque and joint stops still need separate checks.
+
+## Write a verdict someone can repeat
+
+A peak of 3° with 5° allowed uses $3/5=0.6$, or 60 percent of the allowance. A single 6° spike would use 120 percent even if the average looked tiny.
+
+Run the empty move, add a payload and shorten the duration. Find the first failed requirement. Try changing one setting to recover it. Save the report with the mass, duration, peak errors and limiting joint. Describe exactly which simulated conditions passed.

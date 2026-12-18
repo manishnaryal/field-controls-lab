@@ -11,7 +11,26 @@ objectives: ["Calculate parallel Ki (1/s) from ideal gain Kc and integral time T
 note: "Check minutes versus seconds and dependent versus independent gains."
 field: "Replay the same error trace through both implementations before comparing outputs."
 prompt: "Double ideal gain Kc and hold integral time Ti (s) fixed. Predict the new parallel Ki (1/s) before moving the slider."
+tex: "K_c\\left(e+\\frac1{T_i}\\int e\\,dt+T_d\\dot e\\right),\\qquad K_i=\\frac{K_c}{T_i},\\quad K_d=K_cT_d"
+bridges: "limits.1 implementation.3"
+challenge: {"q":"An ideal controller has gain 4 and integral time 8 s. Which parallel integral gain matches it?","answer":"0.5 per second","distractor":"2 per second","alt":"32 per second","why":"Divide the common gain by the integral time. The time belongs in the denominator."}
 cards: [{"q":"What happens to integral gain when Ti doubles at fixed Kc?","answer":"It halves","distractor":"It doubles","why":"Expand the ideal PID expression and match the coefficient of accumulated error to the parallel form."},{"q":"PID forms — what would you look for in a test?","answer":"Replay the same error trace through both implementations before comparing outputs.","distractor":"Transfer the numerical integral setting directly between every vendor’s PID form.","why":"Check minutes versus seconds and dependent versus independent gains."}]
 ---
 
-Expand the ideal PID expression and match the coefficient of accumulated error to the parallel form.
+## Same recipe, different measuring cups
+
+Two controllers both have an integral setting marked 6. On one, the number means how long to wait. On the other, it means how quickly to add. Turning one number up can have exactly the opposite effect of turning up the other.
+
+Before copying settings, identify the form of the controller. A **parallel** form gives each of the three actions its own multiplier. An ideal form puts a common gain outside the brackets.
+
+## Open the brackets
+
+Multiply each term inside by $K_c$. The present error gets $K_c$. The accumulated area gets $K_c/T_i$. The slope gets $K_cT_d$. Those are the three gains to copy into a parallel form with the same conventions.
+
+Integral time $T_i$ sits underneath the fraction. A longer time slows the build-up. At constant error the ideal integral contribution takes one integral time to equal the initial proportional contribution.
+
+## Compare two ramps
+
+Set $K_c=3$ and $T_i=6$ seconds. The parallel integral gain is $3/6=0.5$ per second. With error 2 the integral adds 1 output unit each second. After six seconds it has added 6, matching the proportional part.
+
+Compare a correctly converted controller with one that uses 6 as its multiplier. The slopes quickly separate. Check the time units as carefully as the numbers.

@@ -5,13 +5,32 @@ minutes: 15
 model: "f-c-5"
 reading: "F3 Ch. 7"
 formula: "ΔI = Ki e Ts"
-problem: "A faster task doubles the integral action. Which time factor was lost?"
+problem: "The program now runs twice as often, and suddenly pushes twice as hard. What did we forget to change?"
 intuition: "A sampled accumulator adds the area of a rectangle each cycle."
 objectives: ["Calculate integral increment from integral rate Ki·e and period (ms).","Use the model to answer “What happens to each increment when the rate doubles at fixed error?”"]
 note: "Check whether a controller library already embeds the sample time in its gains."
 field: "Compare integral growth over one second at two task rates."
 prompt: "Double integral rate Ki·e and hold period (ms) fixed. Predict the new integral increment before moving the slider."
+tex: "I_{k+1}=I_k+K_i e_kT_s,\\qquad D_k=K_d\\frac{e_k-e_{k-1}}{T_s}"
+bridges: "implementation.3 sampling.4"
+challenge: {"q":"A controller adds 0.12 each 30 ms at steady error. What should it add each 10 ms for the same rate?","answer":"0.04","distractor":"0.12","alt":"0.36","why":"Three short visits replace one long visit. Each visit earns one third as much."}
 cards: [{"q":"What happens to each increment when the rate doubles at fixed error?","answer":"It halves","distractor":"It doubles","why":"Multiply error by integral gain and the elapsed time in seconds to approximate the continuous integral."},{"q":"Digital PID implementation — what would you look for in a test?","answer":"Compare integral growth over one second at two task rates.","distractor":"Compare the accumulated error after the same number of updates at different rates.","why":"Check whether a controller library already embeds the sample time in its gains."}]
 ---
 
-Multiply error by integral gain and the elapsed time in seconds to approximate the continuous integral.
+## A clock belongs in the controller
+
+Imagine earning four coins every second. Someone switches from paying you once a second to twice a second. A fair payment becomes two coins at each tick. Paying four each time would accidentally double your earnings.
+
+The integral part of a digital controller faces the same choice. Its gain describes how fast the command builds with time. The clock decides how much to add on each visit.
+
+## Draw a rectangle for each visit
+
+Plot the error against time. Over one tick, use the latest error as the height of a rectangle. Its width is the time in seconds. Add its area times the gain to the stored integral. Narrower rectangles come more often.
+
+The derivative uses a different calculation. Divide the change in error by the elapsed time to get slope. A small noisy jump can look steep at short intervals, which is why smoothing matters.
+
+## Run two clocks for one second
+
+Let $K_i e$ be 4 units per second. At 20 milliseconds each step adds $4\times0.02=0.08$. Fifty steps build 4. At 10 milliseconds each adds 0.04. A hundred steps still build 4.
+
+Compare the traces at the one-second mark. If one is twice as high, check whether the program used a fixed amount per tick. Some libraries already multiply the gain by the period, so check the units before scaling.

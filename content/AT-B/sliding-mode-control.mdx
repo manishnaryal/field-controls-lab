@@ -5,13 +5,32 @@ minutes: 25
 model: "at-b-6"
 reading: "AT3 Ch. 7"
 formula: "η = k − dmax"
-problem: "An actuator faces bounded friction changes. Is its switching term strong enough in the model?"
+problem: "A robot must reach a stripe in a crosswind. How strong does its correction have to be?"
 intuition: "The switching command pushes the state toward a chosen surface."
 objectives: ["Calculate reaching margin from switching gain and disturbance bound.","Use the model to answer “What can high-frequency switching induce?”"]
 note: "A boundary layer reduces switching but permits tracking error."
 field: "Inspect the actuator spectrum and error near the sliding surface."
 prompt: "Double switching gain and hold disturbance bound fixed. Predict the new reaching margin before moving the slider."
+tex: "\\dot s=-k\\,\\operatorname{sign}(s)+d,\\qquad \\eta=k-d_{\\max}"
+bridges: "sliding.3 sliding.4"
+challenge: {"q":"A switch provides strength 4 against a disturbance bounded by 5. Can you guarantee reaching the stripe?","answer":"No, a gust can overpower it","distractor":"Yes, within one second","alt":"Yes, because the gain is positive","why":"The worst remaining margin is minus one. Some allowed gusts can push the state away."}
 cards: [{"q":"What can high-frequency switching induce?","answer":"Chattering","distractor":"Perfectly smooth actuation","why":"Subtract the largest matched disturbance from the available switching gain to bound inward speed."},{"q":"Sliding mode control — what would you look for in a test?","answer":"Inspect the actuator spectrum and error near the sliding surface.","distractor":"Check mean tracking error without observing the switching command.","why":"A boundary layer reduces switching but permits tracking error."}]
 ---
 
-Subtract the largest matched disturbance from the available switching gain to bound inward speed.
+## Steer toward a painted stripe
+
+Imagine a little robot trying to follow a stripe in a crosswind. When it lies to the right, steer left. When it lies to the left, steer right. The wind can weaken the correction but has a known maximum strength.
+
+In sliding mode control the stripe represents a desired relationship between errors. For example, a position error and a closing speed can be combined so that following the stripe makes the position error shrink.
+
+## Allow for the worst gust
+
+The number $s$ says which side you are on. Its sign is +1 or −1 away from the stripe. The controller pushes toward zero with strength $k$. The disturbance $d$ may push the other way.
+
+Subtract the largest opposing push from the control strength. If this remaining margin is positive, distance to the stripe decreases at least that quickly in the ideal model.
+
+## What happens near the stripe?
+
+With strength 5 and worst gust 2, at least 3 units of correction remain. From a distance of 6 the ideal model reaches the stripe within $6/3=2$ seconds.
+
+Watch the command near zero. A sampled switch may keep jumping from side to side. This is **chattering**. Spread the switch over a narrow band and compare the smoother command with the small error a steady gust can now leave.

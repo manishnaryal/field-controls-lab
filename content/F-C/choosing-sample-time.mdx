@@ -5,13 +5,32 @@ minutes: 25
 model: "f-c-6"
 reading: "F3 Ch. 11"
 formula: "N = fs / fb"
-problem: "A processor is near capacity. How many updates are available over a bandwidth-frequency cycle?"
+problem: "How many chances does a computer get to correct a moving machine before it finishes one cycle?"
 intuition: "A controller needs time to see motion and act before phase lag grows too large."
 objectives: ["Calculate samples per cycle from sampling rate (Hz) and bandwidth (Hz).","Use the model to answer “Is meeting the Nyquist limit alone enough for good feedback?”"]
 note: "Bandwidth rules of thumb need a measured delay budget."
 field: "Compare the same loop at 10, 100 and 1000 Hz with identical physical gains."
 prompt: "Set the gain to 1, then increase it to 4. Compare the three sample rates and identify which response diverges first."
+tex: "N=\\frac{f_s}{f_b},\\qquad T_s=\\frac1{f_s}"
+bridges: "precision.3 digital-feedback.4"
+challenge: {"q":"A loop needs 16 updates per cycle at 8 Hz. What clock provides exactly that?","answer":"128 Hz","distractor":"2 Hz","alt":"64 Hz","why":"Sixteen updates on each of eight cycles require 128 updates in one second."}
 cards: [{"q":"Is meeting the Nyquist limit alone enough for good feedback?","answer":"No, phase and delay still matter","distractor":"Yes, always","why":"Divide the period of the fastest intended closed-loop cycle by the sample period."},{"q":"Choosing sample time — what would you look for in a test?","answer":"Compare the same loop at 10, 100 and 1000 Hz with identical physical gains.","distractor":"Keep the discrete integral increment unchanged across sample rates.","why":"Bandwidth rules of thumb need a measured delay budget."}]
 ---
 
-Divide the period of the fastest intended closed-loop cycle by the sample period.
+## How many chances to correct a mistake?
+
+Imagine guiding a pen around a circle while a screen shows its position only twice per lap. By the time you see a mistake, the pen may be on the other side. With twenty views you can make smaller, earlier corrections.
+
+The controller’s bandwidth $f_b$ gives a useful speed to test. One cycle at that frequency takes $1/f_b$ seconds. Count how many updates fit inside it.
+
+## Reading and acting take different amounts of time
+
+The sampling theorem asks whether a wave can be reconstructed. A controller also needs time to measure, decide and deliver a command before the machine moves too far. Two or three updates per cycle can be a poor bargain even when the wave is visible.
+
+A faster task spends more processor time. If it starts missing deadlines, the spacing between actions can become uneven. Check the real timing along with the response.
+
+## Compare three staircases
+
+At 5 Hz a cycle takes 0.2 second. With 100 updates each second, $100/5=20$ updates fit. At 10 Hz only two fit.
+
+In the lab each rate drives the same simple machine. Start with a gentle gain. Increase it and look at the slowest staircase. A held command can keep pushing after the target has been crossed. Compare the swings at the faster rates before choosing a clock.

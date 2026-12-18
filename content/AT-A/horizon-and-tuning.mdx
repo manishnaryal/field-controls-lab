@@ -11,7 +11,26 @@ objectives: ["Calculate preview time (s) from steps and period (ms).","Use the m
 note: "A longer horizon alone cannot guarantee closed-loop stability."
 field: "Measure worst solve time and constraint violations together."
 prompt: "Move the preview from 1 to 10 steps. Reduce the allowed move and see how early the controller needs to act."
+tex: "T_p=NT_s"
+bridges: "linear-mpc.1 feasibility.3"
+challenge: {"q":"A controller previews 12 steps at 50 ms each. What is its preview in real time?","answer":"0.6 s","distractor":"6 s","alt":"0.24 s","why":"Fifty milliseconds is 0.05 second. Twelve intervals cover six tenths of a second."}
 cards: [{"q":"What can a longer horizon increase?","answer":"Solver workload","distractor":"The physical sampling rate","why":"Count the prediction intervals and multiply by their duration to compare preview time with stopping time."},{"q":"Horizon and tuning — what would you look for in a test?","answer":"Measure worst solve time and constraint violations together.","distractor":"Record average solve time while skipping worst-case constraint activity.","why":"A longer horizon alone cannot guarantee closed-loop stability."}]
 ---
 
-Count the prediction intervals and multiply by their duration to compare preview time with stopping time.
+## When should the planner notice the corner?
+
+Imagine walking with a torch in the dark. A short beam shows the turn only when you reach it. A longer beam lets you ease into the turn. In predictive control, the length of that beam is measured in future steps.
+
+The **prediction horizon** is how far the model looks ahead. The control horizon is how many future moves the solver can choose independently. These can be different lengths.
+
+## Convert steps to actual time
+
+One step lasts $T_s$ seconds. A row of $N$ steps therefore covers $NT_s$ seconds. Count the intervals between marks on a ruler. Eleven marks bound ten intervals.
+
+A faster computer clock gives more frequent chances to act. If the number of future steps stays fixed, though, a faster clock also shortens the time you can see ahead.
+
+## Plan a ten-unit climb
+
+Ten steps at 100 milliseconds each show one second ahead. Change to 50 milliseconds and the same ten steps show half a second. To recover the original second you need twenty steps.
+
+In the lab the target rises at sample 15. With a move limit of 2 units, covering 10 needs at least five moves. Shorten the preview and watch when the first move begins. A long view gives more choices but also more work at every tick.

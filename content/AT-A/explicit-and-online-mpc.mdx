@@ -5,13 +5,32 @@ minutes: 20
 model: "at-a-7"
 reading: "AT2 Ch. 7–8"
 formula: "B = 4 N c"
-problem: "An embedded controller struggles to finish its solve. Could it store a precomputed policy?"
+problem: "A small computer runs out of time while planning. Could it look up the best move on a map instead?"
 intuition: "An explicit controller locates a region and evaluates its affine law."
 objectives: ["Calculate coefficient storage (bytes) from regions and coefficients per region.","Use the model to answer “What is a common cost of explicit MPC?”"]
 note: "The estimate excludes region boundaries and lookup structures."
 field: "Benchmark maximum lookup time as well as memory use."
 prompt: "Double regions and hold coefficients per region fixed. Predict the new coefficient storage (bytes) before moving the slider."
+tex: "u=K_i x+b_i,\\qquad B_{\\rm coeff}=4Nc"
+bridges: "solvers.1 solvers.4"
+challenge: {"q":"How many bytes do the coefficients alone need for 30 regions with 5 four-byte numbers each?","answer":"600","distractor":"150","alt":"120","why":"There are 150 numbers. Four bytes for each makes six hundred bytes."}
 cards: [{"q":"What is a common cost of explicit MPC?","answer":"Growth in stored regions","distractor":"Removal of all constraints","why":"Multiply the number of regions by the coefficients in each and four bytes per single-precision coefficient."},{"q":"Explicit and online MPC — what would you look for in a test?","answer":"Benchmark maximum lookup time as well as memory use.","distractor":"Estimate compute time from the size of one affine coefficient only.","why":"The estimate excludes region boundaries and lookup structures."}]
 ---
 
-Multiply the number of regions by the coefficients in each and four bytes per single-precision coefficient.
+## Solve now or carry a map?
+
+You can plan a bus route each morning or prepare a card listing the right bus for every starting neighbourhood. One spends time making decisions during the trip. The other spends time preparing a map and needs room to carry it.
+
+Online MPC solves a fresh optimization problem from the current state. **Explicit MPC** solves a whole family of suitable problems in advance. The controller finds the region containing the current state and uses its stored rule.
+
+## Read a map made of straight pieces
+
+Consider asking a motor to drive back toward zero. Near zero, effort rises in proportion to distance. Far away the command hits its limit. Draw the result and you get a sloping middle line and two flat ends.
+
+Each region has a slope $K_i$ and offset $b_i$. More states and constraints can split the map into many pieces. The controller also needs a way to decide which piece applies.
+
+## Count the storage
+
+A map has 20 regions and 6 numbers per region. Each number takes four bytes. The rule coefficients consume $20\times6\times4=480$ bytes. Boundaries and lookup instructions require extra space.
+
+Move across a boundary in the plot and check which rule takes over. For a real comparison, measure the slowest lookup or solve against the time between updates and include all the memory needed.

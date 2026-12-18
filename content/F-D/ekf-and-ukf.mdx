@@ -5,13 +5,32 @@ minutes: 25
 model: "f-d-6"
 reading: "F5 notebooks 10–11 · F6 Ch. 5"
 formula: "E[x²] = μ² + σ²"
-problem: "A range estimate passes through a nonlinear measurement model. Is transforming the mean enough?"
+problem: "A sensor squares a distance. Does squaring the average distance give the average reading?"
 intuition: "A curved transformation bends the uncertainty cloud as well as moving its center."
 objectives: ["Calculate mean squared range (m²) from mean range (m) and variance (m²).","Use the model to answer “Which method propagates weighted sigma points?”"]
 note: "Sigma points approximate a distribution. They do not guarantee accuracy for arbitrary nonlinearities."
 field: "Compare both estimators at increasing uncertainty and measure bias after the transform."
 prompt: "Double mean range (m) and hold variance (m²) fixed. Predict the new mean squared range (m²) before moving the slider."
+tex: "\\mathbb E[x^2]=\\mu^2+\\sigma^2"
+bridges: "nonlinear.2 nonlinear.3"
+challenge: {"q":"A quantity has mean 5 and variance 4. What is the mean of its square?","answer":"29","distractor":"25","alt":"81","why":"Squaring the mean gives twenty-five. Curvature adds the variance of four."}
 cards: [{"q":"Which method propagates weighted sigma points?","answer":"UKF","distractor":"First-order EKF","why":"Expand the square about the mean. The cross term averages to zero but the variance remains, which a first-order linearization can miss."},{"q":"EKF and UKF — what would you look for in a test?","answer":"Compare both estimators at increasing uncertainty and measure bias after the transform.","distractor":"Compare the mean values only at zero uncertainty.","why":"Sigma points approximate a distribution. They do not guarantee accuracy for arbitrary nonlinearities."}]
 ---
 
-Expand the square about the mean. The cross term averages to zero but the variance remains, which a first-order linearization can miss.
+## A curved rule can move the average
+
+Two equally likely distances are 2 and 4 metres. Their average is 3. Now imagine a sensor whose output is the square of distance. If you square the average you get 9. If you average the two possible outputs you get $(4+16)/2=10$.
+
+Draw the curve and join the two points with a straight line. Halfway across, the line sits above the curve. The vertical gap is our missing unit.
+
+## Two ways to handle a bend
+
+The extended Kalman filter, or **EKF**, draws a tangent near the current guess. It uses the slope to estimate how small changes pass through the sensor. This is handy when uncertainty covers a nearly straight patch.
+
+The unscented Kalman filter, or **UKF**, picks a few carefully spaced guesses called sigma points. It sends them through the actual curve and combines their outputs with weights. This can capture a bend that a single tangent misses.
+
+## Find the missing piece
+
+For squaring, the mean output equals the square of the mean plus the variance. Here $\mu=3$ and the two distances each sit one metre from the mean. Their variance is one. The answer is $9+1=10$.
+
+Increase the spread and compare the predicted means. A UKF can match this quadratic mean exactly with suitable points, but a few points cannot represent every possible distribution.

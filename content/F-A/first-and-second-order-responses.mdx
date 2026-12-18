@@ -11,7 +11,26 @@ objectives: ["Calculate 2% settling estimate (s) from damping ratio ζ and natur
 note: "Four time constants is a rule of thumb. Inspect the last boundary crossing for an exact settling time."
 field: "Plot the last excursion outside the two-percent band. Sensor noise can create false late crossings."
 prompt: "Double damping ratio ζ and hold natural frequency ωₙ (rad/s) fixed. Predict the new 2% settling estimate (s) before moving the slider."
+tex: "t_s\\approx\\frac{4}{\\zeta\\omega_n}\\quad\\text{(2 percent band)}"
+bridges: "frequency.1 response.4"
+challenge: {"q":"A trace enters the 2 percent strip at 1 s, leaves at 1.2 s and stays inside from 3 s. What is its settling time?","answer":"3 s","distractor":"1 s","alt":"1.2 s","why":"Only the final entry meets the requirement to stay in the strip."}
 cards: [{"q":"Which quantity sets the envelope decay rate?","answer":"The product ζωₙ","distractor":"Natural frequency alone","why":"For moderate underdamping the oscillation envelope decays exponentially. Four decay times reduce it to roughly two percent of its starting envelope."},{"q":"First and second order responses — what would you look for in a test?","answer":"Plot the last excursion outside the two-percent band. Sensor noise can create false late crossings.","distractor":"Stop the timer the first time the trace enters the tolerance band.","why":"Four time constants is a rule of thumb. Inspect the last boundary crossing for an exact settling time."}]
 ---
 
-For moderate underdamping the oscillation envelope decays exponentially. Four decay times reduce it to roughly two percent of its starting envelope.
+## Watch the last crossing
+
+Press a doorbell button and let go. A gently closing door might glide straight to rest. A springy button might pass its resting point several times. Both can finish in the same place.
+
+A sudden change of target is a **step**. A common first order model has one memory, like the temperature of a cup. It closes about 63 percent of the remaining gap in each time constant. A spring also remembers speed. Its second order model can coast past the target.
+
+## Separate the bounce from the brake
+
+The natural frequency $\omega_n$ sets the pace of the spring. The damping ratio $\zeta$ tells how strong the brake is compared with just enough braking to prevent oscillation. Below one, a simple spring can ring.
+
+For a target of 100, draw lines at 98 and 102. Settling time ends when the trace enters that strip **and stays there**. Touching the target once can happen much earlier.
+
+## Estimate the wait
+
+With $\zeta=0.3$ and $\omega_n=5$, the fading rate is $0.3\times5=1.5$. Four fade times take about $4/1.5=2.67$ seconds. Each fade time leaves about 37 percent of the previous envelope, so four leave about 2 percent.
+
+Compare the estimate to the last crossing on the plot. The rule describes a shrinking envelope and is approximate, especially near critical damping. The actual peak might fall between crossings.

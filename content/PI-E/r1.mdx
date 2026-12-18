@@ -5,13 +5,32 @@ minutes: 20
 model: "pi-e-1"
 reading: "PI6 Ch. 2"
 formula: "M = 3(n − 1) − 2j"
-problem: "Two motor readings describe a pick arm. Does that uniquely identify the point and the arm posture?"
+problem: "Can your hand touch the same point in two different ways? How many angles does a robot need to remember its posture?"
 intuition: "Think of every possible pair of encoder readings as a point on a second map."
 objectives: ["Calculate mobility (DOF) from moving planar links and revolute joints.","Use the model to answer “How many coordinates describe an open planar two-joint arm?”"]
 note: "Grübler’s count assumes independent constraints. A negative result signals an invalid or overconstrained example."
 field: "Record both joint angles on two reaches to the same point. Compare the elbow configurations."
 prompt: "Drag the elbow and wrist. Watch the joint-angle point move, then set the mobility calculator to two moving links and two revolute joints."
+tex: "M=3(n-1)-2j"
+bridges: "models.2 feedback.3"
+challenge: {"q":"An open planar arm has three moving sticks and three independent pin joints. How many angles describe it?","answer":"3","distractor":"6","alt":"9","why":"Three sticks start with nine freedoms. The three pins remove six, leaving three."}
 cards: [{"q":"How many coordinates describe an open planar two-joint arm?","answer":"Two","distractor":"Four","why":"Each moving planar link starts with three freedoms. A revolute joint removes two independent translations, leaving rotation about the pin."},{"q":"Configuration space and degrees of freedom — what would you look for in a test?","answer":"Record both joint angles on two reaches to the same point. Compare the elbow configurations.","distractor":"Infer the elbow branch from the tip position alone.","why":"Grübler’s count assumes independent constraints. A negative result signals an invalid or overconstrained example."}]
 ---
 
-Each moving planar link starts with three freedoms. A revolute joint removes two independent translations, leaving rotation about the pin.
+## Two maps of the same arm
+
+Rest your elbow on a desk and slide your hand across the surface. Now imagine a second hinge at your shoulder. Where your hand ends up depends on both angles. You can sometimes touch the same dot with your elbow pointing to either side.
+
+One map shows the hand in the room. A second map uses the shoulder angle across the page and the elbow angle up the page. Each point on this **configuration space** map describes a posture.
+
+## Count the choices left after adding pins
+
+A loose stick on a table can slide in two directions and rotate. That gives three independent choices, called degrees of freedom. A pin keeps two points together, removing two choices while allowing rotation.
+
+Count all links including the fixed ground in $n$. Only $n-1$ move. Subtract two for each independent revolute joint $j$. This count assumes a flat mechanism and independent constraints.
+
+## Build a two-link arm
+
+Two moving links plus the base give $n=3$. Start with six choices. A pin at the base and one at the elbow remove four. The result is $6-4=2$. Two motor angles can describe the posture.
+
+Drag the wrist and watch the point on the angle map. Try bringing the wrist near the same place with a different elbow bend. The hand’s location alone leaves out a choice the motors must make.

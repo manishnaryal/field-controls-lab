@@ -5,13 +5,32 @@ minutes: 15
 model: "pi-f-5"
 reading: "PI9 Ch. 1 · Background"
 formula: "γ = min(1, Qpump/ΣQreq)"
-problem: "A boom slows when a second axis starts moving. Is total flow sufficient?"
+problem: "A boom slows when the bucket starts moving. Is there enough oil flowing for both?"
 intuition: "A shared supply constrains the sum of branch flows."
 objectives: ["Calculate delivered fraction from total demand (L/min) and available flow (L/min).","Use the model to answer “What can couple otherwise independent axes?”"]
 note: "Priority circuits need a different allocation rule."
 field: "Compare a single-axis simulation against simultaneous demand and inspect pump saturation."
 prompt: "Double total demand (L/min) and hold available flow (L/min) fixed. Predict the new delivered fraction before moving the slider."
+tex: "\\gamma=\\min\\!\\left(1,\\frac{Q_{\\rm pump}}{\\sum_i Q_{{\\rm req},i}}\\right),\\qquad Q_i=\\gamma Q_{{\\rm req},i}"
+bridges: "directions.1 linear-mpc.2"
+challenge: {"q":"Two branches request 10 and 30 L/min. The pump supplies 20 L/min with proportional sharing. What does the smaller branch receive?","answer":"5 L/min","distractor":"10 L/min","alt":"15 L/min","why":"The available flow covers half the total request. The smaller branch receives half of ten."}
 cards: [{"q":"What can couple otherwise independent axes?","answer":"A shared pump limit","distractor":"Separate encoder names","why":"In an ideal proportional allocator divide available flow by total demand and cap the fraction at one."},{"q":"Shared pump flow — what would you look for in a test?","answer":"Compare a single-axis simulation against simultaneous demand and inspect pump saturation.","distractor":"Test only one branch at a time and add the unloaded flow rates.","why":"Priority circuits need a different allocation rule."}]
 ---
 
-In an ideal proportional allocator divide available flow by total demand and cap the fraction at one.
+## Two cylinders share one supply
+
+An excavator lifts its boom while curling its bucket. Each cylinder moves at the expected speed when tested alone. Ask both to move and they slow down. The two valves share a pump that can supply only so much oil per minute.
+
+Draw one long bar for pump capacity. Put the two requested flows end to end beneath it. The extra length shows how much demand cannot be met.
+
+## Choose a sharing rule
+
+In this example each branch gets the same fraction of what it requested. Add the demands and divide available flow by that total. Cap the fraction at one. Having extra capacity is no reason to send more oil than a branch requested.
+
+Multiply each request by the same fraction. A branch requesting twice as much still gets twice as much. A priority valve could use a different rule, so identify the assumed circuit before applying this one.
+
+## Check the sum after sharing
+
+The boom requests 24 litres per minute and the bucket asks for 16. The pump can deliver 30. Together they ask for 40, so the fraction is $30/40=0.75$. The actual split is 18 and 12.
+
+Add those results to recover 30. Lower the bucket request and watch the boom speed recover without changing its own command. A shared limit can connect two otherwise separate control loops.

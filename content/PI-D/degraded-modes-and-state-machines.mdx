@@ -5,13 +5,32 @@ minutes: 20
 model: "pi-d-4"
 reading: "PI5 Ch. 15–19"
 formula: "Tw = N Ts"
-problem: "A diagnostic flag chatters near its threshold. How long does a persistence counter take to fill?"
+problem: "A warning lamp flickers on and off. What happens if we wait for several bad readings in a row?"
 intuition: "A state machine can distinguish a brief spike from persistent evidence."
 objectives: ["Calculate counter window (ms) from required samples and task period (ms).","Use the model to answer “What is the tradeoff of a longer persistence window?”"]
 note: "A debounce interval is only one part of end-to-end response."
 field: "Simulate fault entry and recovery, including intermittent evidence and reset behavior."
 prompt: "Double required samples and hold task period (ms) fixed. Predict the new counter window (ms) before moving the slider."
+tex: "T_{\\rm window}=N T_s"
+bridges: "digital-feedback.4 tracking.4"
+challenge: {"q":"Three consecutive bad checks are required. The record is bad, bad, good, bad, bad. What count remains?","answer":"2","distractor":"4","alt":"0","why":"The good check resets the counter. Only the final two bad readings belong to the current run."}
 cards: [{"q":"What is the tradeoff of a longer persistence window?","answer":"Fewer brief triggers but slower detection","distractor":"Faster detection with zero false alarms","why":"Count complete task windows for a simplified debounce model. Sampling phase and scheduling alter real response time."},{"q":"Degraded modes and state machines — what would you look for in a test?","answer":"Simulate fault entry and recovery, including intermittent evidence and reset behavior.","distractor":"Validate fault entry and assume recovery will follow the same logic automatically.","why":"A debounce interval is only one part of end-to-end response."}]
 ---
 
-Count complete task windows for a simplified debounce model. Sampling phase and scheduling alter real response time.
+## When should a warning stay on?
+
+A classroom robot has a status lamp. One noisy reading turns it red. The next turns it green. A flashing lamp is hard to interpret. We can make the robot remember how many unusual readings it has seen in a row.
+
+A **state machine** names the current mode and lists the conditions for changing it. Our simulation uses normal, watching and reduced operation. Reduced operation means the example robot limits its commands.
+
+## Trace one tick at a time
+
+On an unusual reading, add one to a counter. If a normal reading comes before the limit, start over. Reaching the required count moves the demonstration into reduced operation. A separate recovery rule decides how it leaves that mode.
+
+Waiting for several readings filters out short spikes. It also adds time before a sustained problem is recognized. Both effects are visible on a timeline.
+
+## Count windows and gaps carefully
+
+Four checks spaced by 20 milliseconds give a window of $4\times20=80$ milliseconds from just after a missed check. From the first bad reading to the fourth there are only three gaps, or 60 milliseconds.
+
+Insert one good reading between bad ones. Find where the count returns to zero. A different design that counts all bad samples in a sliding window would give a different result.

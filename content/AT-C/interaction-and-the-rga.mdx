@@ -5,13 +5,32 @@ minutes: 15
 model: "at-c-2"
 reading: "AT4 Ch. 3, 10"
 formula: "Λ₁₁ = 1/(1 − cd)"
-problem: "Two independently tuned loops fight when both close. Is the original pairing sensible?"
+problem: "Two people try to adjust their own lamps and end up undoing each other’s work. Can we measure how strongly the lamps interact?"
 intuition: "The relative gain compares an open-channel response with one constrained by the other loop."
 objectives: ["Calculate direct relative gain from cross gain c and cross gain d.","Use the model to answer “What happens near a singular gain matrix?”"]
 note: "Static pairing can miss dynamic sign changes."
 field: "Compare relative gains at steady state and near crossover."
 prompt: "Double cross gain c and hold cross gain d fixed. Predict the new direct relative gain before moving the slider."
+tex: "G=\\begin{bmatrix}1&c\\\\d&1\\end{bmatrix},\\qquad \\Lambda_{11}=\\frac1{1-cd}"
+bridges: "directions.3 architecture.2"
+challenge: {"q":"Both cross gains are 0.5. What remains of a one-unit direct change when the other reading is held fixed?","answer":"0.75","distractor":"0.5","alt":"1.25","why":"The return trip subtracts one half times one half. That leaves three quarters before taking the relative gain ratio."}
 cards: [{"q":"What happens near a singular gain matrix?","answer":"Relative gains can become very large","distractor":"All interactions vanish","why":"For unit diagonal gains invert the two-by-two matrix and multiply corresponding entries by the transposed inverse."},{"q":"Interaction and the RGA — what would you look for in a test?","answer":"Compare relative gains at steady state and near crossover.","distractor":"Pair the channels using only the largest absolute static gain.","why":"Static pairing can miss dynamic sign changes."}]
 ---
 
-For unit diagonal gains invert the two-by-two matrix and multiply corresponding entries by the transposed inverse.
+## When another controller pushes back
+
+Imagine two students adjusting lamps above the same desk. Each tries to hold the light level on their own sheet of paper. Turning up the first lamp also brightens the second sheet. The other student responds by dimming the second lamp.
+
+The first student now gets less light than expected. The **relative gain array**, or RGA, compares the effect of a knob with the other knobs fixed to its effect when the other readings are held fixed.
+
+## Trace the return trip
+
+Turn knob one up by one. Its own reading rises by one and the other rises by $d$. To cancel that rise the second controller must turn down by $d$. That move comes back to the first reading as $-cd$.
+
+The net change at the first sheet is $1-cd$. Divide the original effect by this new effect. A result near one suggests little change in influence. A negative result warns that the direction has reversed.
+
+## Compare weak and strong sharing
+
+With $c=0.3$ and $d=0.4$, the net effect is 0.88. Relative gain is about 1.14. If both cross gains rise to 0.9 the net effect falls to 0.19 and relative gain rises above 5.
+
+Watch the second lamp undo the first lamp’s work. Near a product of one, tiny modelling errors matter. A steady test can also miss changes at faster rhythms.

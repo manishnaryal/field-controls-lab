@@ -5,13 +5,34 @@ minutes: 25
 model: "at-a-3"
 reading: "AT1 Ch. 5–6"
 formula: "u = −K x̂"
-problem: "A regulator needs velocity but only position is measured. What signal should drive the feedback law?"
+problem: "A camera sees position, but the brake needs speed too. How can a controller act on a quantity it cannot measure directly?"
 intuition: "Combine a state estimator with a quadratic regulator."
 objectives: ["Calculate command magnitude from state feedback gain and estimated state.","Use the model to answer “What can be designed separately in the nominal linear model?”"]
 note: "The separation principle does not guarantee robust margins."
 field: "Compare estimated feedback with full-state feedback during a noise burst."
 prompt: "Double state feedback gain and hold estimated state fixed. Predict the new command magnitude before moving the slider."
+tex: "u=-K\\hat x,\\qquad \\hat x^+=\\hat x^-+L(y-C\\hat x^-)"
+bridges: "regulator.4 states.5"
+challenge: {"q":"The estimated error is −4 with feedback gain 1.5. Which signed command does the regulator issue?","answer":"+6","distractor":"−6","alt":"+2.5","why":"Negative feedback reverses the sign of the estimate. Its size is four times one and a half."}
 cards: [{"q":"What can be designed separately in the nominal linear model?","answer":"Estimator and regulator","distractor":"Torque limit and physical inertia","why":"Replace unavailable state by its conditional estimate under the linear Gaussian assumptions and apply the regulator gain."},{"q":"LQG control — what would you look for in a test?","answer":"Compare estimated feedback with full-state feedback during a noise burst.","distractor":"Assume exact state feedback when testing a sensor outage.","why":"The separation principle does not guarantee robust margins."}]
 ---
 
-Replace unavailable state by its conditional estimate under the linear Gaussian assumptions and apply the regulator gain.
+## Steer using a best guess
+
+A camera shows where a cart is, but the brake controller also needs to know how fast it is moving. Subtracting two noisy pictures can make the speed jump wildly. Instead keep a prediction of both position and speed.
+
+Compare the next photo with the prediction. If the cart keeps arriving farther ahead than expected, perhaps it is moving faster. Use the corrected estimate to decide how hard to brake.
+
+## Give two helpers different jobs
+
+A Kalman filter combines a model and noisy readings. An LQR controller chooses how to trade tracking error against effort. Together, under linear dynamics, quadratic cost and Gaussian noise, they form **LQG** control. Gaussian describes the familiar bell-shaped spread of errors.
+
+The estimator gain $L$ controls how much a new reading changes the guess. The feedback gain $K$ controls how much that guess changes the command. They solve different problems.
+
+## Keep the sign of the instruction
+
+Suppose the best estimate is 3 units to the right. A feedback gain of 2 sends $-2\times3=-6$. The command has size 6 and points left. If a noisy sensor briefly reads 5, the estimate may move only a little.
+
+Compare the true state, the estimate and the drive command. A smooth estimate can still lag a sudden change. When an actuator clips a command, the estimator needs the action actually applied.
+
+For this ideal model we can design the estimator and the regulator separately, then connect them. That is the separation principle.

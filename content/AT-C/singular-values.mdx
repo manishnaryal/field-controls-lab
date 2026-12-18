@@ -5,13 +5,32 @@ minutes: 25
 model: "at-c-3"
 reading: "AT4 Ch. 3, 6"
 formula: "κ₂ = σmax / σmin"
-problem: "A multiaxis stage moves easily along one direction but resists another. How unequal are its gains?"
+problem: "Two motors can easily move a platform one way but struggle in another direction. How can we find its weakest direction?"
 intuition: "A unit sphere of inputs maps to an ellipsoid of outputs."
 objectives: ["Calculate condition number from strong gain and weak gain.","Use the model to answer “Which direction needs more input for equal motion?”"]
 note: "Channel units affect the result."
 field: "Normalize inputs and outputs by physical operating ranges before analysis."
 prompt: "Double strong gain and hold weak gain fixed. Predict the new condition number before moving the slider."
+tex: "\\kappa_2=\\frac{\\sigma_{\\max}}{\\sigma_{\\min}}"
+bridges: "directions.2 bandwidth.4"
+challenge: {"q":"The strongest gain stays 6 while the weakest falls from 2 to 0.5. What is the new condition number?","answer":"12","distractor":"3","alt":"0.083","why":"Six divided by one half is twelve. The weaker direction makes equal performance harder."}
 cards: [{"q":"Which direction needs more input for equal motion?","answer":"The smallest singular value direction","distractor":"The largest singular value direction","why":"Divide its longest semiaxis by its shortest to quantify directional sensitivity."},{"q":"Singular values — what would you look for in a test?","answer":"Normalize inputs and outputs by physical operating ranges before analysis.","distractor":"Compare unscaled gains after changing the input units on one axis.","why":"Channel units affect the result."}]
 ---
 
-Divide its longest semiaxis by its shortest to quantify directional sensitivity.
+## Turn a circle into an oval
+
+Draw a circle of possible pairs of motor commands, all with the same total size. At the right edge only motor one pushes. At the top only motor two pushes. Between them both work together.
+
+Send each pair through the machine and mark the two outputs on another sheet. A linear machine can stretch this circle into an oval. The long direction is easy to drive. The short direction is hard.
+
+## Measure the longest and shortest reach
+
+The largest and smallest output lengths for unit input are singular values. Their ratio is the **condition number**. A value of one means every direction has the same gain in these coordinates. A large value means that turning the input can change its effect dramatically.
+
+Compare quantities in sensible units. Measuring one distance in millimetres and the other in metres stretches the drawing before the machine has done anything.
+
+## Push together, then apart
+
+Suppose two motors moving together produce an output of length 5. Moving them against each other gives only 1 for the same effort. If these are the extreme directions, the ratio is $5/1=5$.
+
+Rotate the test input. Find the weakest combination. If that direction shrinks to zero, no amount of that input combination moves the output. Demanding motion there can exhaust the motors.

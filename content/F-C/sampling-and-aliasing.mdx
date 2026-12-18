@@ -11,7 +11,26 @@ objectives: ["Calculate apparent frequency (Hz) from signal (Hz) and sampling ra
 note: "A digital filter cannot separate two signals once they alias onto the same samples."
 field: "Capture the same vibration at a higher sample rate and check which peaks move."
 prompt: "Double signal (Hz) and hold sampling rate (Hz) fixed. Predict the new apparent frequency (Hz) before moving the slider."
+tex: "f_a=\\left|f-\\operatorname{round}(f/f_s)f_s\\right|"
+bridges: "sampling.2 precision.4"
+challenge: {"q":"A sensor takes 80 readings per second of a 65 Hz tone. What frequency can appear in the log?","answer":"15 Hz","distractor":"40 Hz","alt":"65 Hz","why":"The nearest multiple of eighty is eighty. Its distance from sixty-five is fifteen."}
 cards: [{"q":"Where must an analog anti-alias filter go?","answer":"Before sampling","distractor":"After decimation only","why":"Subtract the nearest integer multiple of the sampling rate and take the absolute frequency in the baseband."},{"q":"Sampling and aliasing — what would you look for in a test?","answer":"Capture the same vibration at a higher sample rate and check which peaks move.","distractor":"Low-pass filter the original aliased record to reconstruct the missing high-frequency component.","why":"A digital filter cannot separate two signals once they alias onto the same samples."}]
 ---
 
-Subtract the nearest integer multiple of the sampling rate and take the absolute frequency in the baseband.
+## Why wheels turn backwards on video
+
+Put a chalk dot on a wheel and film it. If the wheel makes nearly one full turn between pictures, the next picture shows the dot a little behind its old position. The film seems to show a slow backward turn.
+
+A sensor also takes pictures in time. Its sampling rate $f_s$ is the number of pictures per second. Several different motions can land on the same points. We call that confusion **aliasing**.
+
+## Fold the frequency ruler
+
+For a single wave, find the nearest whole multiple of the sampling rate and measure how far the signal is from it. That distance gives the apparent frequency. The highest edge of the usual range is half the sampling rate.
+
+At the edge itself a sine wave can land on zero every time. To recover a band of signals we need a rate greater than twice the highest frequency present, plus room for the real filter to work.
+
+## Find a missing vibration
+
+Take 100 readings per second of a 70 Hz vibration. The nearest multiple of 100 is 100. The gap is 30 Hz. A 30 Hz wave with the right phase can hit every measured point.
+
+Compare the smooth curves between samples. The sensor never reports those differences. A filter placed before sampling can weaken the unwanted high frequencies. Once the readings are stored, smoothing the file cannot tell which wave was there.

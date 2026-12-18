@@ -5,13 +5,34 @@ minutes: 25
 model: "at-b-3"
 reading: "AT3 Ch. 3"
 formula: "V = x²/2,   V̇ = −k x²"
-problem: "A servo returns after a perturbation. Can you prove its energy decreases?"
+problem: "A marble rolls back and forth in a bowl. How can we work out where it will end up without tracing every turn?"
 intuition: "A positive energy function measures departure from the equilibrium."
 objectives: ["Calculate energy derivative from state magnitude and decay gain.","Use the model to answer “What does strict energy decrease away from the origin support here?”"]
 note: "A nonpositive derivative needs further analysis to infer convergence."
 field: "Check energy along trajectories at the edge of the modeled range."
 prompt: "Double state magnitude and hold decay gain fixed. Predict the new energy derivative before moving the slider."
+tex: "\\dot x=-kx,\\qquad V=\\frac{x^2}{2},\\qquad \\dot V=-kx^2"
+bridges: "stability.3 response.2"
+challenge: {"q":"If the score stays constant all around a circular orbit, what can that fact alone establish?","answer":"It cannot show convergence to the centre","distractor":"Every orbit reaches the centre","alt":"The orbit must grow","why":"Constant positive energy is compatible with endless motion. More information is needed to prove decay."}
 cards: [{"q":"What does strict energy decrease away from the origin support here?","answer":"Asymptotic stability","distractor":"A sustained orbit","why":"Differentiate the quadratic along motion governed by negative proportional decay and substitute the state derivative."},{"q":"Lyapunov stability — what would you look for in a test?","answer":"Check energy along trajectories at the edge of the modeled range.","distractor":"Check the sign of the energy instead of its derivative along motion.","why":"A nonpositive derivative needs further analysis to infer convergence."}]
 ---
 
-Differentiate the quadratic along motion governed by negative proportional decay and substitute the state derivative.
+## Can you predict the ending without a movie?
+
+Place a marble inside a bowl with a rough surface. It may roll back and forth, but friction takes energy away. If you know how the energy changes, you can reason about where the marble ends up without predicting every turn.
+
+A **Lyapunov function** is a score that plays the role of energy. Choose it to be zero at the goal and positive everywhere else nearby. Check its change wherever the system might travel.
+
+## Make a score for either side
+
+Let $x$ be signed distance from zero. Using half the square gives the same positive score on both sides. Its slope as a function of position is $x$. Multiply that slope by the rate of motion to find how quickly the score changes.
+
+If the motion obeys $\dot x=-kx$, this gives $-kx^2$. For positive $k$ it is negative at every point except zero. That is strong evidence because it covers every possible starting point in this model.
+
+## Try a point on the left
+
+At $x=-2$ with $k=3$ the motion is to the right at 6 units per second. The score is 2 and its current rate of change is $-2\times6=-12$. The rate slows as the point approaches zero.
+
+Compare the state and energy curves. A score that merely stays constant could describe a frictionless orbit. A claim of convergence needs more than the absence of growth.
+
+Staying close after a small push and eventually returning to the goal is called asymptotic stability.

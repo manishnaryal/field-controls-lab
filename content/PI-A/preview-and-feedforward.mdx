@@ -5,13 +5,32 @@ minutes: 20
 model: "pi-a-7"
 reading: "PI1 Ch. 3"
 formula: "δff = atan(Lκ)"
-problem: "An approaching bend causes a late steering correction. What angle can be planned in advance?"
+problem: "If we know the shape of a bend ahead, can we start steering before the car leaves its path?"
 intuition: "Path curvature predicts how sharply the vehicle should turn."
 objectives: ["Calculate nominal steer (deg) from wheelbase (m) and curvature (1/m).","Use the model to answer “What must feedback still handle?”"]
 note: "Preview requires a synchronized location on the reference path."
 field: "Compare entry error on the same bend with and without curvature feedforward."
 prompt: "Double wheelbase (m) and hold curvature (1/m) fixed. Predict the new nominal steer (deg) before moving the slider."
+tex: "\\kappa=\\frac1R,\\qquad\\delta_{\\rm ff}=\\tan^{-1}(L\\kappa)"
+bridges: "limits.4 feedback.5"
+challenge: {"q":"A map changes from a 40 m radius bend to a 20 m radius bend in the same direction. What happens to curvature?","answer":"It doubles","distractor":"It halves","alt":"It stays fixed","why":"Curvature is one divided by radius. Halving radius doubles curvature."}
 cards: [{"q":"What must feedback still handle?","answer":"Slip and modeling errors","distractor":"Only the known curvature","why":"Substitute inverse radius into the kinematic steering relation and invert the tangent."},{"q":"Preview and feedforward — what would you look for in a test?","answer":"Compare entry error on the same bend with and without curvature feedforward.","distractor":"Align the steering target to a delayed pose without considering preview time.","why":"Preview requires a synchronized location on the reference path."}]
 ---
 
-Substitute inverse radius into the kinematic steering relation and invert the tangent.
+## Start turning before you miss the road
+
+A map shows a curve ahead. You can wait until the car drifts away from its path, or begin turning as the curve starts. The second strategy uses the shape of the road to plan the main steering action.
+
+This is **feedforward**. Feedback still watches the remaining distance and angle errors and adds corrections when the road or tires behave differently from the plan.
+
+## Replace radius with curvature
+
+A large circle bends gently. A small circle bends sharply. Curvature $\kappa$ is the reciprocal of radius, so a larger number means a tighter turn. A straight road has zero curvature. A sign can indicate left or right.
+
+The slow bicycle model gives $\tan\delta=L/R$. Replace $1/R$ with curvature. Use inverse tangent to find the steering angle from the shape of the road.
+
+## Plan for a circular bend
+
+A bend has radius 20 metres. Its curvature is $1/20=0.05$ per metre. With a wheelbase of 3 metres the required tangent is 0.15. Inverse tangent gives about 8.53°.
+
+Follow the road curvature trace into and out of the bend. Notice when the planned steering starts. If the steering mechanism takes time to respond, a preview of the road can help line up the motion. Tire slip still needs attention.

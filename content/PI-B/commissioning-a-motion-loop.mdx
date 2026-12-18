@@ -5,13 +5,32 @@ minutes: 25
 model: "pi-b-6"
 reading: "PI2 Ch. 3, 10–13"
 formula: "100(ypeak − r)/r"
-problem: "A new axis appears fast on one move. Does it also meet the peak specification?"
+problem: "A carriage reaches its target quickly. Did it also stay close enough to the mark?"
 intuition: "A normalized peak makes runs with different step sizes comparable."
 objectives: ["Calculate signed excess (%) from measured peak and target.","Use the model to answer “What belongs alongside the best run?”"]
 note: "Signed excess can be negative if the target is never reached."
 field: "Record configuration, limits, transient metrics and repeatability for each simulated load."
 prompt: "Double measured peak and hold target fixed. Predict the new signed excess (%) before moving the slider."
+tex: "\\text{Excess}=100\\,\\frac{y_{\\rm peak}-r}{r}\\%"
+bridges: "implementation.4 regulator.4"
+challenge: {"q":"A positive step from zero to 20 peaks at 21. The allowed excess is 6 percent. Does it meet this one rule?","answer":"Yes, the excess is 5 percent","distractor":"No, the excess is 10 percent","alt":"No, any crossing fails","why":"One extra unit divided by twenty is 0.05. Other requirements still need separate checks."}
 cards: [{"q":"What belongs alongside the best run?","answer":"Worst-case results across the test envelope","distractor":"Only the nominal gain values","why":"Subtract the positive target from the maximum response and divide by the zero-baseline step size."},{"q":"Commissioning a motion loop — what would you look for in a test?","answer":"Record configuration, limits, transient metrics and repeatability for each simulated load.","distractor":"Report the fastest move and exclude runs with actuator clipping.","why":"Signed excess can be negative if the target is never reached."}]
 ---
 
-Subtract the positive target from the maximum response and divide by the zero-baseline step size.
+## What counts as a good move?
+
+A plot ends exactly at the requested mark. Did the motion pass? Perhaps the carriage ran far past the mark first. Perhaps it took too long to stop or spent half the move pushing against a limit.
+
+Commissioning means bringing a system into use and checking that it meets its requirements. In this simulation, write down the target, allowed excess, tolerance band and time limit before comparing runs.
+
+## Use two rulers and a stopwatch
+
+For a positive step from zero, find the highest output and subtract the target. Divide that extra height by the target and multiply by 100. A negative value in a short recording means the trace never reached the target during that record.
+
+Next draw a band around the target. Start the stopwatch at the command and find the last entry into the band. Check the actuator trace for flat parts at its limit.
+
+## Judge a trial against a rule
+
+Suppose the target is 10 and the peak is 11. Signed excess is $100(11-10)/10=10$ percent. If the agreed limit is 8 percent this trial fails even if it settles perfectly.
+
+Change one setting and repeat with the same command. Then try a different load. Save the conditions beside the results so somebody else can explain which change helped.

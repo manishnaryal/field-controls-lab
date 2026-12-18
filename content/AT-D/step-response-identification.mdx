@@ -11,7 +11,26 @@ objectives: ["Calculate process gain from settled output change and input change
 note: "A drifting baseline biases both gain and delay."
 field: "Repeat the step and compare fitted models on an independent trace."
 prompt: "Raise the measurement noise. Compare the fitted gain and lag to their true values, then try a slower plant."
+tex: "K=\\frac{\\Delta y}{\\Delta u},\\qquad y(t)-y_0=K\\Delta u(1-e^{-t/\\tau})"
+bridges: "excitation.1 frequency.1"
+challenge: {"q":"A first order output rises from 10 to 30. What value marks roughly one time constant?","answer":"22.6","distractor":"18.9","alt":"12.6","why":"Start at ten and add 63 percent of the twenty-unit rise. The starting level matters."}
 cards: [{"q":"Where should the time-constant measurement start?","answer":"At the end of the modeled dead time","distractor":"At the end of the record","why":"Divide the settled change by the step, then measure time to 63.2% from the end of the apparent delay."},{"q":"Step-response identification — what would you look for in a test?","answer":"Repeat the step and compare fitted models on an independent trace.","distractor":"Use the last peak as the settled level and start the lag clock at the command edge.","why":"A drifting baseline biases both gain and delay."}]
 ---
 
-Divide the settled change by the step, then measure time to 63.2% from the end of the apparent delay.
+## Read a machine’s signature from a step
+
+Turn a fan dial up once and hold it there. Draw a line through its old steady speed and another through its new one. The height difference tells how much the fan responded. The shape between the lines tells how quickly it responded.
+
+**Identification** means using measurements to find a model. A simple first attempt is a single lag with a gain and a time constant.
+
+## Mark the 63 percent point
+
+Divide the output change by the input change to find gain. Then mark a height 63 percent of the way from the old output to the new one. For a first order lag that takes one time constant $\tau$ after the response starts.
+
+At $t=\tau$ the part still missing is $e^{-1}$, about 37 percent. If the signal waits before moving, measure that delay separately. Otherwise you make the lag appear too long.
+
+## Fit a noisy record
+
+A command rises by 3 and the meter goes from 4 to 10. The gain is $(10-4)/3=2$. The time-constant mark is $4+0.63(6)=7.78$. If the trace reaches that value after two seconds with no delay, try a two-second lag.
+
+Turn up noise. A single crossing becomes unreliable. Compare it with the curve fitted to the whole record and look for a systematic mismatch.

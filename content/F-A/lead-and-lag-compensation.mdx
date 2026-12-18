@@ -5,13 +5,32 @@ minutes: 25
 model: "f-a-9"
 reading: "F1 Ch. 12"
 formula: "ωm = √(ωz ωp)"
-problem: "A motor needs more phase near crossover. Where should the compensator act most strongly?"
+problem: "A steering correction arrives at the wrong time. Which range of rhythms should we change?"
 intuition: "A lead network places its zero below its pole, lifting phase between the two corners."
 objectives: ["Calculate center frequency (rad/s) from zero rate (rad/s) and pole rate (rad/s).","Use the model to answer “Which ordering produces phase lead?”"]
 note: "Lead can amplify encoder noise. Lag adds low-frequency gain relative to high frequency but costs phase."
 field: "Measure the new crossover after compensation and inspect the noise spectrum of the motor command."
 prompt: "Double zero rate (rad/s) and hold pole rate (rad/s) fixed. Predict the new center frequency (rad/s) before moving the slider."
+tex: "C(s)=\\frac{1+s/\\omega_z}{1+s/\\omega_p},\\qquad\\omega_m=\\sqrt{\\omega_z\\omega_p}"
+bridges: "frequency.2 limits.3"
+challenge: {"q":"A lead window begins at 4 and ends at 100 rad/s. Where is its phase peak?","answer":"20 rad/s","distractor":"52 rad/s","alt":"96 rad/s","why":"Twenty is five times four, and one hundred is five times twenty. Equal ratios locate the centre."}
 cards: [{"q":"Which ordering produces phase lead?","answer":"Zero below the pole","distractor":"Pole below the zero","why":"The phase difference peaks halfway between the corners on a log scale. Exponentiating that midpoint gives their geometric mean."},{"q":"Lead and lag compensation — what would you look for in a test?","answer":"Measure the new crossover after compensation and inspect the noise spectrum of the motor command.","distractor":"Keep the old gain crossover in the calculation after inserting the compensator.","why":"Lead can amplify encoder noise. Lag adds low-frequency gain relative to high frequency but costs phase."}]
 ---
 
-The phase difference peaks halfway between the corners on a log scale. Exponentiating that midpoint gives their geometric mean.
+## Help a slow steering wheel
+
+A student steering a model car waits until it crosses the line before turning. The car swings across again. A more experienced driver notices how quickly the gap is shrinking and starts earlier. A **lead** circuit can provide a similar advantage over a band of rhythms.
+
+Its partner, **lag**, can give slow corrections more weight compared with fast ones. Choosing between them starts with deciding whether the problem is timing or a persistent slow error.
+
+## Two bends make a window
+
+The top of the fraction has a zero and the bottom has a pole. With the zero at the lower frequency, its phase advance arrives first. The pole takes the advance away again at higher frequencies. Swap their order and the phase dips below zero.
+
+A frequency graph uses equal spacing for equal ratios. The centre of the window must be the same factor above the lower bend as it is below the upper one.
+
+## Place the window over the problem
+
+Put the zero at 2 and the pole at 18 radians per second. The centre is $\sqrt{2\times18}=6$. You multiply by three to go from 2 to 6, then by three again to reach 18.
+
+Reverse the two settings and watch the phase change sign. A lead also raises the fast gain in this example. Check the new gain crossover and the effect of sensor noise before assuming the angle improvement is enough.

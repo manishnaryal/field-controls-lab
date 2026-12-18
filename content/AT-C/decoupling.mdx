@@ -5,13 +5,32 @@ minutes: 25
 model: "at-c-6"
 reading: "AT4 Ch. 10"
 formula: "u₁ = −g₁₂ u₂/g₁₁"
-problem: "Moving the lift causes unwanted tilt. Which simultaneous command would cancel the static interaction?"
+problem: "Turning up one pump also raises the level in the other tank. Can a second move keep that level still?"
 intuition: "Use the other command as a preview of cross motion."
 objectives: ["Calculate canceling command from cross gain and other command.","Use the model to answer “Why avoid exact inversion near singularity?”"]
 note: "An inverse can be noncausal or unstable."
 field: "Compare cancellation with actuator saturation and cross-gain errors."
 prompt: "Double cross gain and hold other command fixed. Predict the new canceling command before moving the slider."
+tex: "y_1=g_{11}u_1+g_{12}u_2,\\qquad u_1=-\\frac{g_{12}}{g_{11}}u_2"
+bridges: "architecture.2 directions.3"
+challenge: {"q":"A second input causes +6 at meter one. Its own actuator changes the meter by 2 per command unit. What correction cancels the effect?","answer":"−3","distractor":"−6","alt":"+3","why":"A move of minus three through a gain of two produces minus six. The effects sum to zero."}
 cards: [{"q":"Why avoid exact inversion near singularity?","answer":"It can demand huge inputs","distractor":"It always removes noise","why":"Set the first output to zero and solve for its compensating input with unit direct gain."},{"q":"Decoupling — what would you look for in a test?","answer":"Compare cancellation with actuator saturation and cross-gain errors.","distractor":"Invert the nominal gain exactly and assume no actuator can saturate.","why":"An inverse can be noncausal or unstable."}]
 ---
 
-Set the first output to zero and solve for its compensating input with unit direct gain.
+## Turn one knob without moving the other meter
+
+Two pumps feed connected tanks. Turning up pump two also raises the first level. Could we turn down pump one just enough that the first tank never notices the change?
+
+A **decoupler** mixes commands before sending them to the machine. The aim is to give each control loop a cleaner job. Think of adding a second arrow that points opposite to an unwanted arrow.
+
+## Choose the opposite arrow
+
+Work in changes from an existing operating point. The unwanted effect on the first reading is $g_{12}u_2$. Ask the first pump to produce the negative of that effect. Divide by its own gain $g_{11}$ to get the required move.
+
+If the first pump has very little influence, this division asks for a huge move. If it is already off, a negative change may be impossible.
+
+## Cancel a spillover of two
+
+Let the direct gain be one and the cross gain 0.4. Command two rises by 5. Its unwanted effect is $0.4\times5=2$. Command one must change by −2.
+
+Try limiting the correction to −1. The first meter now rises by one. Even with enough range, different delays in the two paths can cause a temporary bump before their final effects cancel.

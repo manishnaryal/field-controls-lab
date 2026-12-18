@@ -3,29 +3,9 @@ import { lessons } from "@/lib/load-course";
 import { route } from "@/lib/course";
 import { StudyLab } from "./StudyLab";
 import { Widget } from "./Widget";
-import katex from "katex";
+import { Typeset } from "./Equation";
+export { Typeset } from "./Equation";
 import { CheckWork } from "./ReadingTools";
-export function Typeset({
-  tex,
-  display = false,
-}: {
-  tex: string;
-  display?: boolean;
-}) {
-  return (
-    <span
-      className={display ? "display-math" : "inline-math"}
-      dangerouslySetInnerHTML={{
-        __html: katex.renderToString(tex, {
-          displayMode: display,
-          throwOnError: true,
-          trust: false,
-          strict: "error",
-        }),
-      }}
-    />
-  );
-}
 export function rich(s: string) {
   return s
     .split(/(\$[^$]+\$|\*\*[^*]+\*\*)/g)

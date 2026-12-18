@@ -5,13 +5,32 @@ minutes: 20
 model: "f-d-7"
 reading: "F5 notebook 06 · F6 Ch. 4"
 formula: "P = (1/Pw + 1/Pg)⁻¹"
-problem: "A rover has precise short-term odometry and drifting long-term position. How should independent sensor evidence combine?"
+problem: "The wheels say 10 metres and GPS says 15. Which reading deserves more weight?"
 intuition: "Independent measurements of the same quantity add information."
 objectives: ["Calculate fused variance from wheel variance and gPS variance.","Use the model to answer “Why can correlated measurements make a fused estimate overconfident?”"]
 note: "Align coordinate frames and timestamps before combining observations."
 field: "Inject wheel slip and inspect innovation bias during the next good GPS fix."
 prompt: "Double wheel variance and hold gPS variance fixed. Predict the new fused variance before moving the slider."
+tex: "P=\\left(\\frac1{P_w}+\\frac1{P_g}\\right)^{-1},\\qquad \\hat x=P\\left(\\frac{x_w}{P_w}+\\frac{x_g}{P_g}\\right)"
+bridges: "belief.3 tracking.4"
+challenge: {"q":"Two independent unbiased sensors each have variance 8. What is the fused variance?","answer":"4","distractor":"8","alt":"16","why":"Each supplies precision one eighth. Together the precision is one quarter, corresponding to variance four."}
 cards: [{"q":"Why can correlated measurements make a fused estimate overconfident?","answer":"Shared information can be counted twice","distractor":"Correlation removes all information","why":"Express information as inverse variance, sum the two contributions and invert the result."},{"q":"Sensor fusion — what would you look for in a test?","answer":"Inject wheel slip and inspect innovation bias during the next good GPS fix.","distractor":"Treat time-shifted estimates from one sensor as independent simultaneous measurements.","why":"Align coordinate frames and timestamps before combining observations."}]
 ---
 
-Express information as inverse variance, sum the two contributions and invert the result.
+## One path, two measuring tools
+
+A robot counts wheel turns to estimate distance. It also gets a position from satellites. Wheels can slip. Satellite readings can wander near buildings. Both measurements can be useful even when neither lands exactly on the path.
+
+First put both readings in the same units, coordinate system and time. Averaging an old location with the current one can make a moving robot look slow.
+
+## Give sharper readings more votes
+
+Imagine each source voting for a position. Its vote is stronger when its variance is small. The reciprocal of variance is called precision. For independent unbiased measurements of one quantity, add their precisions, then take the reciprocal to get the fused variance.
+
+Multiply each reading by its precision, add the results and divide by the total precision. This puts the estimate between the readings, closer to the more precise one.
+
+## Check the result two ways
+
+Let the wheel estimate be 10 with variance 4 and satellite estimate 15 with variance 6. The wheel gets $6/10$ of the weight. Position becomes $0.6\times10+0.4\times15=12$. Variance becomes $24/10=2.4$.
+
+Notice that the variance is smaller than either original one. Copying the same reading twice would appear to do that too, but the copies share every mistake. The independence assumption matters.

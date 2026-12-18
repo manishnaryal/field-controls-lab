@@ -5,13 +5,32 @@ minutes: 20
 model: "pi-f-4"
 reading: "PI9 Ch. 1 · Background"
 formula: "F = pA"
-problem: "A lift stalls with a heavy load. How much force is available in the ideal single-chamber model?"
+problem: "A lift stalls with a heavy box. How much push is left after accounting for the forces on both faces of the piston?"
 intuition: "Pressure applied over a piston face creates force."
 objectives: ["Calculate ideal force (N) from effective pressure (MPa) and area (cm²).","Use the model to answer “Why can actual output force be lower?”"]
 note: "Using equal areas on a single-rod cylinder gives the wrong force balance."
 field: "Compare simulated chamber forces against load and friction through a stroke."
 prompt: "Double effective pressure (MPa) and hold area (cm²) fixed. Predict the new ideal force (N) before moving the slider."
+tex: "F=pA,\\qquad F_{\\rm net}=p_1A_1-p_2A_2-F_{\\rm load}"
+bridges: "feedback.3 response.1"
+challenge: {"q":"A piston has 3000 N forward force and 700 N from return pressure against it. A load opposes with 2000 N. What remains?","answer":"300 N forward","distractor":"1000 N forward","alt":"1700 N forward","why":"Subtract both opposing terms. Three thousand minus seven hundred minus two thousand leaves three hundred."}
 cards: [{"q":"Why can actual output force be lower?","answer":"Back pressure and friction","distractor":"A higher sample rate alone","why":"Multiply pressure in pascals by area in square meters. For a double-acting cylinder subtract the opposing chamber force."},{"q":"Pressure and load — what would you look for in a test?","answer":"Compare simulated chamber forces against load and friction through a stroke.","distractor":"Estimate net force from supply pressure alone on a double-acting cylinder.","why":"Using equal areas on a single-rod cylinder gives the wrong force balance."}]
 ---
 
-Multiply pressure in pascals by area in square meters. For a double-acting cylinder subtract the opposing chamber force.
+## A small pressure over a large face
+
+Imagine many fingers pushing on the same board. Each finger pushes only a little, but their forces add. Pressure measures how much force acts on each unit of area. A larger piston collects more force at the same pressure.
+
+Flow helped us predict speed. Pressure and area help us decide whether the cylinder has enough push to move a load at all.
+
+## Draw arrows on both faces
+
+The oil on one face pushes the piston forward. Oil on the other face pushes back. The rod reduces the area available to oil on its side. Multiply each pressure by its own area before subtracting the opposing force and the external load.
+
+For a quick one-face estimate, one megapascal is a million newtons per square metre. One square centimetre is one ten-thousandth of a square metre. Their product is 100 newtons.
+
+## Check whether the load can move
+
+At 5 megapascals over 12 square centimetres the ideal push is $5\times12\times100=6000$ newtons. An opposing load of 4500 newtons leaves 1500 before friction and any return pressure.
+
+Add a return pressure of 1 megapascal over 8 square centimetres. Another 800 newtons disappear from the available push. Compare the two force arrows and the remaining difference.

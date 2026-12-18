@@ -5,13 +5,32 @@ minutes: 15
 model: "pi-c-2"
 reading: "PI3 Ch. 3"
 formula: "ė ≈ Δe / Ts"
-problem: "A setpoint step spikes a valve command before the process moves. What caused the pulse?"
+problem: "The target changes and the valve command jumps before the room even warms up. Where does the spike come from?"
 intuition: "Differentiating error also differentiates the reference."
 objectives: ["Calculate unfiltered error rate from step size and sample time (ms).","Use the model to answer “What removes the direct setpoint derivative kick?”"]
 note: "Measurement differentiation still amplifies noise."
 field: "Compare the command spike for target steps and sensor noise separately."
 prompt: "Double step size and hold sample time (ms) fixed. Predict the new unfiltered error rate before moving the slider."
+tex: "\\dot e\\approx\\frac{\\Delta e}{T_s},\\qquad D_{\\rm meas}=-K_d\\frac{\\Delta y}{T_s}"
+bridges: "implementation.3 precision.4"
+challenge: {"q":"A target jumps but the measurement is still perfectly flat. What is the immediate derivative contribution when taken only from measurement?","answer":"Zero","distractor":"A large positive pulse","alt":"A large negative pulse","why":"The measured difference is zero over the tick. The new target is absent from this derivative calculation."}
 cards: [{"q":"What removes the direct setpoint derivative kick?","answer":"Derivative on measurement","distractor":"Increasing derivative gain","why":"Divide a sudden step by one sample interval to see why the derivative term can be large. Differentiating measured output avoids the direct reference kick."},{"q":"Derivative kick and filtering — what would you look for in a test?","answer":"Compare the command spike for target steps and sensor noise separately.","distractor":"Use a fixed setpoint to evaluate the size of a reference-step kick.","why":"Measurement differentiation still amplifies noise."}]
 ---
 
-Divide a sudden step by one sample interval to see why the derivative term can be large. Differentiating measured output avoids the direct reference kick.
+## A spike before anything moves
+
+A temperature target jumps from 20 to 22. The room has barely changed, yet a controller briefly asks for a huge command. Look at the error signal. It has gone from zero to two in a single computer tick.
+
+A derivative measures how fast a signal changes. A tall jump in a very short time looks like an enormous slope. When the target causes that spike, it is called **derivative kick**.
+
+## Choose which slope to watch
+
+Error is target minus measurement. Its slope includes changes in both. If we want damping from the motion of the machine, we can use the negative slope of the measurement instead. The new target then produces no direct derivative pulse.
+
+A noisy sensor still makes a jagged slope. A filter can soften the spikes, though heavy smoothing also delays the response to real motion.
+
+## Measure a single tick
+
+A jump of 2 in 20 milliseconds means $2/0.02=100$ units per second. Halve the tick length and the same jump gives 200. With a fixed derivative gain the pulse grows taller.
+
+Compare the traces at the moment the target changes. On the measurement trace, look instead for a response when the process begins moving. Add noise to see why changing the derivative source alone cannot remove every spike.

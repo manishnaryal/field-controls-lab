@@ -11,7 +11,26 @@ objectives: ["Calculate force magnitude (kN) from cornering stiffness (kN/rad) a
 note: "Sign conventions for slip vary."
 field: "Plot force against slip for several loads and check where slope falls."
 prompt: "Double cornering stiffness (kN/rad) and hold slip magnitude (deg) fixed. Predict the new force magnitude (kN) before moving the slider."
+tex: "|F_y|\\approx C_\\alpha|\\alpha|,\\qquad \\alpha_{\\rm rad}=\\alpha_{\\rm deg}\\frac{\\pi}{180}"
+bridges: "response.3 feedback.5"
+challenge: {"q":"A stiffness is quoted per radian. Which number belongs in the formula for a 3° slip angle?","answer":"About 0.0524","distractor":"3","alt":"About 172","why":"Three degrees is three times pi divided by 180 radians. Using three directly would greatly overstate the force."}
 cards: [{"q":"When is the linear tire approximation least reliable?","answer":"Near saturation","distractor":"At tiny slip angles","why":"Approximate the force curve near zero by its tangent and convert measured degrees to radians."},{"q":"Tire slip and forces — what would you look for in a test?","answer":"Plot force against slip for several loads and check where slope falls.","distractor":"Extrapolate the initial force slope through the entire skid.","why":"Sign conventions for slip vary."}]
 ---
 
-Approximate the force curve near zero by its tangent and convert measured degrees to radians.
+## A tire can point one way and travel another
+
+Draw an arrow along the direction a wheel points. Draw a second arrow showing where its centre actually travels. The small angle between them is called the **slip angle**.
+
+Rubber bends as it rolls through the patch touching the road. The road pushes sideways on the tire. A small slip angle can produce a useful turning force even while the tire is still rolling.
+
+## Read the steep part of the curve
+
+Near zero the graph of sideways force against slip angle looks almost straight. Its slope is cornering stiffness $C_\alpha$. A steeper slope means a small angle produces more force.
+
+Check the units on that slope. If it is quoted per radian, convert degrees first. Half a turn is 180 degrees or $\pi$ radians. The rule below gives force size. The direction depends on which side the tire slips toward.
+
+## Estimate a two-degree push
+
+Convert 2° to $2\pi/180\approx0.0349$ radian. A stiffness of 40 kilonewtons per radian gives about $40\times0.0349=1.40$ kilonewtons.
+
+Compare the straight prediction with a curve that levels off. Doubling a tiny angle almost doubles the force. Near the available grip, more slip gives much less extra force. The straight rule should stay near its starting point.

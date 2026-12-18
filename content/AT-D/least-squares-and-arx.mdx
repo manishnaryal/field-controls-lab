@@ -5,13 +5,34 @@ minutes: 20
 model: "at-d-4"
 reading: "AT5 Ch. 4 · AT6"
 formula: "ŷₖ = 0.8yₖ₋₁ + 0.3uₖ₋₁"
-problem: "A measured motor speed depends on its past and the last drive request. What does a fitted ARX model predict?"
+problem: "Can the last speed reading and the last motor command predict the next reading?"
 intuition: "Use delayed outputs and inputs as explanatory variables."
 objectives: ["Calculate one-step prediction from previous output and previous input.","Use the model to answer “What can bias ordinary least squares?”"]
 note: "One-step prediction uses measured history and may hide simulation drift."
 field: "Compare one-step and free-running predictions on the same held-out segment."
 prompt: "Double previous output and hold previous input fixed. Predict the new one-step prediction before moving the slider."
+tex: "\\hat y_k=0.8y_{k-1}+0.3u_{k-1},\\qquad J=\\sum_k(y_k-\\hat y_k)^2"
+bridges: "structures.4 regression.1"
+challenge: {"q":"A model predicts 6 twice and the readings are 4 and 8. What is the sum of squared residuals?","answer":"8","distractor":"0","alt":"4","why":"The gaps are minus two and plus two. Squaring gives four from each observation."}
 cards: [{"q":"What can bias ordinary least squares?","answer":"Regressors correlated with noise","distractor":"Having more samples than parameters","why":"Stack those rows and minimize squared residuals for the coefficients, then multiply a new row by the fitted coefficients."},{"q":"Least squares and ARX — what would you look for in a test?","answer":"Compare one-step and free-running predictions on the same held-out segment.","distractor":"Feed the true previous output into every step of a free simulation.","why":"One-step prediction uses measured history and may hide simulation drift."}]
 ---
 
-Stack those rows and minimize squared residuals for the coefficients, then multiply a new row by the fitted coefficients.
+## Yesterday’s speed is a clue
+
+A motor at high speed will probably still be moving at the next tick, even if the voltage drops. To guess the next speed, combine the last speed with the last command.
+
+An **ARX** model uses earlier output readings and outside inputs. The letters AR refer to using the signal’s own past. The X reminds us about the external command. Larger models can look back more than one tick.
+
+## Learn the weights from mistakes
+
+For every row in a log, multiply the previous output by one trial weight and the previous command by another. Add them and compare the guess with the reading. The vertical gap is the residual.
+
+Square each gap so high and low mistakes cannot cancel. Add the squares. Least squares chooses weights that make this total smallest on the fitted record. Commands that barely vary can make the weights hard to separate.
+
+## Make one prediction
+
+A speed reading of 4 and command of 2 give $0.8(4)+0.3(2)=3.8$. If the next reading is 4.1, the gap is 0.3 and it adds 0.09 to the score.
+
+Compare a prediction that gets a fresh reading each step with a simulation that must feed back its own guesses. A small mistake can travel through many later predictions in the second case.
+
+The previous readings used as clues are called regressors. If a clue tends to rise and fall with the noise in the prediction error, the fit can blame the clue for that noise. This can bias the weights.

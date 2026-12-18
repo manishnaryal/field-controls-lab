@@ -135,6 +135,7 @@ export type Card = {
   answer: string;
   distractor: string;
   why: string;
+  alt?: string;
 };
 export type Lesson = {
   id: string;
@@ -144,6 +145,9 @@ export type Lesson = {
   reading: string;
   minutes: number;
   formula: string;
+  tex: string;
+  bridges: string;
+  challenge: Card;
   model: string;
   problem: string;
   intuition: string;

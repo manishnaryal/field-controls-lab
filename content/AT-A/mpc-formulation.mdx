@@ -5,13 +5,32 @@ minutes: 20
 model: "at-a-4"
 reading: "AT1 Ch. 7"
 formula: "J = (r − u)² + ρu²"
-problem: "A motor must approach a new setpoint smoothly. Which first move balances effort and error?"
+problem: "You want the motor to reach a new mark quickly and gently. How do you choose the first move?"
 intuition: "A predictor scores possible actions before applying the first one."
 objectives: ["Calculate first move from target step and move penalty ρ.","Use the model to answer “Why solve the problem again after one move?”"]
 note: "The example omits dynamics beyond one step."
 field: "Compare predicted and measured state at the next update."
 prompt: "Double target step and hold move penalty ρ fixed. Predict the new first move before moving the slider."
+tex: "J=(r-u)^2+\\rho u^2,\\qquad u^*=\\frac r{1+\\rho}"
+bridges: "qp.1 linear-mpc.1"
+challenge: {"q":"The one-step target is 12 and the move penalty is 3. Which move minimizes the score?","answer":"3","distractor":"4","alt":"9","why":"The remaining-gap term also contains a squared move. Divide twelve by one plus three."}
 cards: [{"q":"Why solve the problem again after one move?","answer":"New measurements change the prediction","distractor":"The plant resets to zero","why":"For a one-step unit integrator starting at zero differentiate the quadratic cost with respect to the move and set the slope to zero."},{"q":"MPC formulation — what would you look for in a test?","answer":"Compare predicted and measured state at the next update.","distractor":"Check only the last prediction from the first solve.","why":"The example omits dynamics beyond one step."}]
 ---
 
-For a one-step unit integrator starting at zero differentiate the quadratic cost with respect to the move and set the slope to zero.
+## Plan several moves and take one
+
+You are cycling toward a crossing. You look ahead, imagine several ways to slow down, then squeeze the brake a little. A second later another bike enters your path. You look again and change your plan.
+
+**Model predictive control**, or MPC, repeats this pattern. A model predicts what each plan will do. A score ranks the plans. Only the first move of the winning plan goes to the machine before the next measurement.
+
+## Draw a valley of scores
+
+Start with a machine at zero where a move $u$ determines the next position. The target is $r$. Square the remaining gap, then add a charge $\rho$ times the squared move. Low scores are better.
+
+The total makes a bowl. Expanding the squares gives $(1+\rho)u^2-2ru+r^2$. The bottom lies at $r/(1+\rho)$. This short example looks ahead just one move.
+
+## Compare three choices
+
+Aim for 6 and charge twice as much for squared effort. Staying still costs 36. Jumping all the way costs 72. Moving 2 costs $4^2+2\times2^2=24$, the bottom of the bowl.
+
+Increase the price of effort and follow the bottom toward zero. In a longer plan a small move today can also change several future errors. The controller must add those costs before choosing.

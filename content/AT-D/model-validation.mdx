@@ -5,13 +5,32 @@ minutes: 25
 model: "at-d-6"
 reading: "AT6 · Model validation"
 formula: "RMSE = √(Σe²/N)"
-problem: "A fitted drive model fails on a new duty cycle. How large are typical errors?"
+problem: "A model fits yesterday’s trip. How can we tell whether it works on a new one?"
 intuition: "Validation uses operating segments excluded from fitting."
 objectives: ["Calculate rMSE from residual sum of squares and sample count.","Use the model to answer “What does correlation between past inputs and residuals suggest?”"]
 note: "A low average can conceal systematic errors during transitions."
 field: "Group errors by operating point and check residual correlations on fresh data."
 prompt: "Double residual sum of squares and hold sample count fixed. Predict the new rMSE before moving the slider."
+tex: "\\mathrm{RMSE}=\\sqrt{\\frac{1}{N}\\sum_{k=1}^Ne_k^2}"
+bridges: "validation.1 validation.4"
+challenge: {"q":"Two models have equal RMSE. One leaves a repeating error after every command. What should you investigate?","answer":"A missing response or delay","distractor":"Whether the repeated pattern proves perfect fit","alt":"Only the number of samples","why":"A predictable remainder suggests some effect of the input has been left out. The size score alone cannot reveal it."}
 cards: [{"q":"What does correlation between past inputs and residuals suggest?","answer":"Unmodeled input dynamics","distractor":"Guaranteed white noise","why":"Average squared residuals and take the square root to recover the output units."},{"q":"Model validation — what would you look for in a test?","answer":"Group errors by operating point and check residual correlations on fresh data.","distractor":"Randomly reuse overlapping windows from the fitting run as independent validation data.","why":"A low average can conceal systematic errors during transitions."}]
 ---
 
-Average squared residuals and take the square root to recover the output units.
+## Give the model an unseen trip
+
+A route learned by heart says little about how well you can read a new map. Set aside a fresh trip before fitting a machine model. Run the model on that trip’s commands and compare its predictions with the measured output.
+
+Keep the reserved answers out of the fitting process. If you repeatedly adjust the model after seeing them, use another untouched record for the final test.
+
+## Read the leftover pattern
+
+Subtract prediction from measurement at every tick. These gaps are the residuals. Draw them against time and mark zero. A long run above the line suggests a bias. Repeated waves after each command suggest missing dynamics.
+
+To summarize size, square each gap, average the squares and take the square root. This **root mean square error** returns to the original units and emphasizes large misses.
+
+## One number can hide a pattern
+
+Suppose 100 readings give a sum of squared gaps of 25 square metres. The average square is 0.25. Its square root is 0.5 metre.
+
+Compare a constant error of half a metre with errors that alternate between plus and minus half a metre. They get the same score. The traces tell different stories. Check whether old commands predict the remaining gaps before trusting the model for control.

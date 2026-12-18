@@ -11,7 +11,26 @@ objectives: ["Calculate active opening (%) from positive command (%) and deadban
 note: "Friction and valve overlap can produce similar traces."
 field: "Compare slowly increasing and decreasing requests in the hydraulic stick-slip preset."
 prompt: "Reduce the gain, then change the saturation limit. Follow the gap between raw command, actuator motion and the response."
+tex: "x_{\\rm eff}=\\max(0,u-d)\\quad (u\\ge0)"
+bridges: "harmonics.2 implementation.4"
+challenge: {"q":"The same valve command gives different measured openings on an upward and a downward sweep. Which effect does that suggest?","answer":"Hysteresis","distractor":"A fixed scale factor alone","alt":"A single memoryless deadband alone","why":"Different outputs at the same command depend on the direction of approach. A static single-valued rule cannot show that loop."}
 cards: [{"q":"What distinguishes hysteresis from a memoryless dead zone?","answer":"The result depends on motion history","distractor":"It is always symmetric noise","why":"Subtract the threshold and clip negative openings to zero on the positive branch. Hysteresis adds a dependence on the direction of travel."},{"q":"Deadband and hysteresis — what would you look for in a test?","answer":"Compare slowly increasing and decreasing requests in the hydraulic stick-slip preset.","distractor":"Fit just one rising input ramp and assume the falling branch is identical.","why":"Friction and valve overlap can produce similar traces."}]
 ---
 
-Subtract the threshold and clip negative openings to zero on the positive branch. Hysteresis adds a dependence on the direction of travel.
+## Why the first few turns do nothing
+
+Imagine turning a loose tap. At first the handle moves but the opening stays closed. Turn farther and water starts to flow. Turn back and the flow may follow a different route. These observations point to two effects.
+
+A **deadband** is a range of input changes with no output response. **Hysteresis** means the output at the same command can depend on how you got there.
+
+## Draw an outward and a return trip
+
+For a simple positive command $u$, subtract a deadband width $d$. If the answer is negative, use zero. This draws a flat section followed by a rising line.
+
+Now sweep the command back. A pure deadband follows the same line home. A valve with hysteresis can follow a second line. Draw a vertical line through both curves. Two heights at one command show that the past matters.
+
+## Find the part of a command that works
+
+With a command of 20 percent and a deadband of 8 percentage points, the active opening in this simplified rule is $20-8=12$ percent. At 5 percent it stays zero.
+
+Compare increasing and decreasing commands in the lab. Start with no hysteresis, then increase the separation. A motion sensor alone may also show a flat spot from friction, so look at which quantity was actually recorded.

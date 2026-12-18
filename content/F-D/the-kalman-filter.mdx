@@ -11,7 +11,26 @@ objectives: ["Calculate kalman gain from prior variance and measurement variance
 note: "Variance uses squared units. A standard deviation must be squared before entering R."
 field: "Plot estimates, observations and innovations over the same interval."
 prompt: "Increase sensor variance R and watch the estimate during a sudden jump. Then lower R and compare how much noise gets through."
+tex: "K=\\frac{P^-}{P^-+R},\\qquad \\hat x^+=\\hat x^-+K(z-\\hat x^-)"
+bridges: "belief.4 tracking.2"
+challenge: {"q":"A prediction of 20 and a reading of 12 are combined with gain 0.25. What is the updated estimate?","answer":"18","distractor":"14","alt":"22","why":"The surprise is minus eight. Move a quarter of that distance from twenty toward twelve."}
 cards: [{"q":"What increases the weight of a new reading?","answer":"A less certain prior","distractor":"More sensor noise","why":"Minimize the sum of prior variance times the squared prediction weight and measurement variance times the squared correction weight. The minimum gives the scalar gain."},{"q":"The Kalman filter — what would you look for in a test?","answer":"Plot estimates, observations and innovations over the same interval.","distractor":"Tune exclusively for a smooth trace, ignoring innovations.","why":"Variance uses squared units. A standard deviation must be squared before entering R."}]
 ---
 
-Minimize the sum of prior variance times the squared prediction weight and measurement variance times the squared correction weight. The minimum gives the scalar gain.
+## Two guesses for one position
+
+A map predicts your bicycle is at the 10 metre mark. A sensor says 15. Splitting the difference sounds fair until you learn that one source is usually far more accurate.
+
+A Kalman filter keeps both an estimate and a measure of how uncertain it is. For one position that measure is **variance**, an average squared distance from the expected value. A wider cloud of guesses has a larger variance.
+
+## Move partway toward the reading
+
+The minus superscript means before the new reading. The plus means after. The gap between reading $z$ and prediction is the surprise. The Kalman gain $K$ tells how much of that gap to travel.
+
+For independent unbiased errors and a direct position reading, divide prediction variance $P^-$ by the sum of that variance and sensor variance $R$. A poor prediction makes the gain larger. A noisy sensor makes it smaller.
+
+## Put the answer on a number line
+
+With prediction variance 4 and sensor variance 1, the gain is $4/5=0.8$. The gap is 5 metres. Move 4 metres from 10 to 14. Check that the answer sits nearer the more reliable source.
+
+Watch the estimate when the true position jumps. A gain that smooths a long flat section beautifully may take more readings to catch the jump.

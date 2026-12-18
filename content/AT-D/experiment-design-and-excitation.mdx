@@ -5,13 +5,32 @@ minutes: 20
 model: "at-d-1"
 reading: "AT6 · Input signals"
 formula: "N = T fs"
-problem: "A nearly constant throttle log gives a poor dynamic model. What data would distinguish the modes?"
+problem: "You recorded a thousand readings of a fan at one speed. Can they tell you how long it takes to speed up?"
 intuition: "The input must excite the dynamics you hope to identify."
 objectives: ["Calculate sample count from record length (s) and sample rate (Hz).","Use the model to answer “Will duplicating identical steady samples reveal new modes?”"]
 note: "A long record may contain almost no useful excitation."
 field: "Compare input spectra with the frequency band required by the controller."
 prompt: "Double record length (s) and hold sample rate (Hz) fixed. Predict the new sample count before moving the slider."
+tex: "N=T f_s"
+bridges: "excitation.4 excitation.1"
+challenge: {"q":"Which record is more useful for learning a motor’s lag around one speed?","answer":"Several measured changes and their responses","distractor":"A thousand copies of one settled reading","alt":"Only the maximum speed","why":"A lag describes the journey between levels. The test needs changes and enough time to observe their effect."}
 cards: [{"q":"Will duplicating identical steady samples reveal new modes?","answer":"No, the input needs variation","distractor":"Yes, if the file doubles","why":"Record length times rate gives the sample count, but record duration sets frequency spacing and excitation determines usable information."},{"q":"Experiment design and excitation — what would you look for in a test?","answer":"Compare input spectra with the frequency band required by the controller.","distractor":"Estimate bandwidth from the total number of samples, regardless of input variation.","why":"A long record may contain almost no useful excitation."}]
 ---
 
-Record length times rate gives the sample count, but record duration sets frequency spacing and excitation determines usable information.
+## Ask the machine a useful question
+
+You want to know how a fan reacts to a change in voltage. You record its speed for an hour at one fixed voltage. The file is huge, but how much does it tell you about the time needed to speed up?
+
+**Excitation** means changing the input so the behaviour you want to learn actually appears in the output. A constant input can reveal a steady value while leaving many possible time constants unexplored.
+
+## Choose the rhythm of the test
+
+A long pulse lets the slow parts move. Short pulses show faster behaviour if the sensor can keep up. A planned sequence of alternating levels with varying run lengths can cover a range of rhythms.
+
+Make the changes large enough to stand out from noise but small enough to stay inside the range you want to model. Check the applied command as well as the requested one. A clipped test can lose much of its intended variation.
+
+## Count samples and changes separately
+
+Record for 10 seconds at 50 samples per second, starting at zero and stopping just before 10. That gives $10\times50=500$ readings. Holding one level for 25 readings gives half a second at that level.
+
+Compare a fast and slow switching sequence. Notice which frequencies get energy. Doubling the file size by repeating one value cannot teach the machine’s response to every rhythm.

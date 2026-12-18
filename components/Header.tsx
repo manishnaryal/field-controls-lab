@@ -15,7 +15,11 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { route, num, type CourseModule } from "@/lib/course";
+import dynamic from "next/dynamic";
 import { useStudy, percent } from "./progress";
+const SearchFormula = dynamic(() =>
+  import("./Equation").then((m) => m.Typeset),
+);
 const links = [
   ["/", "Course", BookOpen],
   ["/library", "Books", LibraryBig],
@@ -23,7 +27,13 @@ const links = [
   ["/labs", "Labs", FlaskConical],
   ["/cheat-sheets", "Cheat sheets", Files],
 ] as const;
-type Hit = { name: string; label: string; keywords?: string; href: string };
+type Hit = {
+  tex?: string;
+  name: string;
+  label: string;
+  keywords?: string;
+  href: string;
+};
 export function Header({ modules }: { modules: CourseModule[] }) {
   const pathname = usePathname(),
     ref = useRef<HTMLDialogElement>(null),
@@ -49,7 +59,7 @@ export function Header({ modules }: { modules: CourseModule[] }) {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   });
-  const base = modules.flatMap((m) => [
+  const base: Hit[] = modules.flatMap((m) => [
     { name: m.title, label: m.id, href: "/course/" + m.id },
     ...m.lessons.map((l) => ({ name: l.title, label: num(l), href: route(l) })),
   ]);
@@ -171,7 +181,7 @@ export function Header({ modules }: { modules: CourseModule[] }) {
                 onClick={() => ref.current?.close()}
               >
                 <span>{h.label}</span>
-                {h.name}
+                {h.tex ? <SearchFormula tex={h.tex} /> : h.name}
                 <ArrowUpRight size={16} />
               </Link>
             ))}

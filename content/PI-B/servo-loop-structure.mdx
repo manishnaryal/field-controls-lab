@@ -5,13 +5,32 @@ minutes: 20
 model: "pi-b-1"
 reading: "PI2 Ch. 3"
 formula: "ρ = fv/fx"
-problem: "A stage chatters after a position gain increase. Is the inner speed loop fast enough?"
+problem: "The printer head swings past its mark. Is the motor changing speed quickly enough to follow instructions?"
 intuition: "Each outer controller relies on the closed response underneath it."
 objectives: ["Calculate bandwidth ratio from speed-loop rate (Hz) and position-loop rate (Hz).","Use the model to answer “Which response belongs in the outer plant model?”"]
 note: "Ignoring inner lag overstates available phase."
 field: "Validate current, speed and position loops in that order in the simulator."
 prompt: "Double speed-loop rate (Hz) and hold position-loop rate (Hz) fixed. Predict the new bandwidth ratio before moving the slider."
+tex: "\\rho=\\frac{f_v}{f_x}"
+bridges: "motor.2 implementation.4"
+challenge: {"q":"A speed loop is at 24 Hz and a position loop at 8 Hz. If only the position bandwidth halves, what is the new ratio?","answer":"6","distractor":"3","alt":"1.5","why":"The outer bandwidth becomes four hertz. Twenty-four divided by four is six."}
 cards: [{"q":"Which response belongs in the outer plant model?","answer":"Closed inner loop","distractor":"Bare motor alone","why":"Divide the measured speed bandwidth by position bandwidth to assess time-scale separation."},{"q":"Servo loop structure — what would you look for in a test?","answer":"Validate current, speed and position loops in that order in the simulator.","distractor":"Measure only the unloaded position response with inner dynamics bypassed.","why":"Ignoring inner lag overstates available phase."}]
 ---
 
-Divide the measured speed bandwidth by position bandwidth to assess time-scale separation.
+## Three helpers inside a printer
+
+A printer head must land in the right place. The position controller asks for a speed. The speed controller asks for motor torque. The current controller changes the electrical drive to produce that torque. A position command passes through all three jobs.
+
+Draw a large loop around two smaller ones. The innermost loop has the quickest job. If it is slow, a new request can arrive before the old one has taken effect.
+
+## Compare the speeds of the loops
+
+A loop’s bandwidth describes the range of changing signals it can follow well. Divide the speed-loop bandwidth $f_v$ by the position-loop bandwidth $f_x$. This ratio gives a first clue about how much faster the inner response is.
+
+Bandwidth in hertz is different from the program’s update rate. A controller may run a thousand times a second while the mechanism follows only a few changes per second.
+
+## Trace a position request
+
+At 30 Hz for speed and 5 Hz for position, the ratio is $30/5=6$. Increase the outer bandwidth to 15 Hz without changing the speed loop. Now the ratio is only two.
+
+Watch the requested and delivered speed as the head approaches its target. If the inner loop is still accelerating when the outer one asks it to slow, the head may overshoot. Check the inner response before blaming the position sensor.

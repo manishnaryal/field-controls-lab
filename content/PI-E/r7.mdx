@@ -5,13 +5,32 @@ minutes: 20
 model: "pi-e-7"
 reading: "PI6 Ch. 9"
 formula: "vmax = 1.875 Δx/T"
-problem: "A pick move shakes the tool at both ends. Which time law softens the handoff?"
+problem: "A robot shakes the tool when it starts and stops. How can we make those changes smoother?"
 intuition: "A motion profile decides when a path speeds up and slows down."
 objectives: ["Calculate quintic peak speed (m/s) from travel (m) and move duration (s).","Use the model to answer “Why prefer a quintic over a rest-to-rest cubic here?”"]
 note: "A smoother endpoint can require a higher peak speed over the same distance and time."
 field: "Compare velocity and acceleration peaks against limits before shortening a move."
 prompt: "Switch between the three profiles. Halve the duration, then compare peak velocity and acceleration for the same travel."
+tex: "s(\\xi)=10\\xi^3-15\\xi^4+6\\xi^5,\\quad \\xi=t/T,\\quad v_{\\max}=1.875\\frac{\\Delta x}{T}"
+bridges: "motor.2 linear-mpc.1"
+challenge: {"q":"Keep the same quintic path and halve its duration. What happens to peak acceleration?","answer":"It becomes four times as large","distractor":"It doubles","alt":"It halves","why":"Peak speed doubles while the time available to change it halves. The two effects multiply."}
 cards: [{"q":"Why prefer a quintic over a rest-to-rest cubic here?","answer":"It also allows zero endpoint acceleration","distractor":"It always has lower peak speed","why":"For normalized time u the quintic blend is 10u³ − 15u⁴ + 6u⁵. Its derivative peaks at halfway and scales by travel over duration."},{"q":"Trajectory generation — what would you look for in a test?","answer":"Compare velocity and acceleration peaks against limits before shortening a move.","distractor":"Compare endpoint positions without checking acceleration and velocity between them.","why":"A smoother endpoint can require a higher peak speed over the same distance and time."}]
 ---
 
-For normalized time u the quintic blend is 10u³ − 15u⁴ + 6u⁵. Its derivative peaks at halfway and scales by travel over duration.
+## A route needs a clock
+
+Draw a straight path from one box to another. A robot can follow that line slowly, quickly or with a sudden start that shakes the object loose. The line alone is a path. Adding when to be at each point gives a **trajectory**.
+
+Plot distance against time. A steep part means the tool moves quickly. A flat beginning or end means the tool is still. The slope of the speed graph tells you acceleration.
+
+## Ease away from the starting point
+
+A quintic profile uses powers up to five. The six coefficients allow us to set position, speed and acceleration at both ends. In the profile below speed and acceleration start and finish at zero.
+
+The fraction $\xi$ runs from zero to one as the move unfolds. The progress curve is steepest in the middle. To make up for a gentle start and finish, the middle speed reaches 1.875 times the average.
+
+## Shorten the clock
+
+Moving 2 metres in 4 seconds gives an average of 0.5 metre per second. The quintic peak is $1.875\times0.5=0.9375$ metre per second. Taking only two seconds doubles the peak speed.
+
+Compare acceleration as well. The speed change is twice as big and happens in half the time, so peak acceleration becomes four times as large. A shorter move may demand more torque than the motor can deliver.

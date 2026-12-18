@@ -5,13 +5,32 @@ minutes: 20
 model: "at-b-1"
 reading: "AT3 Ch. 2–3"
 formula: "d(cv²)/dv = 2cv"
-problem: "A speed controller changes character at highway speed. How does drag change locally?"
+problem: "Why does an extra metre per second cost more effort when you are already cycling fast?"
 intuition: "A tangent approximates a curve close to one operating point."
 objectives: ["Calculate local drag slope from drag coefficient and speed (m/s).","Use the model to answer “Where is the tangent model most accurate?”"]
 note: "An equilibrium input must balance steady drag."
 field: "Repeat small perturbations around several speeds."
 prompt: "Double drag coefficient and hold speed (m/s) fixed. Predict the new local drag slope before moving the slider."
+tex: "F=cv^2,\\qquad \\frac{dF}{dv}=2cv,\\qquad \\Delta F\\approx2cv_0\\Delta v"
+bridges: "response.3 models.3"
+challenge: {"q":"For drag proportional to speed squared, what happens to the local slope when positive speed doubles?","answer":"It doubles","distractor":"It quadruples","alt":"It stays fixed","why":"The force quadruples but the local slope is twice the coefficient times speed. The slope therefore doubles."}
 cards: [{"q":"Where is the tangent model most accurate?","answer":"Near its operating point","distractor":"Across every speed","why":"Differentiate quadratic drag at positive speed and retain only the term linear in the speed perturbation."},{"q":"Local linearization — what would you look for in a test?","answer":"Repeat small perturbations around several speeds.","distractor":"Evaluate only the zero-speed slope to predict drag at every speed.","why":"An equilibrium input must balance steady drag."}]
 ---
 
-Differentiate quadratic drag at positive speed and retain only the term linear in the speed perturbation.
+## Why a little extra speed feels expensive
+
+Ride a bicycle slowly and speed up a little. Now try the same increase while already moving fast. Air pushes back harder at the higher speed. A simple model of that force at positive speed uses speed squared.
+
+Draw the curved graph of drag against speed. Place a ruler against the curve at your current speed. A short piece of the ruler follows it quite closely. That straight piece gives a **local linear model**.
+
+## Find the slope without calculus
+
+Call the current speed $v_0$ and the small change $h$. Expand $c(v_0+h)^2$. After subtracting the old drag, the extra force is $2cv_0h+ch^2$.
+
+For a small change, the squared term is small compared with the first term away from zero speed. Drop it and the extra drag per unit of speed is about $2cv_0$. The original drag still needs to be balanced.
+
+## Check the ruler against the curve
+
+With $c=2$ and speed 4, the slope is 16. A rise of 0.1 predicts 1.6 extra force units. The curved rule gives $2(4.1^2-4^2)=1.62$.
+
+Try a rise of 2. The ruler predicts 32 extra units but the curve gives 40. Look for the growing gap as you leave the point where the ruler touches.

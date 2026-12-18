@@ -5,13 +5,32 @@ minutes: 15
 model: "f-c-2"
 reading: "F3 Ch. 5"
 formula: "φlag = 180 f Ts"
-problem: "A drive holds each command between updates. How much phase does that cost?"
+problem: "A computer sends one number and holds it until the next update. How far behind a smooth wave does that put us?"
 intuition: "A held staircase trails a smooth command by about half a sample at low frequency."
 objectives: ["Calculate phase lag (deg) from frequency (Hz) and hold time (ms).","Use the model to answer “How much effective delay does a short hold add?”"]
 note: "Compute delay and transport delay add separately to the hold."
 field: "Log command publication and actuator update timestamps as separate signals."
 prompt: "Double frequency (Hz) and hold hold time (ms) fixed. Predict the new phase lag (deg) before moving the slider."
+tex: "T_{\\rm avg}=\\frac{T_s}{2},\\qquad \\phi_{\\rm lag}=180^\\circ fT_s"
+bridges: "sampling.3 precision.3"
+challenge: {"q":"What average age does a 20 ms hold contribute before extra processing time?","answer":"10 ms","distractor":"20 ms","alt":"40 ms","why":"Each interval starts fresh and ends twenty milliseconds old. The midpoint is ten."}
 cards: [{"q":"How much effective delay does a short hold add?","answer":"Half a sample","distractor":"Two samples","why":"Multiply that time by angular frequency and convert radians to degrees with the hold time in seconds."},{"q":"Zero-order hold — what would you look for in a test?","answer":"Log command publication and actuator update timestamps as separate signals.","distractor":"Use task start as the timestamp for both command and actuator response.","why":"Compute delay and transport delay add separately to the hold."}]
 ---
 
-Multiply that time by angular frequency and convert radians to degrees with the hold time in seconds.
+## Draw a staircase on a wave
+
+A computer sends a motor command and then goes away to do another job. The motor drive has to do something until the next number arrives. The simplest choice is to keep the last value. That rule is a **zero-order hold**.
+
+Put a dot on a smooth wave at each clock tick. Draw a horizontal line from each dot to the next tick, then jump vertically. The staircase you drew is the command the drive actually receives.
+
+## Estimate the age of the command
+
+Right after a tick the number is fresh. Just before the next one it is nearly a full interval old. The average age is half the period $T_s$. In the first frequency band the fundamental wave picks up that much delay.
+
+A wave at $f$ cycles per second travels through $360f$ degrees each second. Multiply by the average age in seconds. The result is the size of the phase lag. A phase graph shows lag below zero.
+
+## How late is a ten-millisecond hold?
+
+Convert 10 milliseconds to 0.010 second. Half that is 0.005. At 5 Hz the wave moves $360\times5\times0.005=9$ degrees in that time.
+
+Widen the steps in the picture. Watch the flat pieces miss the falling edge. The hold can also reduce the strength of fast waves. Any time spent actually computing and delivering a new command adds further delay.

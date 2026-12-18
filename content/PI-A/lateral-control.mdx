@@ -5,13 +5,32 @@ minutes: 15
 model: "pi-a-5"
 reading: "PI1 Ch. 3"
 formula: "ėy = v sin eψ"
-problem: "A vehicle is centered but points across the row. Why does cross-track error grow?"
+problem: "A car sits on the centre line but points slightly to one side. How fast will it drift out of the lane?"
 intuition: "Motion projects onto the direction perpendicular to the path."
 objectives: ["Calculate lateral drift (m/s) from forward speed (m/s) and heading error (deg).","Use the model to answer “Which error predicts drift before lateral offset appears?”"]
 note: "Curvature and sideslip change the error dynamics."
 field: "Check the sign of lateral drift against measured heading on a straight segment."
 prompt: "Double forward speed (m/s) and hold heading error (deg) fixed. Predict the new lateral drift (m/s) before moving the slider."
+tex: "\\dot e_y=v\\sin e_\\psi"
+bridges: "feedback.5 digital-feedback.3"
+challenge: {"q":"A car is one metre right of a straight path and travels exactly parallel to it. What happens to that gap without steering?","answer":"It stays one metre","distractor":"It closes automatically","alt":"It doubles every second","why":"Zero heading error gives zero sideways speed. Returning to the line requires a temporary change in direction."}
 cards: [{"q":"Which error predicts drift before lateral offset appears?","answer":"Heading error","distractor":"Throttle error","why":"For a straight reference and negligible sideslip multiply speed by the sine of heading error."},{"q":"Lateral control — what would you look for in a test?","answer":"Check the sign of lateral drift against measured heading on a straight segment.","distractor":"Assume zero cross-track drift whenever position error is currently zero.","why":"Curvature and sideslip change the error dynamics."}]
 ---
 
-For a straight reference and negligible sideslip multiply speed by the sine of heading error.
+## On the line but facing the wrong way
+
+Stand on a painted line and aim a little to one side. Your shoes are on the line now, but after a few steps you will be off it. A lane controller must notice where the car is pointing as well as where it is.
+
+The sideways distance from the path is lateral error. The difference between the car’s direction and the path direction is heading error.
+
+## Split the speed arrow
+
+Draw the velocity as a long arrow. Complete a right triangle using one edge along the lane and one across it. The sideways edge divided by the long arrow is the sine of the heading error.
+
+Multiply that sine by speed $v$ to find how fast lateral error grows. This simple picture uses a straight lane and motion along the car’s heading. A constant lateral offset with zero heading error will remain unless you steer.
+
+## Turn degrees into drift
+
+At 10 metres per second with a heading error of 3°, sideways speed is $10\sin(3^\circ)\approx0.52$ metre per second. Hold that direction for two seconds and you drift about 1.05 metres.
+
+Double the speed and compare the paths after the same number of seconds. A small heading mistake can eat up a lot of room. Reverse the heading error to see the drift change sides.

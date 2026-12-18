@@ -5,13 +5,32 @@ minutes: 15
 model: "f-a-5"
 reading: "F1 Ch. 9"
 formula: "p = −σ ± jωd,   ωₙ = √(σ² + ωd²)"
-problem: "An axis rings after every stop. Which pole locations reproduce its period and decay?"
+problem: "A ruler keeps vibrating after you flick it. Can two points on a map tell you how fast it shakes and how long it lasts?"
 intuition: "The real coordinate controls decay and the imaginary coordinate controls ringing."
 objectives: ["Calculate natural frequency (rad/s) from decay rate σ (1/s) and damped frequency ωd (rad/s).","Use the model to answer “What happens as the pair moves toward the imaginary axis at fixed frequency?”"]
 note: "A stable pole pair can coexist with inverse response from a right-half-plane zero."
 field: "Estimate period and successive peak ratios separately. Check for initial motion in the wrong direction."
 prompt: "Drag a pole toward the vertical axis. Keep the imaginary coordinate steady and watch how long the oscillations last."
+tex: "p=-\\sigma\\pm j\\omega_d,\\qquad \\omega_n=\\sqrt{\\sigma^2+\\omega_d^2}"
+bridges: "frequency.1 bandwidth.3"
+challenge: {"q":"A pole moves from −1 + 4j to −3 + 4j with its mirror partner. What changes?","answer":"The wiggles fade faster","distractor":"The wiggles have triple the frequency","alt":"The response grows","why":"The horizontal distance to the left triples. The vertical coordinate that sets the wiggle rate stays at four."}
 cards: [{"q":"What happens as the pair moves toward the imaginary axis at fixed frequency?","answer":"Ringing persists longer","distractor":"Oscillations speed up","why":"The pole magnitude follows from the right triangle formed by the two coordinates. Zeros change how strongly the modes appear."},{"q":"Poles and zeros — what would you look for in a test?","answer":"Estimate period and successive peak ratios separately. Check for initial motion in the wrong direction.","distractor":"Infer all pole and zero locations from the settled output alone.","why":"A stable pole pair can coexist with inverse response from a right-half-plane zero."}]
 ---
 
-The pole magnitude follows from the right triangle formed by the two coordinates. Zeros change how strongly the modes appear.
+## A map for a bouncing ruler
+
+Hold a ruler over a desk edge and flick it. Count how many times it swings each second. Then notice how quickly those swings die away. These are separate clues about its motion.
+
+Engineers mark both clues on a map called the **s-plane**. Each cross is a pole, a root of the bottom of the transfer function after common factors cancel. A pair of mirror-image crosses can describe a single real vibration.
+
+## Read the two directions
+
+Left means fading. Farther left means faster fading. Right means growing. Height above or below the centre line gives the speed of the wiggle in radians per second. The symbol $j$ marks that vertical part.
+
+A zero is a root of the top of the fraction. It changes how motion appears at the output. For example, a zero on the right can make a rising command cause a brief dip first. Stable poles alone cannot tell you the starting direction.
+
+## Use the triangle
+
+Place a cross 2 units left and 5 up. The decay rate is 2 and a swing takes $2\pi/5$, about 1.26 seconds. The distance to the origin is the hypotenuse, $\sqrt{4+25}\approx5.39$. This is the natural frequency.
+
+Move the cross straight up while keeping its horizontal position. Count more peaks in the same time window. The rate at which their envelope fades should stay the same.

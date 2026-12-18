@@ -11,7 +11,26 @@ objectives: ["Calculate flow (L/min) from orifice area (mm²) and pressure drop 
 note: "The orifice approximation depends on the flow regime and pressure direction."
 field: "Compare pressure on both sides of the metering edge with measured flow."
 prompt: "Double orifice area (mm²) and hold pressure drop (MPa) fixed. Predict the new flow (L/min) before moving the slider."
+tex: "Q=C_d A\\sqrt{\\frac{2\\Delta p}{\\rho}}"
+bridges: "response.3 models.2"
+challenge: {"q":"At a fixed opening, how much pressure drop is needed to double ideal orifice flow?","answer":"Four times as much","distractor":"Twice as much","alt":"Half as much","why":"Flow follows the square root of the drop. The square root of four is two."}
 cards: [{"q":"What happens when pressure drop quadruples at fixed opening?","answer":"Flow doubles","distractor":"Flow quadruples","why":"Multiply ideal jet speed by area and a discharge coefficient of 0.62. Use density 850 kg/m³, convert area and pressure to SI and express flow in liters per minute."},{"q":"Valve flow equation — what would you look for in a test?","answer":"Compare pressure on both sides of the metering edge with measured flow.","distractor":"Compare actuator flow at fixed command while treating all pressure drops as equal.","why":"The orifice approximation depends on the flow regime and pressure direction."}]
 ---
 
-Multiply ideal jet speed by area and a discharge coefficient of 0.62. Use density 850 kg/m³, convert area and pressure to SI and express flow in liters per minute.
+## Two ways to get more flow
+
+Picture water leaving a small opening in a tank. A wider opening lets more water through side by side. A bigger pressure difference sends it through faster. A hydraulic valve uses a similar idea to meter oil.
+
+Flow $Q$ is volume per second. Imagine the stream moving forward for one second. Opening area times the distance travelled gives the volume that passed through.
+
+## Why pressure sits under a square root
+
+Pressure can supply energy to the moving liquid. The energy of motion grows with speed squared, so the speed in this model grows with the square root of pressure drop $\Delta p$. Denser liquid is harder to speed up.
+
+The factor $C_d$ accounts for effects such as the stream narrowing at the opening. Here it is 0.62 and oil density $\rho$ is 850 kilograms per cubic metre. The example uses a positive pressure drop.
+
+## Compare area with pressure
+
+An opening of 4 square millimetres and a drop of 3 megapascals give a stream speed term of about 84 metres per second. Multiply by $0.62\times4\times10^{-6}$ square metres and convert cubic metres per second to litres per minute. The result is about 12.5 litres per minute.
+
+Double the area and flow doubles. Double the pressure drop and flow rises by only $\sqrt2$. Compare the straight and curved relationships before guessing what a valve change will achieve.

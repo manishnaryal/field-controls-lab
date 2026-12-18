@@ -5,13 +5,34 @@ minutes: 20
 model: "at-a-1"
 reading: "F1 Ch. 7 · AT1 Ch. 4"
 formula: "A − BK = p"
-problem: "An unstable scalar actuator drifts between updates. What gain places its sampled pole inside the unit circle?"
+problem: "A cart drifts farther away at every tick. Can we choose how much of its mistake will be left after the next tick?"
 intuition: "Feedback moves the pole by subtracting a controlled fraction of state."
 objectives: ["Calculate feedback gain from plant pole and target pole.","Use the model to answer “What permits arbitrary state-feedback pole assignment?”"]
 note: "Extreme pole locations may demand impossible inputs."
 field: "Compare effort and settling with the actuator limit enabled."
 prompt: "Double plant pole and hold target pole fixed. Predict the new feedback gain before moving the slider."
+tex: "x_{k+1}=Ax_k+Bu_k,\\quad u_k=-Kx_k,\\quad p=A-BK"
+bridges: "states.2 digital-feedback.1"
+challenge: {"q":"A plant multiplies its state by 1.4. With unit input gain, which feedback gain gives a pole of 0.5?","answer":"0.9","distractor":"1.9","alt":"0.5","why":"Subtract the requested multiplier from the natural one. Subtracting 0.9 from 1.4 leaves 0.5."}
 cards: [{"q":"What permits arbitrary state-feedback pole assignment?","answer":"Controllability","distractor":"An accurate sensor alone","why":"For unit input gain set the closed-loop multiplier equal to the requested pole and solve for K."},{"q":"Pole placement — what would you look for in a test?","answer":"Compare effort and settling with the actuator limit enabled.","distractor":"Evaluate only the eigenvalues of the unconstrained design.","why":"Extreme pole locations may demand impossible inputs."}]
 ---
 
-For unit input gain set the closed-loop multiplier equal to the requested pole and solve for K.
+## Give a growing mistake a shrinking rule
+
+A small steering error grows by 20 percent between camera frames. Start one metre off line and the next error becomes 1.2 metres, then 1.44. The multiplier 1.2 tells us how the mistake grows if nobody acts.
+
+What if you want only 60 percent of the error left at each frame? Choosing that multiplier first and then finding the feedback to make it happen is **pole placement**.
+
+## Work backwards from the next frame
+
+Let $x$ be the signed error. Its natural multiplier is $A$. The motor changes the next error by $B$ times the command. Choose a command opposite to the error, with strength $K$. Combining the two effects leaves a new multiplier $A-BK$.
+
+In a sampled system a multiplier between −1 and 1 makes the error shrink. A negative number also switches its sign. Some machines have several states and need more than one pole.
+
+## Bring a drifting cart back
+
+Set $B=1$. To turn 1.2 into 0.6, subtract a gain of $1.2-0.6=0.6$. With a starting error of 5 the unchecked drift would give 6. The controller subtracts 3, leaving 3. The following frame leaves 1.8.
+
+Try a pole at zero. One step looks wonderful until you check how large a command that step demands. The motor may be unable to deliver it.
+
+Moving every pole wherever we choose requires controllability. A state that the input cannot influence keeps its own behaviour.

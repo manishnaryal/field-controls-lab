@@ -11,7 +11,26 @@ objectives: ["Calculate tracking correction per second from requested command an
 note: "Use the actual limited signal and a consistent tracking time. The example assumes upper saturation when request exceeds capacity."
 field: "Log the raw command and actuator feedback through release from saturation."
 prompt: "Reduce the saturation limit below the target. Compare requested and applied command as the error persists."
+tex: "\\dot I=K_i e+\\frac{u_{\\rm applied}-u_{\\rm requested}}{T_t}"
+bridges: "limits.2 regulator.4"
+challenge: {"q":"A request of 15 is limited to 9. With a tracking time of 2 s, what correction is added to the integral rate?","answer":"−3 per second","distractor":"+3 per second","alt":"−6 per second","why":"Applied minus requested gives minus six. Dividing by two seconds gives minus three per second."}
 cards: [{"q":"Which direction should back-calculation act above the upper limit?","answer":"Decrease the integral contribution","distractor":"Increase the stored demand","why":"Feed the signed difference between applied and requested command back to the integrator. With unit tracking time the difference is the correction rate."},{"q":"Anti-windup — what would you look for in a test?","answer":"Log the raw command and actuator feedback through release from saturation.","distractor":"Inspect the error only after the actuator has left its limit.","why":"Use the actual limited signal and a consistent tracking time. The example assumes upper saturation when request exceeds capacity."}]
 ---
 
-Feed the signed difference between applied and requested command back to the integrator. With unit tracking time the difference is the correction rate.
+## A valve cannot open past its stop
+
+The controller wants more water, but the valve is already wide open. Every second the error stays positive. The integral keeps adding to the request even though the valve cannot move farther. That stored excess is **windup**.
+
+When the target drops, the extra stored command must unwind before the valve can close. On a graph the request can spend a long time above the flat line of the actual valve.
+
+## Tell the memory what really happened
+
+Back-calculation compares the applied command with the request. If the applied value is smaller, the difference is negative. Add that difference divided by the tracking time $T_t$ to the usual integral rate.
+
+A shorter tracking time makes a stronger correction. When requested and applied signals agree, the additional term is zero. Check that both signals use the same scale.
+
+## Follow the gap after a high request
+
+Suppose the request is 12 and the valve delivers 8. With a tracking time of one second the correction is $(8-12)/1=-4$ units per second. If the ordinary integral rate is +3, the net rate becomes −1.
+
+Find the moment the target returns to a reachable value. Compare how long the valve stays stuck at the top with and without the correction. That waiting time often makes windup easier to see than the original climb.

@@ -5,13 +5,32 @@ minutes: 25
 model: "pi-d-3"
 reading: "PI5 Ch. 8"
 formula: "v = Δy/Δt"
-problem: "A steering sensor jumps between timestamps. Could the apparent rate come from normal motion?"
+problem: "Two readings look normal on their own. Could the change between them have happened that fast?"
 intuition: "A plausible value can still arrive at an implausible speed."
 objectives: ["Calculate observed rate from signal change and elapsed time (ms).","Use the model to answer “What can make a valid sample appear implausible?”"]
 note: "Wrapped angles must be unwrapped before differencing."
 field: "Replay resets, rollovers and dropped messages alongside ordinary sensor noise."
 prompt: "Double signal change and hold elapsed time (ms) fixed. Predict the new observed rate before moving the slider."
+tex: "v_{\\rm observed}=\\frac{y_2-y_1}{t_2-t_1}"
+bridges: "implementation.1 precision.3"
+challenge: {"q":"An angle moves forward through zero from 358° to 2° in 0.1 s. What forward rate fits the short arc?","answer":"40°/s","distractor":"−3560°/s","alt":"4°/s","why":"Across the wrap the short forward movement is four degrees. Divide by one tenth of a second."}
 cards: [{"q":"What can make a valid sample appear implausible?","answer":"Using the wrong interval","distractor":"Recording timestamps","why":"Divide consecutive differences by their actual timestamp separation before comparing against a physical model."},{"q":"Sensor plausibility — what would you look for in a test?","answer":"Replay resets, rollovers and dropped messages alongside ordinary sensor noise.","distractor":"Differentiate angle readings across a wrap without unwrapping them.","why":"Wrapped angles must be unwrapped before differencing."}]
 ---
 
-Divide consecutive differences by their actual timestamp separation before comparing against a physical model.
+## A believable number can arrive too soon
+
+A toy lift can report 20 centimetres and 80 centimetres. Both are inside its travel. If the two readings arrive just a millisecond apart, the jump suggests a speed that deserves a closer look.
+
+A range check asks whether each value makes sense on its own. A rate check asks whether the **change** makes sense in the time available.
+
+## Use the timestamps
+
+Subtract the old reading from the new one. Divide by the actual elapsed seconds. If the clock records milliseconds, divide the time by 1000 first. Missing samples and late messages can make the gap different from the planned period.
+
+A repeated timestamp gives no usable interval for division. A circular scale needs special care too. Going forward from 359° to 1° can mean a movement of only two degrees.
+
+## Check the same jump twice
+
+A displacement of 3 units in 50 milliseconds implies $3/0.05=60$ units per second. Spread those same three units across 150 milliseconds and the result falls to 20 units per second.
+
+On the plot, compare the slope with the bounds of the example model. A flag starts an investigation. Check timestamps, units, wraparound and genuine motion before deciding what failed.

@@ -11,7 +11,26 @@ objectives: ["Calculate delay mismatch (s) from actual delay (s) and model delay
 note: "Prediction cannot make the physical delay disappear."
 field: "Sweep transport speed and compare the measured response against the delayed model."
 prompt: "Double actual delay (s) and hold model delay (s) fixed. Predict the new delay mismatch (s) before moving the slider."
+tex: "\\Delta\\theta=\\theta-\\hat\\theta,\\qquad y_{\\rm predicted}=\\hat y_0+(y-\\hat y_{\\rm delayed})"
+bridges: "digital-feedback.4 frequency.4"
+challenge: {"q":"The real delay is 6 s and the model assumes 8 s. Which trace shows the new tile first?","answer":"The camera, by 2 seconds","distractor":"The delayed model, by 2 seconds","alt":"Both together","why":"The camera sees the tile at six seconds. The delayed prediction waits until eight."}
 cards: [{"q":"What undermines prediction quality?","answer":"Changing transport delay","distractor":"A perfectly matched model","why":"Subtract modeled delay from true delay to estimate the remaining timing error."},{"q":"Smith predictor — what would you look for in a test?","answer":"Sweep transport speed and compare the measured response against the delayed model.","distractor":"Keep model and plant delay identical in every comparison.","why":"Prediction cannot make the physical delay disappear."}]
 ---
 
-Subtract modeled delay from true delay to estimate the remaining timing error.
+## A conveyor hides the latest change
+
+A machine paints tiles at one end of a conveyor. A camera checks the colour at the far end. Adjust the paint now and the camera keeps showing tiles painted several seconds ago. Repeated corrections may all be responding to the same old problem.
+
+A **Smith predictor** runs a model beside the real process. The model can estimate what is happening at the painter before that tile reaches the camera.
+
+## Compare tiles of the same age
+
+Make two model outputs. One predicts the process without transport time. The other waits for the expected trip along the conveyor. Compare the camera with the delayed prediction so both describe the same tile.
+
+Add that difference to the immediate model prediction. A perfect model would make the difference zero. The controller can use the early estimate while later measurements reveal errors in the model.
+
+## What if the conveyor slows?
+
+The model expects three seconds of travel. The belt actually takes four. Delay mismatch is $4-3=1$ second. During that second the model may say a new tile has arrived while the camera still sees an old one.
+
+Shift the predicted trace until the edges line up. A mismatch can look like a colour error even if the amount of paint is correct. A predictor changes what the controller knows, while travel time stays real.

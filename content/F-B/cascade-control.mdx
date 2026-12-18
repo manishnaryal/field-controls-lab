@@ -5,13 +5,32 @@ minutes: 20
 model: "f-b-7"
 reading: "F1 Ch. 11"
 formula: "ρ = f_inner / f_outer"
-problem: "A position loop hunts after its current controller changes. Can the outer loop still assume fast torque response?"
+problem: "A lift asks for a new speed while the motor is still reaching the old one. How much faster should the inner controller be?"
 intuition: "The inner loop should settle substantially faster than the outer demand changes."
 objectives: ["Calculate bandwidth ratio from inner bandwidth (Hz) and outer bandwidth (Hz).","Use the model to answer “Which loop is characterized first?”"]
 note: "A fixed ratio alone cannot guarantee stability."
 field: "Measure the inner response with outer feedback open in simulation, then close the slower loop."
 prompt: "Double inner bandwidth (Hz) and hold outer bandwidth (Hz) fixed. Predict the new bandwidth ratio before moving the slider."
+tex: "\\rho=\\frac{f_{\\rm inner}}{f_{\\rm outer}}"
+bridges: "architecture.1 motor.2"
+challenge: {"q":"A current loop has bandwidth 60 Hz. Its outer speed loop changes from 6 to 12 Hz. How does the separation change?","answer":"From 10 to 5","distractor":"From 5 to 10","alt":"It stays at 10","why":"A faster outer loop gives the current loop less time. Divide sixty by each outer bandwidth."}
 cards: [{"q":"Which loop is characterized first?","answer":"The inner loop","distractor":"The outer loop","why":"Divide measured bandwidths to gauge separation, then check the phase of the closed inner loop at outer crossover."},{"q":"Cascade control — what would you look for in a test?","answer":"Measure the inner response with outer feedback open in simulation, then close the slower loop.","distractor":"Retune the outer loop before measuring the inner response.","why":"A fixed ratio alone cannot guarantee stability."}]
 ---
 
-Divide measured bandwidths to gauge separation, then check the phase of the closed inner loop at outer crossover.
+## Give the quick job to a helper
+
+Imagine a lift. One controller decides how quickly to travel to the next floor. Another tries to hold the requested speed as people step in or out. Position changes relatively slowly. Motor speed can change much faster.
+
+In **cascade control**, the output of the outer controller becomes the target for the inner one. Two measurements let the inner controller tackle a motor problem before the lift falls far behind.
+
+## Read the two clocks
+
+Bandwidth is a guide to how quickly a loop can follow changing instructions. A larger bandwidth in hertz means it can follow faster changes. Divide the inner bandwidth by the outer one to see how much faster the helper is.
+
+A large ratio lets the outer controller treat the helper as nearly instant over the frequencies it uses. A small ratio means the helper’s own delay and overshoot matter.
+
+## Give the helper time to finish
+
+An inner speed loop with bandwidth 50 Hz and an outer loop at 5 Hz have a ratio of $50/5=10$. Drop the inner bandwidth to 5. The ratio is now one. Watch how far actual speed falls behind the request.
+
+In a simulation, close and test the inner loop first. Then add the position controller. A ratio is a starting clue. Check both traces, especially if the motor reaches its limit.

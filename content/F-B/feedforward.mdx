@@ -5,13 +5,32 @@ minutes: 25
 model: "f-b-6"
 reading: "F1 Ch. 12"
 formula: "u_ff = r / K̂"
-problem: "A sprayer changes speed before the flow meter responds. How can flow change immediately?"
+problem: "You see the hill before the bike slows. How can a controller make use of an early clue like that?"
 intuition: "A measured demand can drive a nominal inverse model while feedback removes the leftover error."
 objectives: ["Calculate nominal command from desired output and estimated gain.","Use the model to answer “What corrects a biased feedforward model?”"]
 note: "Inverting a delayed or nonminimum-phase plant exactly can require future data."
 field: "Compare the first second of a ramp with feedforward enabled and disabled."
 prompt: "Double desired output and hold estimated gain fixed. Predict the new nominal command before moving the slider."
+tex: "u_{\\rm ff}=\\frac{r}{\\widehat K},\\qquad u=u_{\\rm ff}+u_{\\rm correction}"
+bridges: "limits.4 implementation.2"
+challenge: {"q":"Your estimate says 5 speed units per volt and the target is 20. The actual motor gives 4 per volt. What speed does feedforward alone deliver?","answer":"16","distractor":"20","alt":"25","why":"The plan sends four volts. The actual motor multiplies that by four."}
 cards: [{"q":"What corrects a biased feedforward model?","answer":"Feedback from measured error","distractor":"A larger reference step","why":"Set nominal output equal to reference and divide by the model gain to find the anticipatory input."},{"q":"Feedforward — what would you look for in a test?","answer":"Compare the first second of a ramp with feedforward enabled and disabled.","distractor":"Wait until the run settles before checking for anticipatory action.","why":"Inverting a delayed or nonminimum-phase plant exactly can require future data."}]
 ---
 
-Set nominal output equal to reference and divide by the model gain to find the anticipatory input.
+## Pedal before the hill slows you
+
+You can see a hill coming, so you change your effort before the speedometer drops. This is **feedforward**. You use a known request or a measured disturbance to plan a useful action.
+
+Feedback still has a job. If the hill is steeper than expected, the speed reading tells you to add more. The two ideas use different information and can work together.
+
+## Run a simple model backwards
+
+Suppose one unit of motor command usually produces three units of speed. Forward prediction multiplies command by three. Planning a command goes the other way, so divide the desired speed by three.
+
+The little hat on $\widehat K$ means an estimate. It might come from a test on a fresh battery. The actual machine may behave differently tomorrow. Also, asking for a command above the battery limit cannot make the battery stronger.
+
+## Make a wrong prediction on purpose
+
+Ask for 12 speed units. With estimated gain 3, start with $12/3=4$ command units. Suppose the actual gain is only 2.5. The machine delivers 10. The measured gap of 2 gives feedback a reason to help.
+
+Compare the first part of the traces with and without the planned command. Then match the gains and check the final result. A correct steady gain alone does not describe how quickly the speed builds.

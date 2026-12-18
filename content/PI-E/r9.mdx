@@ -11,7 +11,26 @@ objectives: ["Calculate curvature (1/m) from target angle (deg) and look-ahead (
 note: "A look-ahead tuned at walking speed may be too short at transport speed."
 field: "Compare cross-track error and peak yaw rate at two speeds before scheduling look-ahead."
 prompt: "Increase look-ahead from 1 to 6 m. Hold speed fixed and compare the peak cross-track error after the first crossing. Then change speed."
+tex: "\\kappa=\\frac{2\\sin\\alpha}{L_d},\\qquad \\dot\\psi=v\\kappa"
+bridges: "feedback.5 feedback.4"
+challenge: {"q":"With the target angle fixed, what happens to curvature when look-ahead distance triples?","answer":"It falls to one third","distractor":"It triples","alt":"It is unchanged","why":"The sine stays fixed while the denominator triples. The resulting arc is gentler."}
 cards: [{"q":"How does increasing look-ahead change steering at the same bearing?","answer":"It reduces curvature and can cut corners","distractor":"It makes every correction sharper","why":"The chord length is twice the turn radius times the sine of the target bearing. Invert the radius to obtain curvature."},{"q":"Wheeled mobile robots and path tracking — what would you look for in a test?","answer":"Compare cross-track error and peak yaw rate at two speeds before scheduling look-ahead.","distractor":"Compare only final lateral error and ignore steering oscillation.","why":"A look-ahead tuned at walking speed may be too short at transport speed."}]
 ---
 
-The chord length is twice the turn radius times the sine of the target bearing. Invert the radius to obtain curvature.
+## Chase a point ahead of the wheels
+
+Place a dot a little farther along the route. Imagine a circle that starts in the robot’s current direction and passes through that dot. Steering along a short piece of the circle moves the robot toward its path.
+
+This method is called **pure pursuit**. After each short move the robot picks a new point and draws a new imaginary circle. Even a complicated route can be followed using these simple arcs.
+
+## Measure two things from the robot
+
+The look-ahead distance $L_d$ is the straight distance to the dot. The angle $\alpha$ tells how far to one side the dot appears relative to the robot’s nose. A dot straight ahead gives zero curvature. A dot to the left or right gives opposite signs.
+
+For the same angle a more distant dot gives a gentler arc. Multiplying curvature by forward speed gives the turning rate needed to follow that arc.
+
+## Predict a turn
+
+Set the angle to 30° and distance to 4 metres. Twice the sine is one, so curvature is $1/4$ per metre and radius is 4 metres. At 2 metres per second the robot turns at 0.5 radian per second.
+
+Increase the look ahead in the lab. Follow the track after the first crossing. A longer view may reduce the zigzag on a straight stretch while widening the miss around a bend.

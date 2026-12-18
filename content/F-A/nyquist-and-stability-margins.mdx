@@ -5,13 +5,34 @@ minutes: 15
 model: "f-a-8"
 reading: "F1 Ch. 10"
 formula: "T ≈ PM · π/(180ωc)"
-problem: "A stable steering loop oscillates after a network update. How much pure delay could consume its margin?"
+problem: "A steering correction arrives late. How much delay can turn a helpful push into one that makes the swing worse?"
 intuition: "A delay rotates the frequency response without changing its magnitude."
 objectives: ["Calculate delay margin (s) from phase margin (deg) and crossover (rad/s).","Use the model to answer “What does a pure delay change at a fixed frequency?”"]
 note: "Multiple crossovers can give a smaller margin than the one inspected."
 field: "Add delay in the Master Lab and compare the measured onset of oscillation with the estimate."
 prompt: "Double phase margin (deg) and hold crossover (rad/s) fixed. Predict the new delay margin (s) before moving the slider."
+tex: "T_{\\rm margin}\\approx\\frac{\\mathrm{PM}\\,\\pi}{180\\,\\omega_c}"
+bridges: "frequency.3 frequency.4"
+challenge: {"q":"Keep 45 degrees of phase margin and double the single crossover frequency. What happens to the delay budget?","answer":"It halves","distractor":"It doubles","alt":"It stays fixed","why":"At double the angular speed it takes half the time to use the same angle."}
 cards: [{"q":"What does a pure delay change at a fixed frequency?","answer":"Phase only","distractor":"Magnitude only","why":"At a single gain crossover, equate delay phase loss to the available phase margin in radians. A full Nyquist test also accounts for unstable open-loop poles and encirclements of minus one."},{"q":"Nyquist and stability margins — what would you look for in a test?","answer":"Add delay in the Master Lab and compare the measured onset of oscillation with the estimate.","distractor":"Compare the network average with the loop period and ignore phase at crossover.","why":"Multiple crossovers can give a smaller margin than the one inspected."}]
 ---
 
-At a single gain crossover, equate delay phase loss to the available phase margin in radians. A full Nyquist test also accounts for unstable open-loop poles and encirclements of minus one.
+## Can a correction arrive backwards?
+
+Picture trying to steady a swing. If you push against its motion, you slow it. Wait half a swing and the same push now helps it go faster. A controller with enough delay can make this mistake over and over.
+
+A **Nyquist plot** turns each test frequency into a point. Distance from the origin gives the loop gain. The angle gives the phase. As frequency changes, the point traces a path.
+
+## Find the dangerous point
+
+The mark at −1 means a gain of one and a half turn of phase. A correction can return as large as before with its effect reversed. For a loop with no unstable open-loop poles and no poles on the tracing contour, stability requires no net turns around −1 and no contact with it.
+
+On the unit circle the gain is one. The frequency there is the crossover $\omega_c$. How much extra rotation would take the point to −1? That angle is the phase margin. Gain margin asks instead how much we can scale the loop at a −180° crossing.
+
+## Turn spare angle into spare time
+
+Suppose the crossover is 10 radians per second and the spare angle is 45°. Convert it into radians by multiplying by $\pi/180$. You have 0.785 radian, so an extra delay of $0.785/10=0.0785$ second uses it up.
+
+Try tracing the lab’s curve in both halves of the plane. A close approach and a full turn are different observations. For several gain crossings, check every candidate before accepting a delay budget.
+
+The lab adds a twist. Its open loop already has one growing pole, so it needs one counterclockwise turn around −1 to cancel that count. Check the sign of the displayed closed-loop pole as the curve crosses the mark.

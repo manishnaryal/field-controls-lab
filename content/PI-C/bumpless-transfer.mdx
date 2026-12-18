@@ -5,13 +5,32 @@ minutes: 25
 model: "pi-c-6"
 reading: "PI3 Ch. 3, 13"
 formula: "I₀ = u_manual − P − D"
-problem: "An output jumps on switching from manual to automatic. Which controller state should be initialized?"
+problem: "The valve jumps when the operator hands over control. What should the controller remember at that moment?"
 intuition: "Match the automatic request to the last manual output at the transfer instant."
 objectives: ["Calculate initial integral contribution from manual output and p plus D contribution.","Use the model to answer “What should be continuous at the switch?”"]
 note: "Include bias and feedforward if they also contribute to output."
 field: "Log both candidate commands for several cycles around mode changes."
 prompt: "Double manual output and hold p plus D contribution fixed. Predict the new initial integral contribution before moving the slider."
+tex: "I_0=u_{\\rm manual}-P-D"
+bridges: "implementation.3 limits.2"
+challenge: {"q":"The manual command is 7 and P plus D is −2. Which initial integral value keeps the same command?","answer":"9","distractor":"5","alt":"−9","why":"The integral has to supply seven and also cancel the negative two. Nine plus negative two gives seven."}
 cards: [{"q":"What should be continuous at the switch?","answer":"The requested actuator command","distractor":"The numeric value of every gain","why":"Rearrange the sum of proportional, integral and derivative contributions to solve for the integral state."},{"q":"Bumpless transfer — what would you look for in a test?","answer":"Log both candidate commands for several cycles around mode changes.","distractor":"Match only the automatic and manual setpoints while ignoring applied output.","why":"Include bias and feedforward if they also contribute to output."}]
 ---
 
-Rearrange the sum of proportional, integral and derivative contributions to solve for the integral state.
+## Hand over the steering without a jerk
+
+Imagine two people carrying a box. If one lets go before the other has taken the weight, the box dips. A similar jump can happen when an operator hands a valve from manual control to a PID controller.
+
+A **bumpless transfer** starts automatic control at the output already being applied. The controller can then change the command as new errors arrive.
+
+## Fill in the missing contribution
+
+At the instant of transfer, the automatic output is the sum of proportional, integral and derivative contributions. The sensor and target determine much of that sum. The integral memory is the part we can initialize.
+
+Set the desired starting sum equal to the manual output. Move the P and D contributions to the other side. Subtract any other contributions, such as a fixed bias, if the implementation includes them.
+
+## Join the two traces
+
+An operator is holding a command of 8. P and D together currently supply 3. Start the integral at $8-3=5$. Check the result by adding back $3+5=8$. Starting the stored value at zero would create a drop of 5.
+
+Watch the instant the mode changes. Both traces may move later because a genuine error remains. Only the sudden jump caused by the handover has been removed.

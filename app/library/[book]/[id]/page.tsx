@@ -4,7 +4,8 @@ import { ChevronRight, ArrowRight } from "lucide-react";
 import { rich, Exercise, Block } from "@/components/BookMath";
 import { studyText, contents } from "@/lib/book-content";
 import { unitById, bookName } from "@/lib/curriculum";
-import { library } from "@/lib/course";
+import { lessons } from "@/lib/load-course";
+import { library, route, num } from "@/lib/course";
 import { LocalBook, CompleteReading } from "@/components/ReadingTools";
 
 type Props = { params: Promise<{ book: string; id: string }> };
@@ -21,18 +22,19 @@ export default async function Reader({ params }: Props) {
     u = unitById(id);
   if (!u || u.book !== book) notFound();
   const doc = studyText(u);
+  const related = lessons().filter((l) =>
+    l.bridges?.split(" ").some((v) => v.startsWith(id + ".")),
+  );
   const list = contents(),
     next = list[list.findIndex((v) => v.id === id) + 1];
   const sections = doc.sections
     .flatMap((s) => {
       const refs = s.ref.split("PDF ")[1];
       return refs
-        ? refs
-            .split(", ")
-            .map((page) => ({
-              label: s.ref.split(" · ")[0],
-              page: parseInt(page, 10),
-            }))
+        ? refs.split(", ").map((page) => ({
+            label: s.ref.split(" · ")[0],
+            page: parseInt(page, 10),
+          }))
         : [];
     })
     .filter(
@@ -84,10 +86,21 @@ export default async function Reader({ params }: Props) {
               </a>
             ))}
           </details>
-          {doc.sections.map((s) => (
+          {doc.sections.map((s, index) => (
             <section className="book-part" id={s.anchor} key={s.anchor}>
               <div className="eyeline">{s.ref}</div>
               <h2>{s.title}</h2>
+              <div className="related-course">
+                {related
+                  .filter((l) =>
+                    l.bridges.split(" ").includes(id + "." + (index + 1)),
+                  )
+                  .map((l) => (
+                    <Link key={l.id} href={route(l)} className="text-link">
+                      Course · {num(l)} · {l.title} →
+                    </Link>
+                  ))}
+              </div>
               {s.blocks.map((block, i) =>
                 block.startsWith("? ") ? (
                   <Exercise

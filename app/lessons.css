@@ -1,0 +1,286 @@
+.math-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+  border: 1px solid #dae3f1;
+  border-radius: 12px;
+  background: #fff;
+  margin: 18px 0;
+  padding: 16px;
+}
+.math-row .display-math {
+  margin: 0;
+  padding: 2px;
+  border: none;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .math-row {
+    padding: 14px 10px;
+    gap: 12px 16px;
+  }
+  .study .spectrum .lesson-chart text {
+    font-size: 16px;
+  }
+  .study .lesson-chart.drawing text {
+    font-size: 16px;
+  }
+}
+.study .two-col > article,
+.course-reader .lesson-section,
+.study .display-math,
+.quiz form label,
+.quiz input,
+.course-reader .deep-book span {
+  min-width: 0;
+  max-width: 100%;
+}
+.course-reader .display-math {
+  scrollbar-width: thin;
+}
+.course-reader .lesson-section > p .katex {
+  overflow-wrap: normal;
+}
+.course-reader .lesson-section > p a,
+.deep-book span {
+  overflow-wrap: anywhere;
+}
+.concept-lab .root-grid .plot {
+  padding-inline: 0;
+}
+.concept-lab .root-grid .plot svg text,
+.concept-lab .root-grid svg.lesson-chart text {
+  font-size: 14px;
+}
+@media (max-width: 820px) {
+  .study .two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .course-reader .lesson-section,
+  .book-part,
+  #module-quiz {
+    scroll-margin-top: 103px;
+  }
+  .study .controls .knob span,
+  .concept-lab .between {
+    flex-wrap: wrap;
+  }
+  .course-reader .deep-book {
+    gap: 8px;
+    padding: 14px;
+  }
+  .course-reader .deep-book small {
+    line-height: 1.6;
+  }
+  .quiz form label,
+  .quiz form button[type="submit"] {
+    max-width: 100%;
+  }
+  .study .lesson-section .plot svg text,
+  .study .spectrum .lesson-chart text {
+    font-size: 15px;
+  }
+}
+.course-experiment.experiment {
+  margin: 0;
+}
+.lesson-chart.drawing {
+  margin: 14px auto;
+  background: #f5f9ff;
+  border: 1px solid #dce7f4;
+  max-width: 610px;
+}
+.lesson-chart text,
+.course-experiment svg text {
+  font-family: inherit;
+}
+.course-reader .lesson-section > p {
+  font-size: 16px;
+  line-height: 1.78;
+  max-width: 72ch;
+}
+.course-reader .lesson-section .katex {
+  font-size: 1.12em;
+}
+.course-reader .lesson-section > p .katex {
+  font-size: 1.07em;
+}
+.course-reader :is(.learn-example, .learn-check) {
+  background: #eaf3ff;
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 28px);
+  border: none;
+}
+.course-reader .learn-example {
+  background: #e6f6f1;
+}
+.course-reader .learn-example h2 {
+  color: #106052;
+}
+.quick-links,
+.reading-line,
+.related-course,
+.choice-bar,
+.compare-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+.quick-links {
+  padding: 6px 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.reading-line,
+.related-course {
+  font-size: 14px;
+  color: #1756a8;
+  font-weight: 550;
+  margin-top: 19px;
+  gap: 10px;
+}
+.reading-line a:hover {
+  text-decoration: underline;
+}
+.reading-line a {
+  flex: 1;
+}
+.related-course:empty {
+  display: none;
+}
+.related-course {
+  margin: 10px 0 20px;
+}
+.deep-book svg {
+  flex: none;
+}
+.deep-book span {
+  flex: 1;
+}
+.deep-book small {
+  display: block;
+  font-size: 12px;
+  font-weight: 450;
+  margin-top: 4px;
+}
+.lesson-section,
+#module-quiz {
+  scroll-margin-top: 90px;
+}
+.lesson-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+  border-radius: 12px;
+}
+.concept-lab {
+  container-type: inline-size;
+}
+.concept-lab h3 {
+  margin-top: 16px;
+}
+.concept-lab .root-grid {
+  display: grid;
+  align-items: center;
+  gap: 18px;
+  margin: 18px 0;
+}
+.root-grid > * {
+  min-width: 0;
+}
+@container (min-width:660px) {
+  .root-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.concept-lab .spectrum {
+  margin: 22px auto 14px;
+  max-width: 670px;
+}
+.concept-lab .bench-metrics {
+  margin: 16px 0;
+}
+.concept-lab .compare-check {
+  font-size: 13px;
+  gap: 8px;
+}
+.choice-bar {
+  gap: 6px;
+  margin: 18px 0;
+}
+.choice-bar button {
+  font-size: 14px;
+  padding: 8px 12px;
+  font-weight: 550;
+  color: #314f72;
+  border: 1px solid #c5d6ed;
+  border-radius: 10px;
+}
+.choice-bar button[aria-pressed="true"] {
+  background: #125acf;
+  color: white;
+  border-color: #125acf;
+}
+.choice-bar button:hover {
+  border-color: #125acf;
+}
+.result-note,
+.why {
+  padding: 14px 18px;
+  border-left: 3px solid #008773;
+  background: #ecf8f5;
+  border-radius: 0 10px 10px 0;
+}
+.why {
+  margin-top: 12px;
+  line-height: 1.62;
+  font-size: 14px;
+}
+.why .text-link {
+  margin-top: 10px;
+}
+.quiz form {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.quiz form label {
+  font-size: 14px;
+}
+.quiz form input {
+  display: block;
+  width: 100%;
+  border: 1px solid #afc4de;
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: white;
+  margin-top: 6px;
+}
+.quiz form button[type="submit"] {
+  background: #145ccc;
+  color: #fff;
+  width: auto;
+  margin: 0;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .course-reader .lesson-section > p {
+    font-size: 15px;
+  }
+  .concept-lab .lesson-chart {
+    width: calc(100% + 18px);
+    max-width: none;
+    margin-left: -9px;
+  }
+  .course-reader .lesson-section .display-math .katex {
+    font-size: 1.04em;
+  }
+  .course-reader .lesson-section > p .katex {
+    white-space: normal;
+  }
+}

@@ -5,13 +5,32 @@ minutes: 15
 model: "at-a-5"
 reading: "AT2 Ch. 2"
 formula: "u* = min(u_free, umax)"
-problem: "A planned throttle exceeds its limit. Which action is feasible now?"
+problem: "A motor can move a cart five squares, but the wall is only three squares away. Which limit decides the move?"
 intuition: "A hard input limit bounds the optimizer’s choices."
 objectives: ["Calculate applied command from free command and input ceiling.","Use the model to answer “Does clipping a command guarantee future state feasibility?”"]
 note: "A soft constraint permits violation at a cost."
 field: "Check input constraints and state constraints on separate traces."
 prompt: "Double free command and hold input ceiling fixed. Predict the new applied command before moving the slider."
+tex: "u^*=\\min(u_{\\rm free},u_{\\max}),\\qquad x_{k+1}=x_k+u_k"
+bridges: "linear-mpc.2 feasibility.2"
+challenge: {"q":"A cart is at 6, its limit is 10 and its motor allows 7 more squares. It wants to move 9. What is the largest allowed move?","answer":"4","distractor":"7","alt":"9","why":"Only four squares remain before the position limit. Both rules must hold."}
 cards: [{"q":"Does clipping a command guarantee future state feasibility?","answer":"No, future states need their own constraints","distractor":"Yes, always","why":"On a scalar convex quadratic the nearest feasible point to an infeasible minimum lies on the boundary."},{"q":"Input and state constraints — what would you look for in a test?","answer":"Check input constraints and state constraints on separate traces.","distractor":"Check the first input against the bound and assume all future states are feasible.","why":"A soft constraint permits violation at a cost."}]
 ---
 
-On a scalar convex quadratic the nearest feasible point to an infeasible minimum lies on the boundary.
+## A legal push can still hit a wall
+
+A warehouse cart can move at most five squares in one turn. It must also stay behind a painted line. The first rule limits what you can ask the motor to do. The second limits where the cart may end up.
+
+An **input constraint** bounds a command. A **state constraint** bounds a condition such as position or speed. A feasible plan satisfies all the hard rules at every required step.
+
+## Shade the moves you can keep
+
+Mark the best move without limits at the bottom of a bowl-shaped cost curve. Cross out everything above the motor ceiling. If the only rule is this upper bound, the best remaining choice is the smaller of the free move and the ceiling.
+
+Add a position limit and the shaded region may shrink. If the cart has momentum, it may need to brake several turns before the line. Cutting the final command might be too late.
+
+## Find the tighter rule
+
+The free move is 8. The motor permits 5. But the cart is already at 9 with a boundary at 12. For a cart that moves exactly as commanded, only $12-9=3$ squares remain. Choose 3.
+
+Move the boundary farther away and notice when the motor becomes the deciding limit. If no choice satisfies all hard limits, the planner must report that the problem has no feasible solution.

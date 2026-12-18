@@ -1,3 +1,4 @@
+import { Typeset } from "@/components/Equation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { lessons } from "@/lib/load-course";
@@ -42,7 +43,9 @@ export default async function Sheet({
                   </Link>
                   <small>{l.reading}</small>
                 </td>
-                <td>{l.formula}</td>
+                <td>
+                  <Typeset tex={l.tex} />
+                </td>
                 <td>{l.note}</td>
               </tr>
             ))}

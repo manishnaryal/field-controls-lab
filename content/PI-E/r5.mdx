@@ -5,13 +5,34 @@ minutes: 15
 model: "pi-e-5"
 reading: "PI6 Ch. 6"
 formula: "cos q₂ = (x² + y² − L₁² − L₂²)/(2 L₁ L₂)"
-problem: "The gripper must reach a new bin. Which elbow posture avoids the fixture?"
+problem: "A gripper has to reach a new bin. Can the elbow bend two different ways and still get there?"
 intuition: "Imagine intersecting two circles centered on the shoulder and the target."
 objectives: ["Calculate elbow cosine for unit links from target x (m) and target y (m).","Use the model to answer “How can a redundant arm avoid a limit while holding a tool target?”"]
 note: "An inverse solver can converge to a different posture when seeded far from the current one."
 field: "Verify the solution by forward kinematics and check all intermediate joint limits."
 prompt: "Click a point inside the workspace and switch elbow branches. Step the numerical solver until its residual is small. Then move the target outside the circle."
+tex: "\\cos q_2=\\frac{x^2+y^2-L_1^2-L_2^2}{2L_1L_2}"
+bridges: "solvers.2 directions.2"
+challenge: {"q":"For two one-metre links, an inverse calculation gives elbow cosine 1.2. What does that tell you?","answer":"The point is outside the geometric reach","distractor":"The elbow should turn 1.2°","alt":"There are two ordinary elbow solutions","why":"A real angle cannot have cosine greater than one. Check reach and units before iterating."}
 cards: [{"q":"How can a redundant arm avoid a limit while holding a tool target?","answer":"Add a feasible null-space motion","distractor":"Force all joint speeds to zero","why":"Apply the cosine rule to the triangle. Two signs of the elbow angle give the two branches, and a cosine outside the unit interval signals an unreachable request."},{"q":"Inverse kinematics — what would you look for in a test?","answer":"Verify the solution by forward kinematics and check all intermediate joint limits.","distractor":"Accept any solver result with low tip error before checking posture.","why":"An inverse solver can converge to a different posture when seeded far from the current one."}]
 ---
 
-Apply the cosine rule to the triangle. Two signs of the elbow angle give the two branches, and a cosine outside the unit interval signals an unreachable request.
+## Start at the dot and find the angles
+
+A drawing program tells the robot where the pen should go. The motors need angles instead. **Inverse kinematics** works from a desired point back to the joint settings. More than one posture may work, or the point may lie beyond the arm.
+
+Draw a circle around the shoulder with the first link’s length. Draw another around the target with the second link’s length. Where the circles cross, an elbow can fit.
+
+## Use a triangle to test the reach
+
+The distance to the target is the hypotenuse of a right triangle with sides $x$ and $y$. The two links and that distance make another triangle. Applying the cosine rule gives the elbow formula below.
+
+Cosine always lies between −1 and 1. An answer outside that interval means the triangle cannot close. Inside the range, positive and negative elbow angles can have the same cosine.
+
+## Find both ways to reach a dot
+
+Use two one-metre links and target $(0.6,0.8)$. The squared distance is $0.36+0.64=1$. Elbow cosine becomes $(1-2)/2=-0.5$. Both +120° and −120° fit before joint limits.
+
+Switch between the branches in the drawing. The shoulder adjusts so the tip stays put. Move the target beyond two metres and watch the remaining distance stop shrinking. More solver steps cannot lengthen the links.
+
+A longer arm may have a spare joint. Some small joint motions can then leave the tool still while moving an elbow away from a limit. These are called null-space motions.

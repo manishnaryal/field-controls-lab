@@ -11,7 +11,26 @@ objectives: ["Calculate estimator error pole from scalar plant pole and observer
 note: "Large gains can inject measurement noise."
 field: "Start two estimators at different speeds and compare their difference over time."
 prompt: "Double scalar plant pole and hold observer gain fixed. Predict the new estimator error pole before moving the slider."
+tex: "\\hat x_{k+1}=A\\hat x_k+Bu_k+L(y_k-C\\hat x_k),\\qquad e_{k+1}=(A-LC)e_k"
+bridges: "states.4 digital-feedback.2"
+challenge: {"q":"With an error multiplier of −0.25, what happens to a starting error of 8 after two updates?","answer":"It becomes 0.5","distractor":"It becomes −2","alt":"It becomes 2","why":"The first update gives minus two. The second multiplies that by minus one quarter."}
 cards: [{"q":"When does the sampled error converge?","answer":"When the error pole has magnitude below one","distractor":"When the pole exceeds one","why":"Subtract its update from the plant update. With unit measurement gain the scalar error multiplies by the plant pole minus the observer gain."},{"q":"Luenberger observers — what would you look for in a test?","answer":"Start two estimators at different speeds and compare their difference over time.","distractor":"Only test a perfectly initialized observer at rest.","why":"Large gains can inject measurement noise."}]
 ---
 
-Subtract its update from the plant update. With unit measurement gain the scalar error multiplies by the plant pole minus the observer gain.
+## Guess, compare, correct
+
+A friend walks behind a fence. You see them only through gaps. Between gaps you predict where they should be. At the next gap, the difference between your guess and what you see helps you correct the next prediction.
+
+An **observer** is a second copy of the machine inside a computer. It receives the same commands. A hat marks its guess. A model alone would keep any mistakes that the motion fails to erase.
+
+## How strongly should the guess change?
+
+The table $C$ turns a guessed state into a predicted sensor reading. Subtract that from the actual reading $y$. The gain $L$ turns the surprise into a correction.
+
+Subtract the observer equation from the machine equation. Both received the same input, so those terms cancel. With an exact model and no noise, the remaining error gets multiplied by $A-LC$ at each tick.
+
+## Watch an eight-unit mistake shrink
+
+In one dimension let $A=0.9$, $C=1$ and $L=0.4$. The multiplier is 0.5. An error of 8 becomes 4, then 2, then 1.
+
+Raise the gain past 0.9. Now the multiplier is negative and the estimate switches sides. It can still settle if the multiplier’s size is below one. A large correction also passes more measurement noise into the guess.

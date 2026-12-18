@@ -497,9 +497,9 @@ body:has(dialog[open]) {
 }
 .hits a {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
-.hits a span {
+.hits a > span:first-child {
   color: var(--muted);
   font-size: 12px;
   grid-column: 1/-1;

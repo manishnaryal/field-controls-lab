@@ -11,7 +11,26 @@ objectives: ["Calculate reported signal from true signal and bias.","Use the mod
 note: "A reference sensor can also drift."
 field: "Compare with an independent reference and inspect timing alignment."
 prompt: "Double true signal and hold bias fixed. Predict the new reported signal before moving the slider."
+tex: "y_m=y+b,\\qquad y_{\\rm scaled}=gy"
+bridges: "implementation.1 validation.3"
+challenge: {"q":"A reference goes from 4 to 12 while a sensor goes from 7 to 15. Which simple fault fits both points?","answer":"A fixed bias of +3","distractor":"A gain of 1.75 alone","alt":"A frozen reading","why":"The difference is three at both levels. A pure gain matching the first pair would report twenty-one at the second."}
 cards: [{"q":"What suggests a constant bias?","answer":"Nearly constant difference across the range","distractor":"An error proportional to input","why":"Add a constant to the reference value and compare the difference at several operating points."},{"q":"Fault types — what would you look for in a test?","answer":"Compare with an independent reference and inspect timing alignment.","distractor":"Treat any mismatch in one sample as a confirmed constant offset.","why":"A reference sensor can also drift."}]
 ---
 
-Add a constant to the reference value and compare the difference at several operating points.
+## The scale that always adds two
+
+Put an empty box on a classroom scale that reads two units too high. Put another ten units in the box. If it still reads exactly two high, the error looks like a fixed offset, also called a **bias**.
+
+A different scale might always read ten percent high. Its error grows with the load. This is a scale or gain error. A single reading can make these two problems look alike.
+
+## Use the shape as a clue
+
+Plot the reported value against a trusted reference. A good reading follows the diagonal. An offset draws a parallel line. A gain error changes the slope. If the number freezes while the reference changes, the line becomes horizontal.
+
+A drifting sensor changes its error over time. Repeat a known point later in the trial to see whether the difference has moved. Also check the reference itself.
+
+## Make two faults agree once
+
+At a true value of 5, a bias of 2 gives 7. A gain of 1.4 also gives 7. Now change the true value to 10. The first reports 12 and the second 14.
+
+Find the crossing on the graph. Testing only there cannot separate these explanations. A second level gives new evidence. In a real investigation, keep the original readings along with any corrected ones.

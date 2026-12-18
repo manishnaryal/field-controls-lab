@@ -5,13 +5,32 @@ minutes: 15
 model: "pi-d-5"
 reading: "PI4 · Hazard analysis"
 formula: "λobs = n/T"
-problem: "A sensor freezes during endurance trials. Which downstream effects belong in the review?"
+problem: "A box sensor freezes. What else in the machine might go wrong as a result?"
 intuition: "Trace the failure mode through local function to the behavior experienced by the machine operator."
 objectives: ["Calculate observed events per hour from occurrences in test and test hours.","Use the model to answer “Can occurrence alone rank consequences?”"]
 note: "Test counts alone cannot determine safety integrity or certify risk."
 field: "Document the assumed failure, local effect, system effect and supporting evidence for each simulated case."
 prompt: "Double occurrences in test and hold test hours fixed. Predict the new observed events per hour before moving the slider."
+tex: "\\hat\\lambda_{\\rm observed}=\\frac{n_{\\rm events}}{T_{\\rm observed}}"
+bridges: "validation.4 implementation.4"
+challenge: {"q":"One test has 3 events in 300 hours and another has 2 in 100 hours. Which has the higher observed rate?","answer":"The second test","distractor":"The first test","alt":"They are equal","why":"The rates are 0.01 and 0.02 per hour. Compare equal amounts of exposure before interpreting event counts."}
 cards: [{"q":"Can occurrence alone rank consequences?","answer":"No, severity also matters","distractor":"Yes, rare events are harmless","why":"Divide event count by observed exposure to describe the sample, then consider consequences and detection separately."},{"q":"Failure modes and effects analysis — what would you look for in a test?","answer":"Document the assumed failure, local effect, system effect and supporting evidence for each simulated case.","distractor":"Use a low observed event rate to rule out severe consequences.","why":"Test counts alone cannot determine safety integrity or certify risk."}]
 ---
 
-Divide event count by observed exposure to describe the sample, then consider consequences and detection separately.
+## Follow a fault through the machine
+
+A conveyor sensor freezes while a box passes. The number on the screen still looks ordinary. What might the counting program conclude? What might the next machine do with that count?
+
+A **failure modes and effects analysis** starts with a job, describes a way it can fail and follows the effects. A failure mode is what went wrong, such as a frozen reading. A cause might be a broken connection. An effect might be a missed box.
+
+## Make a chain of evidence
+
+Write one row for the sensor’s job. Add the possible failure, its local effect, the wider effect and the existing way to notice it. Then ask which link in your explanation has actually been tested.
+
+A changing reference can reveal a frozen sensor. Holding the test still might hide it. Count events together with the number of hours and conditions in which they could be observed.
+
+## Compare two test logs
+
+Four freezes in 200 hours give $4/200=0.02$ observed events per hour. Two freezes in 50 hours give 0.04 per hour. The smaller count came from the higher observed rate.
+
+Compare the lengths of the test windows. These small samples do not establish future failure rates or how serious each effect is. Keep observations separate from guesses about cause.

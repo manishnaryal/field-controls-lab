@@ -1,18 +1,42 @@
 "use client";
-import { type Lesson, type Card } from "@/lib/course";
+import { useState } from "react";
+import Link from "next/link";
+import { type Lesson, route } from "@/lib/course";
 import { fmt, models, equation } from "@/lib/models";
 import { useStudy, save, review } from "./progress";
-type Question = Card & { key: string };
-function assessment(l: Lesson): Question[] {
-  const m = models[l.model],
-    a = m.count ? 3 : m.av * 2,
-    b = m.bv;
-  const answer = m.calc(a, b);
-  const math = {
+import { Typeset } from "./Equation";
+function problem(l: Lesson, kind: "check" | "practice" | "worked") {
+  const m = models[l.model];
+  const a =
+    kind === "check" ? (m.count ? 3 : Math.min(m.max[0], 2 * m.av)) : m.av;
+  const b =
+    kind === "practice"
+      ? m.count
+        ? 1
+        : Math.min(m.max[1], 1.5 * m.bv)
+      : kind === "check" && m.count
+        ? 3
+        : m.bv;
+  const condition: Record<string, string> = {
+    "f-a-7": "Assume one low-pass stage with unit gain and no extra delay. ",
+    "f-b-8": "Assume the low block has height −1 and the two blocks balance. ",
+    "f-b-4": "The damping supplied here includes the controller. ",
+    "f-d-3": "Assume the sensor reports the state directly, with gain 1. ",
+    "at-a-1": "Use an input gain of 1. ",
+    "at-c-6": "Use a direct gain of 1. ",
+    "pi-c-4": "Use a one-second tracking time. ",
+    "pi-c-5": "The process gain is 2 and the dead time is 1 second. ",
+    "pi-c-7": "Use 5 as the full-load gain. ",
+    "pi-e-2": "The point lies on the local x-axis. ",
+    "pi-e-6": "Use gravity of 9.81 m/s². ",
+    "pi-f-1":
+      "Use a discharge coefficient of 0.62 and oil density of 850 kg/m³. ",
+    "f-d-5": "Start with variance 1 and add the process variance. ",
+  };
+  return {
     q:
-      "Find the " +
-      m.y +
-      " for " +
+      (condition[l.model] || "") +
+      "Given " +
       m.a +
       " = " +
       fmt(a) +
@@ -20,72 +44,139 @@ function assessment(l: Lesson): Question[] {
       m.b +
       " = " +
       fmt(b) +
+      ", find the " +
+      m.y.replace(/^[A-Z](?=[a-z])/, (first) => first.toLowerCase()) +
       ".",
-    answer: fmt(answer),
-    distractor: fmt(m.count ? answer + 1 : answer === 0 ? 1 : answer * 1.6),
-    why: equation(m, a, b),
+    value: m.calc(a, b),
+    solution: equation(m, a, b),
+    label: m.y,
   };
-  return [l.cards[0], math, l.cards[1]].map((q, i) => ({
-    ...q,
-    key: l.id + "-" + (i === 2 ? 1 : 0),
-  }));
 }
 export function Checks({ data, id }: { data: Lesson[]; id: string }) {
-  const { answers, scores } = useStudy();
-  const items =
-    data.length === 1 ? assessment(data[0]) : data.map((l) => assessment(l)[0]);
-  const count = items.filter(
-    (_, i) => answers[id + ":" + i] !== undefined,
-  ).length;
-  const score = items.filter((_, i) => answers[id + ":" + i] === 1).length;
-  function choose(i: number, correct: boolean) {
-    const next = { ...answers, [id + ":" + i]: Number(correct) };
+  const { answers, scores } = useStudy(),
+    [input, setInput] = useState("");
+  const chapter = data.length > 1;
+  const items = chapter ? data : [data[0], data[0]];
+  const key = (i: number) => "apply:" + id + ":" + i;
+  const count = items.filter((_, i) => answers[key(i)] !== undefined).length;
+  const score = items.filter((_, i) => answers[key(i)] === 1).length;
+  function submit(i: number, value: number) {
+    if (answers[key(i)] !== undefined) return;
     const update =
       count + 1 === items.length
         ? {
             ...scores,
-            [id]: Math.round((100 * (score + Number(correct))) / items.length),
+            [id]: Math.round(
+              (100 * (score + Number(value === 1))) / items.length,
+            ),
           }
         : scores;
-    save({ answers: next, scores: update });
-    if (!correct) review(items[i].key, false);
+    save({ answers: { ...answers, [key(i)]: value }, scores: update });
+    if (value !== 1) review(items[i].id + "-0", false);
   }
   return (
     <div className="quiz">
-      {items.map((item, i) => {
-        const result = answers[id + ":" + i],
-          options = [item.answer, item.distractor];
-        if ((item.q.charCodeAt(2) + i + id.length) % 2) options.reverse();
+      <p>
+        {chapter
+          ? "One new situation per lesson. Choose the best answer, then use the explanation to check your reasoning."
+          : "Answer from memory first. You can revisit the worked example if you get stuck."}
+      </p>
+      {items.map((l, i) => {
+        const card = chapter ? l.challenge : l.cards[0],
+          result = answers[key(i)],
+          numeric = !chapter && i === 1;
+        const calc = problem(l, "check");
+        const options = [
+          card.answer,
+          card.distractor,
+          ...(card.alt ? [card.alt] : []),
+        ];
+        const shift = (card.q.length + i + id.length) % options.length;
+        options.push(...options.splice(0, shift));
         return (
           <div key={i}>
             <b>
-              {i + 1}. {item.q}
+              {i + 1}. {numeric ? calc.q : card.q}
             </b>
-            {options.map((o) => (
-              <button
-                key={o}
-                disabled={result !== undefined}
-                className={
-                  result === undefined
-                    ? ""
-                    : o === item.answer
-                      ? "correct"
-                      : !result
-                        ? "wrong"
-                        : ""
-                }
-                onClick={() => choose(i, o === item.answer)}
-              >
-                {o}
-              </button>
-            ))}
+            {numeric ? (
+              <>
+                {result === undefined && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!input.trim() || !Number.isFinite(Number(input)))
+                        return;
+                      submit(
+                        i,
+                        Math.abs(Number(input) - calc.value) <=
+                          Math.max(1e-7, Math.abs(calc.value) * 0.01)
+                          ? 1
+                          : 0,
+                      );
+                    }}
+                  >
+                    <label>
+                      Enter a number within 1% of the answer
+                      <input
+                        type="number"
+                        step="any"
+                        required
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                      />
+                    </label>
+                    <button type="submit">Check number</button>
+                  </form>
+                )}
+              </>
+            ) : (
+              options.map((o, n) => (
+                <button
+                  key={o}
+                  disabled={result !== undefined}
+                  className={
+                    result === undefined
+                      ? ""
+                      : o === card.answer
+                        ? "correct"
+                        : result === -n - 1
+                          ? "wrong"
+                          : ""
+                  }
+                  onClick={() => submit(i, o === card.answer ? 1 : -n - 1)}
+                >
+                  {o}
+                </button>
+              ))
+            )}
             {result !== undefined && (
-              <p role="status">
+              <div role="status" className="why">
                 <strong>
-                  {result ? "Correct. " : "Added to your review deck. "}
+                  {result === 1 ? "Correct. " : "Added to your review deck. "}
                 </strong>
-                {item.why}
-              </p>
+                {numeric ? (
+                  <>
+                    {input && "Your answer was " + input + ". "}
+                    <Typeset tex={calc.solution} display />
+                    {calc.label + " = " + fmt(calc.value)}. {l.note}
+                  </>
+                ) : (
+                  <>
+                    {result !== 1 && <b>{card.answer}</b>}
+                    {card.why}
+                  </>
+                )}
+                {result !== 1 && (
+                  <div>
+                    <Link
+                      className="text-link"
+                      href={route(l) + (numeric ? "#example" : "#math")}
+                    >
+                      Revisit {l.title} →
+                    </Link>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         );
@@ -93,14 +184,20 @@ export function Checks({ data, id }: { data: Lesson[]; id: string }) {
       <div className="between">
         <b>
           {score} correct · {count} of {items.length} answered
+          {count === items.length
+            ? " · " + Math.round((100 * score) / items.length) + "%"
+            : ""}
         </b>
         {count > 0 && (
           <button
             className="text-link"
             onClick={() => {
-              const copy = { ...answers };
-              items.forEach((_, i) => delete copy[id + ":" + i]);
-              save({ answers: copy });
+              const next = { ...answers },
+                previous = { ...scores };
+              items.forEach((_, i) => delete next[key(i)]);
+              delete previous[id];
+              setInput("");
+              save({ answers: next, scores: previous });
             }}
           >
             Try again
@@ -117,28 +214,18 @@ export function Calculation({
   l: Lesson;
   exercise?: boolean;
 }) {
-  const m = models[l.model],
-    a = m.av,
-    b = exercise ? (m.count ? 1 : Math.min(m.max[1], m.bv * 1.5)) : m.bv;
+  const task = problem(l, exercise ? "practice" : "worked");
   return (
     <>
-      <p>
-        Find the {m.y} when {m.a} = {fmt(a)} and {m.b} = {fmt(b)}.
-      </p>
+      <p>{task.q}</p>
       <details open={!exercise}>
-        <summary>{exercise ? "Show solution" : "Solution"}</summary>
-        <ol>
-          <li>
-            Use the relationship <strong>{l.formula}</strong>.
-          </li>
-          <li>
-            Substitute the inputs in the units shown.
-            <div className="formula">{equation(m, a, b)}</div>
-          </li>
-          <li>
-            {m.y} = <strong>{fmt(m.calc(a, b))}</strong>. {l.note}
-          </li>
-        </ol>
+        <summary>{exercise ? "Show solution" : "Work through it"}</summary>
+        {exercise && <Typeset tex={l.tex} display wrap />}
+        <p>Substitute the numbers in the units shown.</p>
+        <Typeset tex={task.solution} display />
+        <p>
+          {task.label} = <strong>{fmt(task.value)}</strong>. {l.note}
+        </p>
       </details>
     </>
   );

@@ -5,13 +5,32 @@ minutes: 15
 model: "f-d-2"
 reading: "F1 Ch. 7–8"
 formula: "O = [C ; CA],   det O = c² Δt"
-problem: "A cart has a position sensor but no tachometer. Can two samples reveal speed?"
+problem: "A camera tells us where the cart is. Can two pictures tell us how fast it moves?"
 intuition: "A moving state leaves a signature in successive readings."
 objectives: ["Calculate observability determinant from sample interval (s) and sensor gain.","Use the model to answer “Can an observable mode be uncontrollable?”"]
 note: "A full-rank matrix may still be poorly conditioned in noise."
 field: "Compare the rank test with noisy finite differences as the sample spacing shrinks."
 prompt: "Double sample interval (s) and hold sensor gain fixed. Predict the new observability determinant before moving the slider."
+tex: "\\mathcal O=\\begin{bmatrix}c&0\\\\c&c\\Delta t\\end{bmatrix},\\qquad \\det\\mathcal O=c^2\\Delta t"
+bridges: "states.1 states.4"
+challenge: {"q":"Two cameras with the same scale see position at exactly the same instant. Can those two numbers alone reveal constant velocity?","answer":"No, both give the same clue","distractor":"Yes, average them","alt":"Yes, subtract them","why":"There is no elapsed time in which velocity can change the position. A second independent clue is missing."}
 cards: [{"q":"Can an observable mode be uncontrollable?","answer":"Yes, sensing and actuation are different maps","distractor":"No, observability guarantees actuation","why":"For constant velocity the first observation row is [c, 0] and the second is [c, cΔt]. Full column rank distinguishes both states, while controllability asks whether inputs can move them."},{"q":"Controllability and observability — what would you look for in a test?","answer":"Compare the rank test with noisy finite differences as the sample spacing shrinks.","distractor":"Treat a full-rank result as proof that velocity is accurately estimated in noise.","why":"A full-rank matrix may still be poorly conditioned in noise."}]
 ---
 
-For constant velocity the first observation row is [c, 0] and the second is [c, cΔt]. Full column rank distinguishes both states, while controllability asks whether inputs can move them.
+## Can you steer it and can you see it?
+
+Picture a toy train behind a curtain. A remote changes its speed and a camera reports its position through a slot. Cover the lens and the remote can still move it. Remove the battery and you might still see it rolling.
+
+**Controllability** asks whether chosen inputs can take the model from any starting state to any desired state in finite time. **Observability** asks whether a history of measurements and known inputs can reveal the starting state.
+
+## Use two pictures as two clues
+
+A camera with scale factor $c$ measures $cp$. A short time later, with constant velocity, it measures $cp+cv\Delta t$. Subtract the first reading to cancel position. Now only the velocity term remains.
+
+The two rows below hold those clues about position and velocity. The determinant tests whether they are independent. A zero means the two clues cannot solve for both unknowns.
+
+## Try two identical timestamps
+
+At scale 2 and spacing 0.1 second the determinant is $2^2\times0.1=0.4$. If readings are 6 and 7, speed is $(7-6)/(2\times0.1)=5$.
+
+Imagine taking both pictures at once. The determinant becomes zero and even perfect readings give no speed information. Very small spacing also makes a tiny measurement error matter a great deal.

@@ -5,13 +5,32 @@ minutes: 15
 model: "at-c-5"
 reading: "AT4 Ch. 8–9"
 formula: "γ = supω σmax(W S)"
-problem: "A loop looks good on average but has a narrow error peak. How can design penalize it?"
+problem: "A camera looks steady at most rhythms but shakes badly at one. How do we give that worst case the attention it deserves?"
 intuition: "A worst-case norm focuses on the largest weighted amplification."
 objectives: ["Calculate weighted error gain from error gain and performance weight.","Use the model to answer “Which feature can dominate this norm?”"]
-note: "The sandbox examines a single scalar direction at one frequency."
+note: "The calculation checks one frequency. The lab shows why the largest weighted response matters."
 field: "Refine the frequency grid around resonances before estimating the peak."
 prompt: "Double error gain and hold performance weight fixed. Predict the new weighted error gain before moving the slider."
+tex: "\\gamma=\\sup_\\omega \\sigma_{\\max}\\!\\left(W(j\\omega)S(j\\omega)\\right)"
+bridges: "architecture.3 robustness.4"
+challenge: {"q":"At three frequencies the weighted gains are 0.6, 1.4 and 0.9. Which number estimates the worst gain?","answer":"1.4","distractor":"0.97","alt":"0.6","why":"The largest weighted amplification is the score. Averaging would hide the middle peak."}
 cards: [{"q":"Which feature can dominate this norm?","answer":"A narrow high peak","distractor":"Only the DC offset","why":"At each frequency form the weighted response, take its largest singular value, then take the supremum."},{"q":"H-infinity intuition — what would you look for in a test?","answer":"Refine the frequency grid around resonances before estimating the peak.","distractor":"Average sensitivity over the measured band to estimate the supremum.","why":"The sandbox examines a single scalar direction at one frequency."}]
 ---
 
-At each frequency form the weighted response, take its largest singular value, then take the supremum.
+## Design for the hardest rhythm
+
+Imagine testing a phone camera stabilizer on a moving platform. A hundred gentle tests look good, but one rhythm makes the image blur. An average score might hide exactly the rhythm the camera needs to survive.
+
+The **H-infinity norm** of a stable linear transfer measures the largest amplification over all frequencies and input directions. Think of sweeping a tone and recording the highest point you can find.
+
+## Make the limits comparable
+
+Suppose one pixel of slow drift matters as much as three pixels of fast shake. Multiply slow errors by a larger weight before comparing heights. That turns a changing tolerance into a common scale.
+
+For one channel, multiply the error gain by the weight at each frequency. For several channels also find the strongest direction at each frequency. The symbol $\sup$ asks for the least upper bound across the entire sweep.
+
+## Find a peak the raw graph hides
+
+A raw error gain of 0.5 with weight 3 becomes 1.5. Another frequency has raw gain 1 but weight 0.8, giving 0.8. The smaller raw error causes the larger weighted problem.
+
+Compare the tallest peaks as you change priorities. A sampled graph can miss a narrow peak between test points, so treat the plotted maximum as an estimate.

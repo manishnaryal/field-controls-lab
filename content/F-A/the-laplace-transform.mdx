@@ -5,13 +5,34 @@ minutes: 15
 model: "f-a-2"
 reading: "F1 Ch. 9"
 formula: "L{exp(−αt)} = 1/(s + α)"
-problem: "A hot drive cools exponentially after shutdown. How can you represent this decay in a frequency-domain model?"
+problem: "A bell rings and fades away. How could one fraction describe the shape of that fading sound?"
 intuition: "A weighted area turns a decaying time trace into a number for each transform variable."
 objectives: ["Calculate transform (s) from decay rate α (1/s) and real s (1/s).","Use the model to answer “Where is the pole of this decay?”"]
 note: "Derivatives introduce initial-condition terms. Only discard them for a zero-state calculation."
 field: "Compare a cooldown from two starting temperatures after normalizing the temperature rise above ambient."
 prompt: "Double decay rate α (1/s) and hold real s (1/s) fixed. Predict the new transform (s) before moving the slider."
+tex: "\\mathcal L\\{e^{-\\alpha t}\\}=\\int_0^\\infty e^{-(s+\\alpha)t}\\,dt=\\frac{1}{s+\\alpha}"
+bridges: "transforms.1 transforms.2"
+challenge: {"q":"With decay rate 4 and real s equal to zero, what area does the transform give?","answer":"0.25","distractor":"4","alt":"0","why":"At zero the extra weight is one, so the entire original area of one quarter survives."}
 cards: [{"q":"Where is the pole of this decay?","answer":"At −α","distractor":"At +α","why":"Multiply the decay by the exponential kernel and integrate from zero to infinity. The two decay rates add in the exponent."},{"q":"The Laplace transform — what would you look for in a test?","answer":"Compare a cooldown from two starting temperatures after normalizing the temperature rise above ambient.","distractor":"Compare unscaled temperatures from different ambient conditions.","why":"Derivatives introduce initial-condition terms. Only discard them for a zero-state calculation."}]
 ---
 
-Multiply the decay by the exponential kernel and integrate from zero to infinity. The two decay rates add in the exponent.
+## How much of a fading sound is left?
+
+Tap a bell. Imagine tracing the shrinking height of its sound wave. Each second the height falls by the same fraction. That curve is an exponential decay. A larger decay rate $\alpha$ makes it fall faster.
+
+Imagine painting a thin vertical stripe under the curve at each instant. The sum of the painted areas measures both how strong the signal is and how long it lasts.
+
+## Give early stripes more weight
+
+The Laplace transform makes a family of these sums. Here we use a real number $s$. Multiply every height by $e^{-st}$ before adding. At zero, every stripe keeps its original height. At positive values, late stripes shrink much more than early ones.
+
+The long S symbol means adding very thin stripes. Multiplying two exponentials adds their rates. An exponential starting at one with positive decay rate $r$ has total area $1/r$. That is where the fraction comes from.
+
+## Compare two views of the same bell
+
+Take $\alpha=2$. The unweighted area is $1/2$. Set $s=3$ and the new area becomes $1/(2+3)=0.2$. The bell itself never changed. Look for the gap between the two traces.
+
+Why bother? With zero starting values, transforming a rate of change gives multiplication by $s$. We can solve many motion problems with ordinary algebra, then turn the answer back into a time curve.
+
+The denominator becomes zero at $s=-\alpha$. This special value is called a pole, a clue to how fast the original signal fades.

@@ -3,6 +3,7 @@ import { localize } from "@/lib/simulations/learning";
 import { useState } from "react";
 import { deg, simulateArm, dynamics, blend } from "@/lib/simulations/arm";
 import { fmt } from "@/lib/models";
+import { Typeset } from "./Equation";
 import { Plot, Slider } from "./Plot";
 const { cos, sin, atan2, acos, hypot, abs } = Math;
 const samples = (fn: (t: number) => number) =>
@@ -392,11 +393,16 @@ function Frames() {
           <Slider name="Y (cm)" min={-5} max={5} v={y} set={Y} />
         </div>
       </div>
-      <pre className="formula">
-        {matrix
-          .map((row) => row.map((x) => x.toFixed(3).padStart(8)).join(" "))
-          .join("\n")}
-      </pre>
+      <Typeset
+        display
+        tex={
+          "T=\\begin{bmatrix}" +
+          matrix
+            .map((row) => row.map((v) => Number(v.toFixed(3))).join("&"))
+            .join("\\\\") +
+          "\\end{bmatrix}"
+        }
+      />
     </>
   );
 }

@@ -5,13 +5,32 @@ minutes: 25
 model: "f-c-3"
 reading: "F3 Ch. 4"
 formula: "z = exp(−αTs)"
-problem: "A stable temperature mode is ported to a PLC. Where should its sampled pole lie?"
+problem: "A cup cools by the same fraction every minute. What can a list of readings tell us about where its temperature is headed?"
 intuition: "Each sample inherits a fixed fraction of the previous decay."
 objectives: ["Calculate discrete pole radius from decay rate (1/s) and period (ms).","Use the model to answer “Where are asymptotically stable discrete poles?”"]
 note: "A negative discrete pole can be stable while alternating sign."
 field: "Estimate consecutive deviations from the final value using equally spaced timestamps."
 prompt: "Double decay rate (1/s) and hold period (ms) fixed. Predict the new discrete pole radius before moving the slider."
+tex: "X(z)=\\sum_{k=0}^\\infty x_kz^{-k},\\qquad z_{\\rm pole}=e^{-\\alpha T_s}"
+bridges: "transforms.3 transforms.4"
+challenge: {"q":"A sequence starts at 12 and has pole −0.5. What are the next two values?","answer":"−6 then 3","distractor":"6 then 3","alt":"−6 then −3","why":"Multiplying by a negative half flips the sign at each step while cutting the size in half."}
 cards: [{"q":"Where are asymptotically stable discrete poles?","answer":"Inside the unit circle","distractor":"Anywhere left of the imaginary axis","why":"Evaluate the continuous exponential one sample apart and divide consecutive values to get the discrete pole."},{"q":"The z-transform — what would you look for in a test?","answer":"Estimate consecutive deviations from the final value using equally spaced timestamps.","distractor":"Estimate decay using consecutive raw values without subtracting a nonzero equilibrium.","why":"A negative discrete pole can be stable while alternating sign."}]
 ---
 
-Evaluate the continuous exponential one sample apart and divide consecutive values to get the discrete pole.
+## Turn cooling into a number pattern
+
+Write down how many degrees a cup is above room temperature every minute. Your list might start 16, 8, 4, 2. Each entry is half the previous one. A single multiplier tells us how the gap evolves.
+
+Number the entries from zero. The **z-transform** attaches a tag to each number that remembers its place. Our list becomes $16+8z^{-1}+4z^{-2}+\dots$. Multiplying by $z^{-1}$ shifts the list one tick later.
+
+## Draw the stability boundary
+
+For a list that keeps multiplying by the same number, that number is its pole. A multiplier of 0.5 shrinks the gap. A multiplier of −0.5 shrinks it while switching sides. A multiplier of 1.1 makes it grow.
+
+Draw a circle of radius one around zero on a map of the poles. Inside, repeated multiplication shrinks a motion. Outside, it grows. Right on the circle it need not fade.
+
+## Take a faster set of pictures
+
+A continuous decay with rate 5 per second keeps $e^{-5T_s}$ of its size between pictures. At 20 milliseconds, that is $e^{-0.1}\approx0.905$. Two ticks leave about 0.819.
+
+Use a single 40 millisecond interval. You get the same fraction as those two ticks together. A pole closer to one after faster sampling need not mean slower cooling in real seconds.

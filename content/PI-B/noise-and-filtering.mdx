@@ -5,13 +5,32 @@ minutes: 25
 model: "pi-b-3"
 reading: "PI2 Ch. 9"
 formula: "abs(H) = 1/√(1 + (2πfτ)²)"
-problem: "A derivative signal chatters with encoder noise. How much does one filter remove?"
+problem: "A sensor wiggles even when the machine is still. How much of that movement will a filter remove?"
 intuition: "A slow filter smooths rapid variation but adds lag."
 objectives: ["Calculate amplitude fraction from time constant (ms) and noise frequency (Hz).","Use the model to answer “What cost accompanies heavier filtering?”"]
 note: "Filtering after clipping cannot recover lost signal detail."
 field: "Compare raw and filtered signals alongside true tracking error."
 prompt: "Double time constant (ms) and hold noise frequency (Hz) fixed. Predict the new amplitude fraction before moving the slider."
+tex: "|H|=\\frac1{\\sqrt{1+(2\\pi f\\tau)^2}}"
+bridges: "precision.4 frequency.2"
+challenge: {"q":"A filter passes a fraction 0.25 of a 12 mm ripple. How large is the remaining ripple?","answer":"3 mm","distractor":"9 mm","alt":"48 mm","why":"The passed fraction multiplies amplitude. A quarter of twelve is three."}
 cards: [{"q":"What cost accompanies heavier filtering?","answer":"More phase lag near crossover","distractor":"Faster measurements","why":"Evaluate a unit-gain first-order filter at the noise frequency and take its magnitude."},{"q":"Noise and filtering — what would you look for in a test?","answer":"Compare raw and filtered signals alongside true tracking error.","distractor":"Choose the smoothest filtered signal without measuring lag.","why":"Filtering after clipping cannot recover lost signal detail."}]
 ---
 
-Evaluate a unit-gain first-order filter at the noise frequency and take its magnitude.
+## When a still sensor will not sit still
+
+Point a distance sensor at a stationary wall and draw its readings. Tiny changes make a ragged line. If a motor chases every change it can buzz even though the wall never moved.
+
+A low-pass filter follows slow changes and weakens fast ones. Picture a pencil that moves partway toward each fresh reading. It smooths the line but takes time to catch up after a real move.
+
+## Read the fraction that survives
+
+The time constant $\tau$ tells how long the smoothing lasts. Use seconds. Fast noise at frequency $f$ makes many changes during that time. The product $2\pi f\tau$ compares the time scales.
+
+When the product is small, the denominator is near one and most of the wave survives. When it is large, the denominator grows and the output shrinks. A fraction of 0.3 means three tenths of the input amplitude gets through.
+
+## Filter a fifty-hertz buzz
+
+Ten milliseconds is 0.010 second. At 50 Hz the product is about 3.14. The fraction becomes $1/\sqrt{1+3.14^2}\approx0.303$. A 10 millimetre ripple falls to about 3 millimetres.
+
+Increase the time constant. Check the quiet part of the trace and then the moving part. A silky line is little help if it tells the machine to stop too late.

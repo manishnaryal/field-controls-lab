@@ -50,7 +50,10 @@ test("every activity has a unique route and complete MDX, references and assessm
       l.id,
     );
     assert.ok(library[l.reading.split(" ")[0]], l.id);
-    await compile(l.body);
+    await compile(l.body, {
+      remarkPlugins: [(await import("remark-math")).default],
+      rehypePlugins: [(await import("rehype-katex")).default],
+    });
   }
 });
 test("calculators remain finite across both input ranges and exercises", () => {

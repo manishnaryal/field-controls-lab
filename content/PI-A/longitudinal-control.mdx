@@ -5,13 +5,34 @@ minutes: 20
 model: "pi-a-4"
 reading: "PI1 Ch. 4–5"
 formula: "m v̇ = Fx − Fres"
-problem: "Cruise control falls behind on a grade. How much acceleration remains after resistance?"
+problem: "A car climbs a hill. How much of the motor’s pull is left to speed it up?"
 intuition: "Only force left after drag, rolling resistance and grade changes speed."
 objectives: ["Calculate acceleration (m/s²) from net traction (N) and mass (kg).","Use the model to answer “What does grade feedforward compensate?”"]
 note: "Wheel torque and tractive force differ by radius and driveline losses."
 field: "Compare predicted and actual acceleration during a grade transition."
 prompt: "Double net traction (N) and hold mass (kg) fixed. Predict the new acceleration (m/s²) before moving the slider."
+tex: "m\\dot v=F_x-F_{\\rm res}"
+bridges: "feedback.4 feedback.2"
+challenge: {"q":"A vehicle has 1400 N of traction and 1400 N of resistance at 12 m/s. What does the model predict while the forces stay fixed?","answer":"It stays at 12 m/s","distractor":"It stops","alt":"Its speed doubles","why":"The net force is zero. With zero acceleration the existing velocity continues."}
 cards: [{"q":"What does grade feedforward compensate?","answer":"A predictable load component","distractor":"All sensor bias","why":"Sum along-track forces and divide by vehicle mass."},{"q":"Longitudinal control — what would you look for in a test?","answer":"Compare predicted and actual acceleration during a grade transition.","distractor":"Use engine torque numerically as wheel force.","why":"Wheel torque and tractive force differ by radius and driveline losses."}]
 ---
 
-Sum along-track forces and divide by vehicle mass.
+## Read the tug of war along the road
+
+A motor pulls a cart forward. Air drag, rolling resistance and an uphill slope can all pull against it. What matters for acceleration is the force left after those demands take their share.
+
+Draw forward and backward arrows on the same line. Subtract their lengths. A vehicle can be moving quickly even when those arrows balance. Equal forces mean constant speed on a straight path.
+
+## From force to the speed graph
+
+Mass $m$ measures how strongly the vehicle resists a change in speed. Divide the net force by mass to get acceleration. On a speed graph this is the slope. A downward slope can mean the car is still going forward but slowing down.
+
+At the same motor force, climbing a hill leaves less force for speeding up. A speed controller can ask for extra pull when it measures the drop.
+
+## Predict the next five seconds
+
+A drive supplies 2000 newtons against 800 newtons of resistance. The remaining 1200 newtons accelerate 1500 kilograms at $1200/1500=0.8$ metre per second squared. If those forces stay fixed for five seconds, speed increases by 4 metres per second.
+
+Add a hill in the lab. Compare the instant of the load change with the later correction. Real drag grows with speed, so a constant slope is only a short prediction.
+
+If a map gives the slope ahead, a feedforward term can plan part of the extra pull before speed falls.

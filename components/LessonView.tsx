@@ -20,114 +20,141 @@ import {
 import { Checks, Calculation } from "./Checks";
 import { useStudy, save } from "./progress";
 import { Widget } from "./Widget";
-import { MiniDiagram } from "./Plot";
-const names = [
-  "The problem",
-  "Learning objectives",
-  "Intuition",
-  "Interactive lab",
-  "The math",
-  "Worked example",
-  "Professor’s notes",
-  "Field reality",
-  "Check yourself",
-  "Interview & reading",
-];
-const anchors = [
-  "problem",
-  "goals",
-  "intuition",
-  "lab",
-  "math",
-  "example",
-  "notes",
-  "field",
-  "check",
-  "interview",
-];
+import { Typeset } from "./Equation";
+import type { lessonReading } from "@/lib/lesson-reading";
+
 export function LessonView({
   l,
   modules,
-  children,
+  parts,
+  readings,
 }: {
   l: Lesson;
   modules: CourseModule[];
-  children: ReactNode;
+  parts: { title: string; text: ReactNode }[];
+  readings: ReturnType<typeof lessonReading>;
 }) {
-  const { done, revision, path } = useStudy();
+  const { done, revision } = useStudy();
   const m = modules.find((x) => x.id === l.module)!,
     complete = done.includes(l.id);
-  const nextModule = path?.includes(m.id)
-    ? modules.find((x) => x.id === path[path.indexOf(m.id) + 1])
-    : modules[modules.indexOf(m) + 1];
-  const next =
-    m.lessons[m.lessons.findIndex((x) => x.id === l.id) + 1] ??
-    nextModule?.lessons[0];
+  const next = m.lessons[m.lessons.findIndex((x) => x.id === l.id) + 1];
+  const quiz = "/course/" + m.id + "?quiz=1#module-quiz";
   useEffect(() => {
     save({ last: l.id });
   }, [l.id]);
   const book = l.reading.split(" ")[0];
+  const [open, idea, example] = parts;
   const blocks = [
-    <p key="p" className="lede">
-      {l.problem}
-    </p>,
-    <ul key="g">
-      {l.objectives.map((o) => (
-        <li key={o}>{o}</li>
-      ))}
-    </ul>,
-    <div key="i">
-      <p>{l.intuition}</p>
-      <MiniDiagram l={l} />
-    </div>,
-    <Widget l={l} key={l.id} />,
-    <div key="m">
-      <div className="formula">{l.formula}</div>
-      {revision ? (
-        <details>
-          <summary>Show derivation</summary>
-          {children}
-        </details>
-      ) : (
-        children
-      )}
-    </div>,
-    <Calculation key="e" l={l} />,
-    <p key="n">{l.note}</p>,
-    <div key="f">
-      <p>{l.field}</p>
-      <Link className="text-link" href={scenario(l.module)}>
-        <FlaskConical size={17} />
-        Open Master Lab
-      </Link>
-      {l.id === "r8" && (
-        <Link className="text-link ml-5" href="/course/PI-C/anti-windup">
-          PI-C · Anti-windup
-        </Link>
-      )}
-    </div>,
-    <Checks key="q" id={l.id} data={[l]} />,
-    <div key="r">
-      {l.cards.map((c) => (
-        <details key={c.q}>
-          <summary>{c.q}</summary>
-          <p>
-            {c.answer} {c.why}
-          </p>
-        </details>
-      ))}
-      <Link className="reading" href={"/library#" + book}>
-        <BookOpen size={19} />
-        <span>
-          {l.reading}
-          <br />
-          {library[book]}
-        </span>
-      </Link>
-    </div>,
-  ];
+    {
+      id: "problem",
+      name: open.title,
+      short: "Start here",
+      body: (
+        <>
+          {open.text}
+          <div className="reading-line">
+            <BookOpen size={17} />
+            <Link href={readings[0].href}>
+              {readings[0].book} · {readings[0].title} →
+            </Link>
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "lab",
+      name: "Try it yourself",
+      short: "Interactive lab",
+      body: <Widget key={l.id} l={l} />,
+    },
+    {
+      id: "math",
+      name: idea.title,
+      short: "The idea",
+      body: (
+        <>
+          {idea.text}
+          <Typeset tex={l.tex} display wrap />
+        </>
+      ),
+    },
+    {
+      id: "example",
+      name: example.title,
+      short: "Worked example",
+      body: <>{example.text}</>,
+    },
+    {
+      id: "field",
+      name: "From the numbers to the machine",
+      short: "Field notes",
+      body: (
+        <>
+          <Calculation l={l} />
+          <p>{l.field}</p>
+          <div className="actions">
+            <Link className="text-link" href={scenario(l.module)}>
+              <FlaskConical size={17} />
+              Open Master Lab
+            </Link>
+            {l.id === "r8" && (
+              <Link className="text-link" href="/course/PI-C/anti-windup">
+                PI-C · Anti-windup
+              </Link>
+            )}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "interview",
+      name: "Read further in Books",
+      short: "Books & practice",
+      body: (
+        <>
+          {readings.map((r) => (
+            <Link key={r.href} href={r.href} className="reading deep-book">
+              <BookOpen size={19} />
+              <span>
+                <strong>{r.title}</strong>
+                <small>
+                  {r.book} · {r.ref}
+                </small>
+              </span>
+              <ArrowRight size={17} />
+            </Link>
+          ))}
+          <details>
+            <summary>Reading list and interview practice</summary>
+            <Link href={"/library#" + book} className="text-link">
+              {l.reading} · {library[book]}
+            </Link>
+            {l.cards
+              .filter((_, i) => i !== 1)
+              .map((c) => (
+                <details key={c.q}>
+                  <summary>{c.q}</summary>
+                  <p>
+                    {c.answer} {c.why}
+                  </p>
+                </details>
+              ))}
+            <Link className="text-link mt-4" href={"/practice?module=" + m.id}>
+              Review the {m.title.toLowerCase()} question bank →
+            </Link>
+          </details>
+        </>
+      ),
+    },
+    {
+      id: "check",
+      name: "Check your understanding",
+      short: "Knowledge check",
+      body: <Checks id={l.id} data={[l]} />,
+    },
+  ].filter((b) => !revision || !["problem", "lab", "field"].includes(b.id));
   return (
-    <div className={"shell study tone" + m.track}>
+    <div className={"shell study course-reader tone" + m.track}>
       <div className="crumb">
         <Link href="/">Course map</Link>
         <ChevronRight />
@@ -154,18 +181,39 @@ export function LessonView({
             </button>
           </div>
           <h1>{l.title}</h1>
-          {blocks.map((body, i) =>
-            revision && ![0, 4, 6, 9].includes(i) ? null : (
-              <section
-                className={"lesson-section section" + i}
-                key={i}
-                id={anchors[i]}
+          <p className="lede">{l.problem}</p>
+          <div className="quick-links">
+            {revision ? (
+              <button
+                className="text-link"
+                onClick={() => save({ revision: false })}
               >
-                <h2>{names[i]}</h2>
-                {body}
-              </section>
-            ),
-          )}
+                Show full lesson and lab
+              </button>
+            ) : (
+              <a className="text-link" href="#lab">
+                <FlaskConical size={16} />
+                Jump to lab
+              </a>
+            )}
+            <a href="#interview" className="text-link">
+              <BookOpen size={16} />
+              Books
+            </a>
+            <a href="#check" className="text-link">
+              Check yourself ↓
+            </a>
+          </div>
+          {blocks.map((b) => (
+            <section
+              key={b.id}
+              className={"lesson-section learn-" + b.id}
+              id={b.id}
+            >
+              <h2>{b.name}</h2>
+              {b.body}
+            </section>
+          ))}
           <div className="actions between">
             <button
               className={"btn " + (complete ? "outline-btn" : "")}
@@ -180,11 +228,8 @@ export function LessonView({
               <Check size={18} />
               {complete ? "Completed · undo" : "Mark complete"}
             </button>
-            <Link
-              className="text-link"
-              href={next ? route(next) : "/course/" + m.id}
-            >
-              {next ? "Next · " + next.title : "Module overview"}{" "}
+            <Link className="text-link" href={next ? route(next) : quiz}>
+              {next ? "Next · " + next.title : "Take the module quiz"}{" "}
               <ArrowRight size={17} />
             </Link>
           </div>
@@ -192,18 +237,18 @@ export function LessonView({
         <aside>
           <div className="surface sticky-card">
             <h3>In this lesson</h3>
-            {names.map((name, i) =>
-              revision && ![0, 4, 6, 9].includes(i) ? null : (
-                <a className="row" href={"#" + anchors[i]} key={i}>
-                  <span className="muted">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {name}
-                </a>
-              ),
-            )}
+            {blocks.map((b, i) => (
+              <a className="row" href={"#" + b.id} key={b.id}>
+                <span className="muted">{String(i + 1).padStart(2, "0")}</span>
+                {b.short}
+              </a>
+            ))}
             <Link href={"/course/" + m.id} className="text-link mt-5">
               All module lessons <ArrowRight size={16} />
+            </Link>
+            <Link className="row" href={quiz}>
+              Module quiz · {m.lessons.length} questions{" "}
+              <ArrowRight size={16} />
             </Link>
           </div>
         </aside>

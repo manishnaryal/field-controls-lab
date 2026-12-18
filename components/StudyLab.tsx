@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Trace, Trial, Experiment } from "@/lib/studies/experiments";
 import { Download, RotateCcw } from "lucide-react";
+import { Mechanism } from "./Mechanism";
 import { Plot, Slider } from "./Plot";
 import { experiments } from "@/lib/studies";
 import { motorComparison } from "@/lib/studies/predictive";
@@ -105,8 +106,16 @@ function ExperimentPlot({ plot }: { plot: Trace }) {
   }
   return <Plot {...plot} hiddenLines={hidden} toggleLine={toggle} />;
 }
-export function StudyLab({ name }: { name: string }) {
-  const model = experiments[name];
+export function StudyLab({
+  name,
+  course = false,
+  modelOverride,
+}: {
+  name: string;
+  course?: boolean;
+  modelOverride?: Experiment;
+}) {
+  const model = modelOverride ?? experiments[name];
   if (!model) throw Error("Unknown experiment " + name);
   const initial = model.knobs.map((k) => k[4]);
   const [values, set] = useState(initial);
@@ -114,72 +123,75 @@ export function StudyLab({ name }: { name: string }) {
   const result = model.run(...values);
   return (
     <section
-      className="sandbox experiment"
+      className={course ? "sandbox" : "sandbox experiment"}
       data-experiment={name}
       id={"lab-" + name}
     >
-      <div className="between">
-        <span className="tag">Interactive lab</span>
-        <button
-          className="text-link"
-          onClick={() => {
-            set(initial);
-            resetPlots((v) => v + 1);
-          }}
-        >
-          <RotateCcw size={14} />
-          Reset
-        </button>
+      <div className={course ? "experiment course-experiment" : undefined}>
+        <div className="between">
+          <span className="tag">Interactive lab</span>
+          <button
+            className="text-link"
+            onClick={() => {
+              set(initial);
+              resetPlots((v) => v + 1);
+            }}
+          >
+            <RotateCcw size={14} />
+            Reset
+          </button>
+        </div>
+        <h3>{model.title}</h3>
+        <p>{model.task}</p>
+        <div className="controls">
+          {model.knobs.map(([label, min, max, step], i) => (
+            <Slider
+              key={label}
+              name={label}
+              min={min}
+              max={max}
+              step={step}
+              v={values[i]}
+              set={(v) => set(values.map((old, j) => (j === i ? v : old)))}
+            />
+          ))}
+        </div>
+        {course && <Mechanism name={name} values={values} />}
+        <div className="between plot-help">
+          <small>
+            {name !== "nyquist" && result.plots.some((p) => p.names.length > 1)
+              ? "Select a legend label to hide or show a trace."
+              : ""}
+          </small>
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => saveRun(name, model, values, result)}
+          >
+            <Download size={15} />
+            Download CSV
+          </button>
+        </div>
+        {name === "nyquist" ? (
+          <Nyquist plot={result.plots[0]} k={values[0]} w={values[1]} />
+        ) : (
+          result.plots.map((p, i) => (
+            <ExperimentPlot key={revision + "-" + i} plot={p} />
+          ))
+        )}
+        <div className="bench-metrics" aria-live="polite">
+          {result.metrics.map(([label, value]) => (
+            <div key={label}>
+              <small>{label}</small>
+              <strong>{value}</strong>
+            </div>
+          ))}
+        </div>
+        {result.note && <p>{result.note}</p>}
+        {name === "mpc" && (
+          <BenchTimer key={values.join(",")} settings={values} />
+        )}
       </div>
-      <h3>{model.title}</h3>
-      <p>{model.task}</p>
-      <div className="controls">
-        {model.knobs.map(([label, min, max, step], i) => (
-          <Slider
-            key={label}
-            name={label}
-            min={min}
-            max={max}
-            step={step}
-            v={values[i]}
-            set={(v) => set(values.map((old, j) => (j === i ? v : old)))}
-          />
-        ))}
-      </div>
-      <div className="between plot-help">
-        <small>
-          {name !== "nyquist" && result.plots.some((p) => p.names.length > 1)
-            ? "Select a legend label to hide or show a trace."
-            : ""}
-        </small>
-        <button
-          type="button"
-          className="text-link"
-          onClick={() => saveRun(name, model, values, result)}
-        >
-          <Download size={15} />
-          Download CSV
-        </button>
-      </div>
-      {name === "nyquist" ? (
-        <Nyquist plot={result.plots[0]} k={values[0]} w={values[1]} />
-      ) : (
-        result.plots.map((p, i) => (
-          <ExperimentPlot key={revision + "-" + i} plot={p} />
-        ))
-      )}
-      <div className="bench-metrics" aria-live="polite">
-        {result.metrics.map(([label, value]) => (
-          <div key={label}>
-            <small>{label}</small>
-            <strong>{value}</strong>
-          </div>
-        ))}
-      </div>
-      {result.note && <p>{result.note}</p>}
-      {name === "mpc" && (
-        <BenchTimer key={values.join(",")} settings={values} />
-      )}
     </section>
   );
 }

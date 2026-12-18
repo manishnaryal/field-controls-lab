@@ -5,13 +5,34 @@ minutes: 25
 model: "pi-d-6"
 reading: "PI4 · Functional safety concept"
 formula: "Tresponse = Tdetect + Treact"
-problem: "A team is tracing a sensor fault through a demonstration system. Which timing assumptions link detection and response?"
+problem: "A sensor has failed. How long passes before the demonstration machine finishes responding?"
 intuition: "A trace connects an identified hazard to a goal, a requirement and evidence."
 objectives: ["Calculate modeled response time (ms) from detection time (ms) and reaction time (ms).","Use the model to answer “What connects a requirement to its verification evidence?”"]
 note: "This example teaches terminology. A simulation cannot establish compliance with a functional safety standard."
 field: "Annotate a replay with detection and reaction times, then identify latency terms missing from the model."
 prompt: "Double detection time (ms) and hold reaction time (ms) fixed. Predict the new modeled response time (ms) before moving the slider."
+tex: "T_{\\rm response}=T_{\\rm detect}+T_{\\rm react}"
+bridges: "digital-feedback.4 solvers.4"
+challenge: {"q":"A log marks the fault at 10 ms, recognition at 55 ms and completed response at 90 ms. What elapsed time covers the whole response?","answer":"80 ms","distractor":"90 ms","alt":"35 ms","why":"Subtract the start timestamp from the final one. Detection takes 45 milliseconds and reaction another 35."}
 cards: [{"q":"What connects a requirement to its verification evidence?","answer":"Traceability","distractor":"A fast nominal run alone","why":"Add successive time intervals in a simplified sequential model and identify omitted delays before drawing conclusions."},{"q":"Functional safety concepts — what would you look for in a test?","answer":"Annotate a replay with detection and reaction times, then identify latency terms missing from the model.","distractor":"Treat a simulated detection time as a complete compliance assessment.","why":"This example teaches terminology. A simulation cannot establish compliance with a functional safety standard."}]
 ---
 
-Add successive time intervals in a simplified sequential model and identify omitted delays before drawing conclusions.
+## Follow a fault along a timeline
+
+In a simulated sorting machine the position signal freezes. The controller takes a few readings to notice. It then asks the model to move into a reduced mode. The model needs more time to finish the change.
+
+Draw three marks on a line. The first is the fault, the second is the decision and the third is the completed response. A log showing only the decision cannot tell us when the motion actually changed.
+
+## Check where each clock starts
+
+Detection time runs from the fault to recognition. In this example reaction time runs from recognition to completion. These intervals touch without overlapping, so their lengths add.
+
+A communication delay belongs somewhere on the line. Check whether another recorded interval already includes it. A missing interval makes the estimate too short, while counting it twice makes the estimate too long.
+
+## Audit an example trace
+
+Take 60 milliseconds for detection and another 40 for reaction. Completion occurs after $60+40=100$ milliseconds. Against an invented classroom limit of 120 milliseconds, that leaves 20 milliseconds. A separate 25 millisecond wait would use up that gap.
+
+Move each segment of the timeline and watch the end mark. This exercise checks arithmetic and assumptions in a toy model. Judging the safety of real equipment requires evidence beyond this trace.
+
+Keep the timing requirement, the test that checks it and the recorded result together. Being able to follow those links is called traceability.

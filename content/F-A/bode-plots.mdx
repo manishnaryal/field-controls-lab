@@ -5,13 +5,32 @@ minutes: 20
 model: "f-a-7"
 reading: "F1 Ch. 9–10"
 formula: "20 log₁₀ abs(G) = −10 log₁₀(1 + (ω/ωc)²)"
-problem: "A filtered sensor misses rapid motion. How much of a sinusoidal input survives?"
+problem: "A sensor follows slow waves but misses quick ones. How much smaller and how much later is each wave?"
 intuition: "A first-order filter passes slow changes and averages out rapid ones."
 objectives: ["Calculate magnitude (dB) from drive frequency (rad/s) and corner frequency (rad/s).","Use the model to answer “What is the magnitude at the corner?”"]
 note: "A decade is a factor of ten in frequency. Keep hertz and radians per second consistent."
 field: "Use steady sinusoidal windows and compare input and output amplitudes at several frequencies."
 prompt: "Double drive frequency (rad/s) and hold corner frequency (rad/s) fixed. Predict the new magnitude (dB) before moving the slider."
-cards: [{"q":"What is the magnitude at the corner?","answer":"About −3 dB","distractor":"About −20 dB","why":"Substitute imaginary frequency into a unit-gain lag, take the magnitude and convert the amplitude ratio to decibels."},{"q":"Bode plots — what would you look for in a test?","answer":"Use steady sinusoidal windows and compare input and output amplitudes at several frequencies.","distractor":"Divide peak output by the RMS input without converting either measurement.","why":"A decade is a factor of ten in frequency. Keep hertz and radians per second consistent."}]
+tex: "r=\\frac{\\omega}{\\omega_c},\\qquad |G|_{\\rm dB}=-10\\log_{10}(1+r^2),\\qquad \\phi=-\\tan^{-1}r"
+bridges: "frequency.2 frequency.4"
+challenge: {"q":"At one frequency two identical stages each give −3 dB and −45°. What comes out of the pair?","answer":"−6 dB and −90°","distractor":"−3 dB and −90°","alt":"+6 dB and +90°","why":"Amplitude ratios multiply. Their decibel readings add, and each stage adds another 45 degrees of lag."}
+cards: [{"q":"What is the magnitude at the corner of one low-pass stage with unit gain?","answer":"About −3 dB","distractor":"About −20 dB","why":"Substitute imaginary frequency into a unit-gain lag, take the magnitude and convert the amplitude ratio to decibels."},{"q":"Bode plots — what would you look for in a test?","answer":"Use steady sinusoidal windows and compare input and output amplitudes at several frequencies.","distractor":"Divide peak output by the RMS input without converting either measurement.","why":"A decade is a factor of ten in frequency. Keep hertz and radians per second consistent."}]
 ---
 
-Substitute imaginary frequency into a unit-gain lag, take the magnitude and convert the amplitude ratio to decibels.
+## Give the machine a rhythm
+
+Move your hand slowly up and down with a toy hanging from a spring. The toy can follow. At some rhythms it swings much farther than your hand. Move fast enough and it barely follows at all.
+
+Imagine repeating the test at many steady rhythms and waiting for the starting wobble to fade each time. A **Bode plot** records two answers at every rhythm. How large is the output wave compared with the input? How far ahead or behind is it?
+
+## Read both graphs at the same mark
+
+The horizontal scale goes up by factors of ten. Equal distances can mean 1 to 10 or 10 to 100 radians per second. A full turn is $2\pi$ radians. On top, the height is $20\log_{10}$ of the amplitude ratio. Zero decibels means equal heights. Roughly +6 dB means twice as large.
+
+Below, phase measures a shift in degrees. If the output peak comes a quarter of a cycle late, its phase is −90°. A pure time delay moves peaks sideways without changing their height. The formula here describes a single low-pass filter with unit gain and no extra delay.
+
+## Compare four machines at the corner
+
+Select **Low-pass** and test at the corner frequency. The ratio $r$ is one. The output is $1/\sqrt{2}$ of the input, about 71 percent. Look for −3 dB and −45°. A high-pass at the same corner has the same height but leads by 45°.
+
+Choose **Two lags**. Two stages multiply their height ratios and add their phases. Expect half height and −90°. Now try **Resonance** and reduce damping. The peak tells you which rhythm might shake the machine hardest. Add a little delay and check both graphs again.

@@ -89,7 +89,7 @@ export function Plot({
               stroke={colors[i]}
               strokeDasharray={
                 toggleLine &&
-                /^(target|reference|upper bound|critical|threshold|wall|[+−]95%)/i.test(
+                /^(target|reference|upper bound|lower bound|critical|threshold|wall|[+−]95%)/i.test(
                   names[i],
                 )
                   ? "6 5"

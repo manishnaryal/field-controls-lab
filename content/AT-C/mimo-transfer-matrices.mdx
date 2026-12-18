@@ -5,13 +5,32 @@ minutes: 20
 model: "at-c-1"
 reading: "AT4 Ch. 3"
 formula: "y₁ = 2u₁ + 0.5u₂"
-problem: "Changing a fan also affects sieve flow. How much output comes from each actuator?"
+problem: "One tap changes both the temperature and the amount of water. How can we predict both readings together?"
 intuition: "Each column records how one input reaches all outputs."
 objectives: ["Calculate first output from first input and second input.","Use the model to answer “What does an off-diagonal term describe?”"]
 note: "Coupling can change with frequency."
 field: "Step each input separately and log both outputs."
 prompt: "Double first input and hold second input fixed. Predict the new first output before moving the slider."
+tex: "\\begin{bmatrix}y_1\\\\y_2\\end{bmatrix}=\\begin{bmatrix}2&0.5\\\\0.3&1\\end{bmatrix}\\begin{bmatrix}u_1\\\\u_2\\end{bmatrix}"
+bridges: "directions.1 architecture.1"
+challenge: {"q":"Only input two rises by 4. Its gain into the first output is 0.5. How much does the first output change?","answer":"+2","distractor":"+4","alt":"0","why":"Read the first row and second column. Four times one half adds two even though input one stayed fixed."}
 cards: [{"q":"What does an off-diagonal term describe?","answer":"Cross coupling","distractor":"A mandatory time delay","why":"Multiply the first row by the input vector and add contributions to get the first output."},{"q":"MIMO transfer matrices — what would you look for in a test?","answer":"Step each input separately and log both outputs.","distractor":"Change both inputs by the same amount and infer every gain separately from one experiment.","why":"Coupling can change with frequency."}]
 ---
 
-Multiply the first row by the input vector and add contributions to get the first output.
+## One tap changes two things
+
+Turn up the hot tap in a shower. Water gets warmer, and more water comes through. Turn up the cold tap and you change both quantities again. One dial per measurement would be convenient, but the pipes have other ideas.
+
+A system with several inputs and outputs is called **MIMO**. We can learn its behaviour by nudging one input at a time and recording every output that moves.
+
+## Read across and down
+
+A matrix is a table. In the example below each column describes one input. Follow the first column down to see what a unit change of the first knob does to both readings. Follow a row across to see what contributes to one reading.
+
+Multiply each entry in a row by its knob setting and add. For a dynamic machine, a whole transfer function can replace each number to describe how quickly each effect arrives.
+
+## Predict both meters
+
+Set the first input to 3 and the second to 2. The first reading is $2(3)+0.5(2)=7$. The second is $0.3(3)+1(2)=2.9$.
+
+Keep the first knob still and raise the second by one. The first meter climbs by half a unit too. The off-diagonal entries measure this interaction. Try to hold one reading fixed while moving the other.

@@ -2,7 +2,8 @@ import next from "next";
 import { createServer } from "node:http";
 import { books } from "../lib/curriculum";
 import { studyHits, contents } from "../lib/book-content";
-import { catalog } from "../lib/load-course";
+import { lessonReading } from "../lib/lesson-reading";
+import { catalog, lessons } from "../lib/load-course";
 import { route } from "../lib/course";
 import assert from "node:assert/strict";
 async function run() {
@@ -16,6 +17,13 @@ async function run() {
       throw Error("Missing server address");
     const root = "http://127.0.0.1:" + addr.port;
     const modules = catalog();
+    const links = lessons().flatMap((l) =>
+      lessonReading(l).map((r) => ({
+        course: route(l),
+        book: r.href.split("#")[0],
+        anchor: r.href.split("#")[1],
+      })),
+    );
     const paths = [
       "/",
       "/progress",
@@ -29,6 +37,7 @@ async function run() {
       "/labs/real-world-pid?scenario=hydraulicStick",
       ...modules.flatMap((m) => [
         "/course/" + m.id,
+        "/course/" + m.id + "?quiz=1",
         "/cheat-sheets/" + m.id,
         ...m.lessons.flatMap((l) => [route(l), "/labs/explore/" + l.id]),
       ]),
@@ -56,11 +65,36 @@ async function run() {
               !body.includes('id="__next_error__"'),
             path,
           );
-          if (path.split("/").length === 4 && path.startsWith("/course/"))
+          if (path.endsWith("?quiz=1"))
             assert.ok(
-              body.includes('id="interview"') && body.includes('id="lab"'),
+              body.includes("One new situation per lesson") &&
+                body.includes("module-quiz"),
               path,
             );
+          if (path.split("/").length === 4 && path.startsWith("/course/"))
+            assert.ok(
+              body.includes('id="interview"') &&
+                body.includes('id="lab"') &&
+                body.includes('id="check"') &&
+                body.includes("katex-mathml") &&
+                !body.includes("katex-error") &&
+                body.includes("#part-") &&
+                body.includes('type="number"'),
+              path,
+            );
+          for (const edge of links) {
+            if (edge.course === path)
+              assert.ok(
+                body.includes('href="' + edge.book + "#" + edge.anchor + '"'),
+                edge.course + " → " + edge.book,
+              );
+            if (edge.book === path)
+              assert.ok(
+                body.includes('id="' + edge.anchor + '"') &&
+                  body.includes('href="' + edge.course + '"'),
+                edge.book + " → " + edge.course,
+              );
+          }
           if (path.startsWith("/practice/chapters"))
             assert.ok(body.includes("Worked solution"), path);
           if (path.startsWith("/library/")) {

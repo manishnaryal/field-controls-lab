@@ -5,13 +5,32 @@ minutes: 15
 model: "at-d-5"
 reading: "AT5 Ch. 4"
 formula: "AIC = 2k − 2 ln L"
-problem: "A higher-order model fits training data better. Is the added complexity worthwhile?"
+problem: "A complicated curve passes through every data point. Will it predict a new point better than a simple line?"
 intuition: "A complexity penalty makes each added parameter earn its place."
 objectives: ["Calculate aIC from parameter count and negative log likelihood.","Use the model to answer “Which AIC is preferred for the same observations?”"]
 note: "Model selection criteria do not replace physical checks."
 field: "Check held-out error as order increases and inspect nearly canceling poles and zeros."
 prompt: "Double parameter count and hold negative log likelihood fixed. Predict the new aIC before moving the slider."
+tex: "\\mathrm{AIC}=2k-2\\ln L"
+bridges: "regression.4 validation.2"
+challenge: {"q":"A model adds two parameters and reduces negative log likelihood by one. How does its AIC change?","answer":"It rises by 2","distractor":"It falls by 2","alt":"It stays fixed","why":"The two new parameters add four points. The improved fit removes only two."}
 cards: [{"q":"Which AIC is preferred for the same observations?","answer":"The lower value","distractor":"The larger value","why":"Double the negative log likelihood and add twice the parameter count for comparable fitted likelihoods."},{"q":"Model order selection — what would you look for in a test?","answer":"Check held-out error as order increases and inspect nearly canceling poles and zeros.","distractor":"Select the model with the lowest training error regardless of parameter count.","why":"Model selection criteria do not replace physical checks."}]
 ---
 
-Double the negative log likelihood and add twice the parameter count for comparable fitted likelihoods.
+## How many bends does a model need?
+
+Mark five noisy points on paper. A ruler might leave a visible curve in the gaps. A flexible wire can touch every dot, including every accidental wobble. The best prediction for a sixth point might come from a much simpler curve.
+
+**Model order** describes how much internal memory a dynamic model has. More memory and adjustable numbers can capture real effects, but can also memorize noise.
+
+## Pay for each extra number
+
+The Akaike information criterion, or AIC, balances fit against the number of estimated parameters $k$. Likelihood $L$ measures how well a statistical model explains the observations. A smaller negative log likelihood means a better fit here.
+
+Add twice the parameter count to twice the negative log likelihood. Compare models fitted to the same observations with comparable likelihood definitions. A smaller total is preferred among the candidates.
+
+## Compare two scorecards
+
+Model A has four parameters and negative log likelihood 20. Its score is $8+40=48$. Model B has seven parameters and negative log likelihood 18. Its score is $14+36=50$.
+
+B fits the training record better, but the improvement did not pay for three extra numbers. A wins this comparison. Check a new record as well. A low score alone cannot reveal a missing operating condition.

@@ -3,182 +3,127 @@ import { plan, phaseTrace, fitStep } from "@/lib/simulations/learning";
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import type { Lesson } from "@/lib/course";
-import { models, fmt } from "@/lib/models";
+import { fmt } from "@/lib/models";
 import { Plot, Slider } from "./Plot";
+import { RootLocus, BodeLab } from "./ClassicalLab";
 import { RobotLab } from "./RobotLab";
-import {
-  defaultRealWorldPidParams,
-  runRealWorldPidSimulation,
-} from "@/lib/simulations/realWorldPid";
-function Explorer({ l }: { l: Lesson }) {
-  const m = models[l.model];
-  const [a, A] = useState(m.av),
-    [b, B] = useState(m.bv);
-  const start = m.count ? 1 : m.av / 10,
-    end = m.max[0],
-    value = m.calc(a, b);
-  const curve = Array.from({ length: 121 }, (_, i) =>
-    m.calc(start + (i / 120) * (end - start), b),
-  );
-  const pole = l.model === "f-a-5",
-    response = l.model === "f-a-4" || pole;
-  const sigma = pole ? a : a * b,
-    freq = pole ? b : b * Math.sqrt(1 - a * a);
-  const step = Array.from(
-    { length: 301 },
-    (_, i) =>
-      1 -
-      Math.exp((-sigma * i) / 50) *
-        (Math.cos((freq * i) / 50) +
-          (sigma / freq) * Math.sin((freq * i) / 50)),
-  );
-  const special = l.model === "f-a-1";
-  const gain = l.model === "f-b-2";
-  const discrete = l.model === "f-c-6";
-  const first = l.model === "at-d-2";
-  const plot = special ? (
-    <Plot
-      names={["Speed from rest (rad/s)"]}
-      lines={[[0, value * 5]]}
-      end={5}
-    />
-  ) : response ? (
-    <Plot lines={[step, [1, 1]]} names={["Unit step", "Target"]} end={6} />
-  ) : gain ? (
-    <Plot
-      lines={[curve, curve.map((v) => b - v)]}
-      names={["S × disturbance", "T × disturbance"]}
-      start={start}
-      end={end}
-      axis={m.a}
-    />
-  ) : discrete ? (
-    <Plot
-      lines={[
-        curve,
-        curve.map((_, i) =>
-          Math.exp((-(start + (i / 120) * (end - start)) * b) / 1000),
-        ),
-      ]}
-      names={["Tustin", "Exact ZOH"]}
-      start={start}
-      end={end}
-      axis={m.a}
-    />
-  ) : first ? (
-    <Plot
-      lines={[curve.map((_, i) => a * (1 - Math.exp(-i / 30)))]}
-      names={["Output at fixed τ = 1 s"]}
-      end={4}
-    />
-  ) : (
-    <Plot
-      lines={[curve]}
-      names={[m.y]}
-      axis={m.a}
-      start={start}
-      end={end}
-      dot={[a, value]}
-    />
+import { StudyLab } from "./StudyLab";
+import { lessonLabs, textbookLabs } from "@/lib/lesson-labs";
+import { series } from "@/lib/studies/experiments";
+import { driveStep } from "@/lib/simulations/classical";
+
+function PoleMap() {
+  const [a, A] = useState(2),
+    [b, B] = useState(5),
+    [zero, Z] = useState(0);
+  const k = a * a + b * b;
+  const y = series(601, (i) => driveStep(k, 2 * a, i / 100));
+  const result = y.map(
+    (v, i) =>
+      v + ((zero * k) / b) * Math.exp((-a * i) / 100) * Math.sin((b * i) / 100),
   );
   return (
     <>
-      <div className="between">
-        <b>{m.y}</b>
-        <strong className="blue">{fmt(value)}</strong>
-      </div>
-      {pole && (
-        <svg
-          className="arm-canvas"
-          viewBox="0 0 300 112"
-          style={{ touchAction: "none", cursor: "crosshair" }}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            if (!e.buttons) return;
-            const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
-              e.currentTarget.getScreenCTM()!.inverse(),
-            );
-            A(Math.max(0.2, Math.min(5, (250 - p.x) / 43)));
-            B(Math.min(12.5, Math.max(0.5, Math.abs(p.y - 56) / 4)));
-          }}
-        >
-          <path stroke="#768fab" d="M10 56H290 M250 5V106" />
-          <text x="8" y="17" fontSize="9">
-            Drag a pole
+      <h3>Move a pair of poles and add a zero</h3>
+      <p>
+        Drag within the map or use the controls below. Compare the same poles
+        with a zero on either side of the origin. A right-hand zero can make the
+        first move go backwards.
+      </p>
+      <svg
+        className="arm-canvas"
+        role="img"
+        aria-label="Pole pair on the complex plane"
+        viewBox="0 0 300 112"
+        style={{ touchAction: "none", cursor: "crosshair" }}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (!e.buttons) return;
+          const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+            e.currentTarget.getScreenCTM()!.inverse(),
+          );
+          A(Math.max(0.2, Math.min(5, (250 - p.x) / 43)));
+          B(Math.min(12.5, Math.max(0.5, Math.abs(p.y - 56) / 4)));
+        }}
+      >
+        <path stroke="#768fab" d="M10 56H290 M250 5V106" />
+        <text x="8" y="17" fontSize="9">
+          Drag a pole
+        </text>
+        <text x="257" y="12" fontSize={9}>
+          Im
+        </text>
+        <text x="277" y="68" fontSize={9}>
+          Re
+        </text>
+        {[-1, 1].map((k) => (
+          <text
+            key={k}
+            x={250 - a * 43}
+            y={62 + k * b * 4}
+            textAnchor="middle"
+            fontSize={20}
+            fill="#1561e8"
+          >
+            ×
           </text>
-          <text x="257" y="12" fontSize={9}>
-            Im
-          </text>
-          <text x="277" y="68" fontSize={9}>
-            Re
-          </text>
-          {[-1, 1].map((k) => (
-            <text
-              key={k}
-              x={250 - a * 43}
-              y={62 + k * b * 4}
-              textAnchor="middle"
-              fontSize={20}
-              fill="#1561e8"
-            >
-              ×
-            </text>
-          ))}
-        </svg>
-      )}
-      {!m.count && plot}
+        ))}
+        {zero !== 0 && (
+          <circle
+            cx={250 - 43 / zero}
+            cy={56}
+            r={4}
+            fill="white"
+            stroke="#da670e"
+            strokeWidth={2}
+          />
+        )}
+      </svg>
       <div className="controls">
+        <Slider name="Decay rate" v={a} min={0.2} max={5} step={0.1} set={A} />
         <Slider
-          name={m.a}
-          min={start}
-          max={end}
-          step={m.count ? 1 : m.av / 50}
-          v={a}
-          set={A}
-        />
-        <Slider
-          name={m.b}
-          min={m.count ? 1 : m.bv / 10}
-          max={m.max[1]}
-          step={m.count ? 1 : m.bv / 50}
+          name="Damped frequency"
           v={b}
+          min={0.5}
+          max={12.5}
+          step={0.1}
           set={B}
         />
       </div>
-      {m.count && (
-        <p>
-          Planar Grübler count with one additional ground link and independent
-          revolute joints.{" "}
-          {value < 0 ? "These constraints cannot all be independent." : ""}
-        </p>
-      )}
-      {l.model === "at-c-2" && (
-        <p>
-          Relative gain array · [{fmt(value)}, {fmt(1 - value)}] [
-          {fmt(1 - value)}, {fmt(value)}]
-        </p>
-      )}
-      {l.model === "f-a-6" && (
-        <p>
-          Closed-loop poles · {fmt(-b / 2)} ± {b * b >= 4 * a ? "" : "j"}
-          {fmt(Math.sqrt(Math.abs(b * b - 4 * a)) / 2)}
-        </p>
-      )}
-      {l.model === "pi-c-4" && (
-        <p>
-          Correction assumes a 1 s tracking time and the applied signal shown.
-          Above the request, a positive correction would represent externally
-          forced actuation.
-        </p>
-      )}
-      {l.model === "f-c-1" && (
-        <p>
-          Nyquist frequency {fmt(b / 2)} Hz ·{" "}
-          {a > b / 2 ? "Aliased" : "In band"}
-        </p>
-      )}
+      <div className="choice-bar">
+        {[0, 1, -1].map((v) => (
+          <button key={v} aria-pressed={zero === v} onClick={() => Z(v)}>
+            {v === 0 ? "No zero" : v > 0 ? "Zero at −1" : "Zero at +1"}
+          </button>
+        ))}
+      </div>
+      <Plot
+        lines={[y, ...(zero ? [result] : []), [1, 1]]}
+        names={["Original step", ...(zero ? ["With zero"] : []), "Target"]}
+        end={6}
+      />
+      <p>
+        Poles at −{fmt(a)} ± {fmt(b)}j · Natural frequency {fmt(Math.sqrt(k))}{" "}
+        rad/s
+      </p>
+    </>
+  );
+}
+function Mobility() {
+  const [a, A] = useState(2),
+    [b, B] = useState(2);
+  return (
+    <>
+      <div className="controls">
+        <Slider name="Moving planar links" min={1} max={6} v={a} set={A} />
+        <Slider name="Revolute joints" min={1} max={8} v={b} set={B} />
+      </div>
+      <p>
+        Mobility · {3 * a - 2 * b} independent choices by this count.{" "}
+        {3 * a < 2 * b ? "These constraints cannot all be independent." : ""}
+      </p>
     </>
   );
 }
@@ -205,7 +150,12 @@ function Extra({ id }: { id: string }) {
           </text>
           <polyline
             points={trace
-              .map(([x, y]) => 220 + x * scale + "," + (150 - y * scale))
+              .map(
+                ([x, y]) =>
+                  (220 + x * scale).toFixed(3) +
+                  "," +
+                  (150 - y * scale).toFixed(3),
+              )
               .join(" ")}
             stroke="#146ae8"
             strokeWidth={2}
@@ -376,82 +326,58 @@ function Extra({ id }: { id: string }) {
       </>
     );
   }
-  if (id === "pi-c-4" || id === "pi-f-3") {
-    const samples = runRealWorldPidSimulation({
-      ...defaultRealWorldPidParams,
-      kp: a,
-      saturation: b * 2,
-      ...(id === "pi-f-3"
-        ? { plantType: "hydraulicActuator", deadband: 0.42, hysteresis: 0.32 }
-        : {}),
-    });
-    return (
-      <>
-        <Plot
-          lines={[
-            samples.map((s) => s.command),
-            samples.map((s) => s.actuator),
-            samples.map((s) => s.actual),
-          ]}
-          names={["Raw command", "Actuator", "Response"]}
-          end={5}
-        />
-        <div className="controls">
-          <Slider
-            name="Master Lab Kp"
-            min={0.2}
-            max={8}
-            step={0.2}
-            v={a}
-            set={A}
-          />
-          <Slider
-            name="Saturation limit"
-            min={1}
-            max={15}
-            v={b * 2}
-            set={(n) => B(n / 2)}
-          />
-        </div>
-      </>
-    );
-  }
+
   return null;
 }
+const prompts: Record<string, string> = {
+  "at-b-2":
+    "Predict the first direction of travel. Change the starting point and trace the path back to the origin.",
+  "at-d-2":
+    "Compare the measured points with a fitted lag. Add noise and see how much the time constant estimate moves.",
+  "f-c-6":
+    "Compare three clocks at the same feedback gain. Turn up the gain until the slowest loop begins to swing.",
+  "f-d-4":
+    "Follow the estimate through two jumps in the true position. Raise the measurement variance to make the blue line rely more on prediction.",
+  "f-d-5":
+    "Compare noise before the jump with delay after the jump. Change Q first and then change R.",
+  "at-a-6":
+    "The target jumps at sample 15. Count how many moves the planner uses to reach it. Shorten the preview and check again.",
+};
 export function Widget({ l }: { l: Lesson }) {
   const [version, set] = useState(0);
+  const id = l.model,
+    name = textbookLabs[id] || id;
+  if (lessonLabs[id] || textbookLabs[id])
+    return (
+      <StudyLab key={name} name={name} course modelOverride={lessonLabs[id]} />
+    );
   return (
     <div className="sandbox">
       <div className="between">
-        <span className="tag">Try this</span>
-        <button onClick={() => set(version + 1)} className="text-link">
-          <RotateCcw size={14} /> Reset
+        <span className="tag">Interactive lab</span>
+        <button className="text-link" onClick={() => set(version + 1)}>
+          <RotateCcw size={14} />
+          Reset
         </button>
       </div>
-      <p>{l.prompt}</p>
       <div key={version}>
-        {l.module === "PI-E" ? (
-          <RobotLab n={l.order} />
+        {id === "f-a-5" ? (
+          <PoleMap />
+        ) : id === "f-a-6" ? (
+          <RootLocus />
+        ) : id === "f-a-7" ? (
+          <BodeLab />
+        ) : l.module === "PI-E" ? (
+          <>
+            <p>{l.prompt}</p>
+            <RobotLab n={l.order} />
+            {l.order === 1 && <Mobility />}
+          </>
         ) : (
-          <Extra id={l.model} />
-        )}
-        {l.module === "PI-E" ||
-        [
-          "at-b-2",
-          "at-d-2",
-          "f-c-6",
-          "f-d-4",
-          "f-d-5",
-          "pi-c-4",
-          "at-a-6",
-          "pi-f-3",
-        ].includes(l.model) ? (
-          <details open={l.id === "r1"}>
-            <summary>Calculation explorer</summary>
-            <Explorer l={l} />
-          </details>
-        ) : (
-          <Explorer l={l} />
+          <>
+            <p>{prompts[id]}</p>
+            <Extra id={id} />
+          </>
         )}
       </div>
     </div>

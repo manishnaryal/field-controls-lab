@@ -11,7 +11,26 @@ objectives: ["Calculate turning radius (m) from wheelbase (m) and steer angle (d
 note: "Use road-wheel angle after steering ratio conversion."
 field: "Compare the radius of slow circles with the geometric prediction."
 prompt: "Double wheelbase (m) and hold steer angle (deg) fixed. Predict the new turning radius (m) before moving the slider."
+tex: "\\tan\\delta=\\frac L R,\\qquad R=\\frac L{\\tan\\delta}"
+bridges: "feedback.5 models.2"
+challenge: {"q":"Keep the same steering angle and double the wheelbase. What happens to the predicted rear-wheel radius?","answer":"It doubles","distractor":"It halves","alt":"It stays fixed","why":"The tangent stays fixed. Doubling the opposite side requires twice the adjacent side."}
 cards: [{"q":"What assumption makes this geometric construction work?","answer":"Negligible lateral slip","distractor":"Maximum tire saturation","why":"Use the right triangle between rear axle, front wheel and turn center to solve for radius."},{"q":"Kinematic bicycle model — what would you look for in a test?","answer":"Compare the radius of slow circles with the geometric prediction.","distractor":"Substitute steering wheel rotation directly for the road-wheel angle.","why":"Use road-wheel angle after steering ratio conversion."}]
 ---
 
-Use the right triangle between rear axle, front wheel and turn center to solve for radius.
+## Draw a turn with a ruler
+
+Look down at a toy car. Imagine replacing the two front tires by one wheel in the middle and doing the same at the rear. The result looks like a bicycle. This simpler drawing keeps the distance between the axles, called the wheelbase.
+
+Roll slowly with the front wheel turned. If neither wheel slides sideways, each wheel follows a circle around the same centre.
+
+## Find the invisible centre
+
+Draw a line through the rear wheel at right angles to the direction it rolls. Do the same at the front. Their crossing is the turn centre. The distance from there to the rear wheel is the radius $R$.
+
+The right triangle has the wheelbase $L$ opposite the steer angle $\delta$ and the radius alongside it. Tangent means opposite divided by adjacent. Rearranging gives the radius.
+
+## Fit a turn inside the playground
+
+A wheelbase of 2.8 metres and a steer angle of 15° give $2.8/0.268\approx10.45$ metres. The full circle needs about 21 metres across just for the rear wheel’s path.
+
+Increase the angle. The centre moves closer and the circle tightens. At zero steer the two construction lines are parallel, so the straight path has no finite turn centre. At speed, tire slip can change this picture.

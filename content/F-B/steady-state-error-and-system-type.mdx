@@ -5,13 +5,32 @@ minutes: 25
 model: "f-b-3"
 reading: "F1 Ch. 7, 12"
 formula: "e∞ = v/Kv"
-problem: "An axis tracks a fixed position yet trails a moving target. What offset remains during a ramp?"
+problem: "You match a friend’s walking speed but stay two steps behind. What would it take to close that gap?"
 intuition: "One open-loop integrator removes stable step error but leaves a constant lag behind a ramp."
 objectives: ["Calculate ramp error from ramp slope and velocity constant Kv.","Use the model to answer “What does a stable type-one unity feedback loop usually track without offset?”"]
 note: "The final value theorem requires the relevant poles to be stable."
 field: "Compare a position step with a constant velocity segment before changing integral action."
 prompt: "Double ramp slope and hold velocity constant Kv fixed. Predict the new ramp error before moving the slider."
+tex: "e_\\infty=\\frac{v}{K_v},\\qquad K_v=\\lim_{s\\to0}sL(s)"
+bridges: "states.3 digital-feedback.3"
+challenge: {"q":"A type one tracker follows a ramp of slope 8 with velocity constant 4. How far behind does it settle?","answer":"2 units","distractor":"4 units","alt":"32 units","why":"The lasting gap times the velocity constant must supply the ramp slope. Two times four gives eight."}
 cards: [{"q":"What does a stable type-one unity feedback loop usually track without offset?","answer":"A step","distractor":"A nonzero ramp","why":"Apply the final value theorem to the ramp input multiplied by sensitivity, using the low-frequency limit of s times loop gain."},{"q":"Steady-state error and system type — what would you look for in a test?","answer":"Compare a position step with a constant velocity segment before changing integral action.","distractor":"Use the last sample of a step test to predict every ramp error.","why":"The final value theorem requires the relevant poles to be stable."}]
 ---
 
-Apply the final value theorem to the ramp input multiplied by sensitivity, using the low-frequency limit of s times loop gain.
+## A target that never stops
+
+Follow a friend walking down a hallway. If you walk at exactly the same speed but start two steps behind, the gap stays two steps. On a distance graph the two lines are parallel.
+
+A target that jumps once and waits is a step. A target that keeps climbing at a steady rate is a **ramp**. A controller can catch a step yet trail a ramp forever.
+
+## Count the memories
+
+An integrator adds up a signal over time. Even a tiny persistent error keeps adding to its total. The number of uncancelled integrators in the open loop is called the system type.
+
+In stable unity feedback a type zero loop with finite steady gain usually leaves a gap after a step. Type one can remove that gap but trails a ramp. Type two can remove the ramp gap too. Always check that the system actually settles before using these rules.
+
+## Measure the vertical gap
+
+The ramp slope $v$ tells how fast the target climbs. The velocity constant $K_v$ tells how much sustained speed a type one loop gets per unit of lasting error. At 3 metres per second with $K_v=6$ per second the gap approaches $3/6=0.5$ metre.
+
+Double the walking speed first. Then double the velocity constant too. Look for parallel lines with the original separation. The gap is a distance, even though the two speeds match.

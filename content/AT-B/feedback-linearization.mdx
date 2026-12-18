@@ -5,13 +5,32 @@ minutes: 15
 model: "at-b-5"
 reading: "AT3 Ch. 6"
 formula: "ẋ = x² + u,   u = v − x²"
-problem: "A nonlinear drift pushes a stage off course. Can the input cancel it?"
+problem: "A changing current carries a boat off course. Can you use what you know about the river to cancel its push?"
 intuition: "A model can subtract predictable motion before feedback acts."
 objectives: ["Calculate command from state x and virtual input v.","Use the model to answer “What remains with an inaccurate cancellation model?”"]
 note: "A vanishing input coefficient makes inversion singular."
 field: "Perturb model coefficients and inspect residual acceleration."
 prompt: "Double state x and hold virtual input v fixed. Predict the new command before moving the slider."
+tex: "\\dot x=x^2+u,\\qquad u=v-x^2\\quad\\Longrightarrow\\quad \\dot x=v"
+bridges: "sliding.1 sliding.2"
+challenge: {"q":"The drift is x squared. At x equal to 3 you want zero motion. Which motor command balances the drift?","answer":"−9","distractor":"−3","alt":"+9","why":"The drift adds nine units of speed. The motor must remove all nine."}
 cards: [{"q":"What remains with an inaccurate cancellation model?","answer":"Residual nonlinear drift","distractor":"Guaranteed exact linear behavior","why":"Set the desired derivative to the virtual input and solve the state equation for command."},{"q":"Feedback linearization — what would you look for in a test?","answer":"Perturb model coefficients and inspect residual acceleration.","distractor":"Validate cancellation using the same exact coefficients as the controller only.","why":"A vanishing input coefficient makes inversion singular."}]
 ---
 
-Set the desired derivative to the virtual input and solve the state equation for command.
+## Paddle against a changing current
+
+You want a boat to move downstream at a steady speed. The current changes along the river. At each position you estimate how much the river already pushes and adjust your paddling to make up the difference.
+
+**Feedback linearization** uses a measurement of the current state to cancel a known curved part of the motion. A second instruction chooses what the remaining motion should do.
+
+## Separate the two jobs
+
+In this model the drift adds $x^2$ to the rate of change. The real motor command is $u$. Call the rate we would like $v$. Start with that desired rate and subtract the predicted drift.
+
+Substitute the command back into the motion equation. The two squares cancel. Now the simple choice $v=-x$ would make the distance shrink, provided the model and motor are accurate enough.
+
+## Try a case where the motor must push back
+
+At $x=2$ the drift alone gives 4. To get a rate of 3 the motor must supply $3-4=-1$. Although the desired motion is positive, the command points the other way.
+
+Change the actual drift coefficient to 1.25. The river now supplies 5 and the same command leaves 4. Compare that path to the desired one. Exact cancellation is sensitive to model errors and command limits.

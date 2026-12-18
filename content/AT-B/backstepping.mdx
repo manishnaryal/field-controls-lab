@@ -5,13 +5,32 @@ minutes: 20
 model: "at-b-7"
 reading: "AT3 Ch. 3, 9"
 formula: "v* = −k₁ e"
-problem: "A motor receives torque commands but the target is position. Which velocity would reduce the position error?"
+problem: "A motor changes the speed of a board. How can we use that to stop the board on a mark?"
 intuition: "Design the motion one state at a time."
 objectives: ["Calculate virtual velocity from position error and desired decay.","Use the model to answer “What does the next design step stabilize?”"]
 note: "The virtual command derivative appears in the next step."
 field: "Compare the virtual velocity with attainable velocity during a load step."
 prompt: "Double position error and hold desired decay fixed. Predict the new virtual velocity before moving the slider."
+tex: "v^*=-k_1 e,\\qquad z=v-v^*,\\qquad u=\\dot v^*-e-k_2z"
+bridges: "stability.3 adaptive.4"
+challenge: {"q":"Position error is −3 and the virtual gain is 2. Which velocity should the first design step request?","answer":"+6","distractor":"−6","alt":"+1.5","why":"The board is short of the target. Reversing the error sign and multiplying by two requests a positive speed of six."}
 cards: [{"q":"What does the next design step stabilize?","answer":"Error relative to the virtual command","distractor":"Only the raw torque","why":"Choose a virtual velocity giving exponential position decay, then design the next input to reduce velocity tracking error using a composite energy function."},{"q":"Backstepping — what would you look for in a test?","answer":"Compare the virtual velocity with attainable velocity during a load step.","distractor":"Verify the virtual control while assuming the inner state always follows it.","why":"The virtual command derivative appears in the next step."}]
 ---
 
-Choose a virtual velocity giving exponential position decay, then design the next input to reduce velocity tracking error using a composite energy function.
+## Work back from where you want to be
+
+A skateboard motor controls acceleration. You want to stop at a mark. You cannot set the position directly, but you can imagine what speed would bring the board closer. Then you can ask the motor to chase that speed.
+
+**Backstepping** designs one layer at a time. It first treats a quantity inside the machine as if it were a command. Then it designs the real command to make that intermediate wish come true.
+
+## Choose a helpful speed
+
+Let $e$ be actual position minus the mark. A positive error means you have gone too far. The virtual speed $v^*=-k_1e$ points back toward the mark and gets smaller as you approach.
+
+For a simple cart with $\dot v=u$, call the speed mismatch $z$. The acceleration below follows changes in the wished-for speed, pulls against position error and damps the mismatch. These pieces make the combined squared errors shrink for positive gains.
+
+## Find the second error
+
+Suppose the board is 2 units past the mark with $k_1=3$. Desired velocity is −6. Actual velocity is −4. The mismatch is $-4-(-6)=2$. The board is coming back too slowly even though it is moving the right way.
+
+Track the desired and actual speeds as the board approaches. A fixed speed target would carry it past the mark. The desired speed must keep changing with position.

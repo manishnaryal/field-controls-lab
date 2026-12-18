@@ -23,14 +23,18 @@ import { useStudy, Ring, percent } from "./progress";
 export function ModuleView({
   moduleInfo: m,
   studies,
+  quiz,
   data,
 }: {
   moduleInfo: CourseModule;
+  quiz?: boolean;
   studies: React.ReactNode;
   data: Lesson[];
 }) {
-  const [step, setStep] = useState(0);
-  const { done, scores } = useStudy();
+  const [step, setStep] = useState(quiz ? 2 : 0);
+  const { done, scores, path } = useStudy();
+  const track = path?.includes(m.id) ? path : definitions.map((d) => d.id);
+  const following = track[track.indexOf(m.id) + 1];
   const next = data.find((l) => !done.includes(l.id));
   return (
     <div className={"shell study tone" + m.track}>
@@ -60,7 +64,7 @@ export function ModuleView({
               Cheat sheet
             </Link>
           </div>
-          <div className="tabs">
+          <div className="tabs" id="module-quiz">
             {["Lessons", "Problem set", "Module quiz"].map((v, i) => (
               <button
                 key={v}
@@ -107,6 +111,16 @@ export function ModuleView({
                     "Last score " + scores[m.id] + "%"}
                 </p>
                 <Checks data={data} id={m.id} />
+                <Link
+                  href={following ? "/course/" + following : "/"}
+                  className="text-link mt-6"
+                >
+                  {following
+                    ? "Next module · " +
+                      definitions.find((d) => d.id === following)?.title
+                    : "Back to course map"}{" "}
+                  →
+                </Link>
               </>
             )}
           </div>

@@ -5,13 +5,32 @@ minutes: 25
 model: "f-a-3"
 reading: "F1 Ch. 9"
 formula: "G(0) = Δy∞ / Δu"
-problem: "A valve changes flow after a voltage step. How much permanent change does each volt buy?"
+problem: "Two fans reach the same final speed. How can one get there much sooner?"
 intuition: "A stable linear plant has a repeatable ratio between settled changes."
 objectives: ["Calculate dC gain from output step and input step.","Use the model to answer “Which samples determine the DC gain?”"]
 note: "A static gain says little about delay or overshoot."
 field: "Repeat small steps both ways around the same operating point and compare the settled gain."
 prompt: "Double output step and hold input step fixed. Predict the new dC gain before moving the slider."
+tex: "G(s)=\\frac{Y(s)}{U(s)},\\qquad G(0)=\\frac{\\Delta y_\\infty}{\\Delta u}"
+bridges: "frequency.1 transforms.2"
+challenge: {"q":"A pump goes from 7 to 16 L/min after its command rises from 2 to 5. What is the settled gain?","answer":"3 L/min per unit","distractor":"5.33 L/min per unit","alt":"9 L/min per unit","why":"The output changes by 9 while the input changes by 3. Divide the changes."}
 cards: [{"q":"Which samples determine the DC gain?","answer":"Settled changes from the baseline","distractor":"The first peak divided by the final output","why":"With zero initial conditions divide the transformed output by the transformed input, then take the zero-frequency limit for the static gain."},{"q":"Transfer functions — what would you look for in a test?","answer":"Repeat small steps both ways around the same operating point and compare the settled gain.","distractor":"Measure peak flow while the valve is still moving and divide by the absolute voltage.","why":"A static gain says little about delay or overshoot."}]
 ---
 
-With zero initial conditions divide the transformed output by the transformed input, then take the zero-frequency limit for the static gain.
+## A change at the knob, a change at the fan
+
+Turn a desk fan up one click. The switch moves instantly. The blades take a while to catch up. There are two questions here. How much extra speed will one click buy, and how long will the change take?
+
+A **transfer function** describes how a linear machine changes an input into an output. It assumes we start from rest or measure small changes from a settled condition.
+
+## Find the part that survives
+
+Capital $U$ and $Y$ are the transformed input and output. Their ratio depends on $s$, so it can describe fast changes as well as slow ones. At $s=0$ we ask about a constant input after a stable machine has settled. This is the DC gain.
+
+A triangle $\Delta$ means final value minus starting value. A small infinity sign means we let the machine finish settling. Read the height difference between the two flat parts of the curve.
+
+## Measure from the old speed
+
+Suppose the dial goes from 3 to 5 and speed rises from 12 to 20. Divide the changes to get $(20-12)/(5-3)=4$ speed units per click. A permanent three-click increase should then give 12 extra units if the gain stays constant.
+
+Stretch the lag in the graph. You can get two fans with the same final speed and very different waiting times. An early reading would underestimate the gain.

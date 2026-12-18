@@ -11,15 +11,26 @@ objectives: ["Explain why a fixed-gain joint controller responds differently aft
 note: "A 30% mass error leaves a residual coupling torque. Inverse dynamics also assumes the commanded torque can actually reach the joints."
 field: "Check the torque trace for clipping. Sustained clipping can wind up an integral term, so compare the anti-windup lesson in Industrial PID."
 prompt: "Set the payload to 2 kg. Compare peak tracking error, then introduce a 30% model error. Inspect both joints."
+tex: "\\tau=M(q)(\\ddot q_d+K_d\\dot e+K_pe)+C(q,\\dot q)\\dot q+g(q),\\qquad K_d=2\\zeta\\omega_n"
+bridges: "adaptive.3 states.2"
+challenge: {"q":"For the same natural rate, damping ratio changes from 1 to 0.5. What happens to the derivative gain in this rule?","answer":"It halves","distractor":"It doubles","alt":"It stays fixed","why":"The derivative gain is directly proportional to the damping ratio at a fixed natural rate."}
 cards: [{"q":"Why not just use PID on every joint?","answer":"A fixed joint loop sees changing inertia and coupling as disturbances.","distractor":"Joint encoders cannot supply position error.","why":"Large payload changes or rapid coordinated motion alter the torque needed at both joints. Independent PID can still work for slow, well-geared motion."},{"q":"What if computed torque misrepresents gravity?","answer":"A residual torque can leave a steady position error.","distractor":"Exact cancellation still occurs.","why":"At rest the unmatched gravity load must be balanced by feedback or a separate correction."},{"q":"When would you prefer impedance control?","answer":"When the desired contact behavior is a compliant spring and damper.","distractor":"When infinite contact stiffness is required.","why":"Computed torque targets motion through a dynamics model. Impedance shapes the force response to external displacement."}]
 ---
 
-Computed torque estimates those loads before feedback corrects the remaining position and velocity errors.
+## Tell two joints to work together
 
-### Choosing the gains
+Swing your forearm and you can feel the effect at your shoulder. The motors of a robot also share loads. Asking each joint to ignore the others can leave the tool wobbling after a quick reach.
 
-Let the tracking error be desired angle minus actual angle. A rigid arm obeys **M(q)q̈ + C(q,q̇)q̇ + g(q) = τ**. With the exact inertia, velocity terms and weight in the command, substitution cancels those terms. Each error coordinate then obeys **ë + Kd ė + Kp e = 0** for diagonal gains.
+A computed-torque controller uses a model to estimate how much torque each motor needs for the planned motion. Feedback adds extra correction when the measured motion falls behind.
 
-Match the coefficients to a repeated pole at −ω. This gives **Kp = ω²** and **Kd = 2ω**. For the standard critically damped step with zero initial velocity, the remaining fraction is **(1 + ωt) exp(−ωt)**. Solving for 2% gives ωt ≈ 5.834. The usual four-time-constant approximation would leave about 9% here.
+## Read the long equation in pieces
 
-For a 0.2 s target choose ω ≈ 29.17 rad/s, Kp ≈ 851 s⁻² and Kd ≈ 58.34 s⁻¹. The result describes the ideal error dynamics before torque clipping.
+Error $e$ is desired angle minus actual angle. The desired acceleration starts the plan. The term with $K_p$ pulls a misplaced joint toward its mark. The term with $K_d$ damps the changing error.
+
+The inertia table $M$ turns the requested accelerations into torques for both joints. The remaining terms account for motion and gravity. With an accurate model and enough motor strength, each joint can behave much like a damped spring.
+
+## Choose the brake strength
+
+Suppose the chosen natural rate is 20 radians per second and damping ratio is one. The derivative gain is $2\times1\times20=40$ per second. A faster target response generally asks for stronger corrections.
+
+Run a move with the correct payload and then introduce a mass error. Compare peak error for both joints. If commanded torque is clipped, the model’s planned acceleration cannot be delivered even with perfect arithmetic.

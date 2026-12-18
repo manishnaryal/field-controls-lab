@@ -5,13 +5,32 @@ minutes: 20
 model: "at-b-4"
 reading: "AT3 Ch. 5"
 formula: "N(A) = 4h/(πA)"
-problem: "A relay loop oscillates under a steady request. How does its effective gain depend on amplitude?"
+problem: "A switch has just two settings. How can it keep a machine moving in a repeating rhythm?"
 intuition: "An ideal symmetric relay turns a sinusoid into a square wave."
 objectives: ["Calculate equivalent gain from relay level and sine amplitude.","Use the model to answer “What is ignored in this approximation?”"]
 note: "A predicted intersection is only a candidate limit cycle."
 field: "Compare the predicted frequency with a nonlinear simulation spectrum."
 prompt: "Double relay level and hold sine amplitude fixed. Predict the new equivalent gain before moving the slider."
+tex: "N(A)=\\frac{4h}{\\pi A}"
+bridges: "harmonics.1 harmonics.3"
+challenge: {"q":"A relay’s output levels stay fixed while the input amplitude triples. What happens to the first-harmonic gain?","answer":"It falls to one third","distractor":"It triples","alt":"It stays unchanged","why":"The main output wave keeps the same height. Dividing by three times the input gives one third the gain."}
 cards: [{"q":"What is ignored in this approximation?","answer":"Higher harmonics","distractor":"The fundamental","why":"Divide its fundamental Fourier amplitude by the sine amplitude to get an approximate gain."},{"q":"Describing functions and limit cycles — what would you look for in a test?","answer":"Compare the predicted frequency with a nonlinear simulation spectrum.","distractor":"Discard all harmonics and accept the predicted amplitude without simulation.","why":"A predicted intersection is only a candidate limit cycle."}]
 ---
 
-Divide its fundamental Fourier amplitude by the sine amplitude to get an approximate gain.
+## A switch that makes a rhythm
+
+A thermostat turns heat fully on or fully off. The temperature can keep cycling around the setting even when nobody touches the dial. A repeating motion that nearby paths approach can be an attracting **limit cycle**.
+
+To understand the switch, feed it a smooth sine wave. An ideal symmetric relay gives $+h$ above zero and $-h$ below. Sketch a square wave that switches every time the sine crosses zero.
+
+## Keep the main beat
+
+A square wave contains a smooth wave at the original frequency plus faster ripples called harmonics. Its first smooth component has height $4h/\pi$. A slow machine may filter out much of the faster motion.
+
+Divide the first component by the input amplitude $A$. The resulting equivalent gain is a **describing function**. It depends on the size of the signal because the relay can only reach two fixed levels.
+
+## Make the input twice as tall
+
+With output levels of ±2, the first component has height about 2.55. For an input of height 4 the gain is about 0.637. Raise the input height to 8 and the gain falls to 0.318.
+
+Compare the switching waveform and its smooth approximation. A loop prediction based on the main beat suggests a possible oscillation. Run the full switching model from several starting points to see whether it actually persists.

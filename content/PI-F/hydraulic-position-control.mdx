@@ -5,13 +5,34 @@ minutes: 25
 model: "pi-f-6"
 reading: "PI9 Ch. 1 · Background"
 formula: "u = Kp(r − x)"
-problem: "An axis hunts while holding a small position target. Could the command be crossing a spool deadband?"
+problem: "A piston stops just short of its mark. Is the valve ignoring the last few commands?"
 intuition: "The controller maps position error to a valve opening, but the valve may ignore small commands."
 objectives: ["Calculate raw valve request (%) from position error (mm) and proportional gain (%/mm).","Use the model to answer “What can happen as integral action pushes through a deadband?”"]
 note: "Pressure limits, friction and compliance all affect tuning."
 field: "Plot raw request, delayed actuator response and position during small reversals."
 prompt: "Double position error (mm) and hold proportional gain (%/mm) fixed. Predict the new raw valve request (%) before moving the slider."
+tex: "e=r-x,\\qquad u=K_pe,\\qquad \\dot x=\\frac{Q(u)}{A}"
+bridges: "limits.2 implementation.3"
+challenge: {"q":"A valve stays closed through 8 percent command and the position gain is 4 percent per mm. What gap gives exactly the edge command?","answer":"2 mm","distractor":"4 mm","alt":"32 mm","why":"Divide the eight percent threshold by four percent per millimetre. Smaller gaps are inside the deadband."}
 cards: [{"q":"What can happen as integral action pushes through a deadband?","answer":"Repeated breakaway and overshoot","distractor":"Perfectly linear response","why":"Multiply the error by proportional gain and compare the raw result with the threshold for motion."},{"q":"Hydraulic position control — what would you look for in a test?","answer":"Plot raw request, delayed actuator response and position during small reversals.","distractor":"Tune from the requested valve signal while ignoring the measured response.","why":"Pressure limits, friction and compliance all affect tuning."}]
 ---
 
-Multiply the error by proportional gain and compare the raw result with the threshold for motion.
+## Bring the piston to a mark
+
+Draw a line on the cylinder and ask the piston to stop there. A position sensor reports where the piston is. Subtract this reading from the mark to find the remaining gap. A valve controls which way oil moves and how quickly.
+
+A proportional controller opens the valve wider for a large gap and eases it closed as the piston approaches. If the piston goes past the line, the error changes sign and the valve can reverse.
+
+## Follow a request through the valve
+
+Gain $K_p$ turns millimetres of error into a percentage command. The valve turns that command into flow. Flow divided by area gives piston speed. Speed changes the measured position, bringing the calculation back to the start.
+
+A maximum opening limits fast motion. Near the mark a deadband can swallow the remaining command. A small error may then persist even though the controller is trying to move.
+
+## Find where the motion could stop
+
+A gap of 4 millimetres and gain of 3 percent per millimetre request 12 percent. Suppose the valve needs more than 6 percent to pass oil. At 2 millimetres of error the command falls to 6 percent and motion can stall in this model.
+
+Compare a valve with and without deadband. Increase gain and watch the final gap. Real oil compression, load and delay can also create overshoot, so this simple flow model tells only part of the story.
+
+If integral action keeps building inside the deadband, the piston may suddenly break free, travel past the mark and repeat the process on the other side.

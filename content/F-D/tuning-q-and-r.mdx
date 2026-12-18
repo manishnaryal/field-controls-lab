@@ -5,13 +5,32 @@ minutes: 15
 model: "f-d-5"
 reading: "F5 notebook 08"
 formula: "P⁻ = 1 + Q,   K = P⁻/(P⁻ + R)"
-problem: "A filter trails a fast speed ramp. Is its motion model too confident?"
+problem: "A tracker smooths away tiny shakes but misses a real turn. How can we help it tell the difference?"
 intuition: "Process uncertainty lets a model admit unpredicted movement, while sensor uncertainty discounts measurements."
 objectives: ["Calculate gain after one prediction from process variance Q and sensor variance R.","Use the model to answer “What tends to make this estimate follow measurements faster?”"]
 note: "A smooth result can still be biased or late."
 field: "Compare innovation variance and residual autocorrelation on both steady and accelerating segments."
 prompt: "Start with small Q and large R, then increase Q. Compare the lag after each jump against the ripple on the flat segments."
+tex: "P^-=P^++Q,\\qquad K=\\frac{P^-}{P^-+R}"
+bridges: "tracking.3 regulator.1"
+challenge: {"q":"A tracker barely follows real turns. The sensor quality is unchanged. Which change makes it react more to readings?","answer":"Increase process variance Q","distractor":"Increase sensor variance R","alt":"Reduce process variance Q","why":"Extra uncertainty in the prediction gives the new observation a larger share of the correction."}
 cards: [{"q":"What tends to make this estimate follow measurements faster?","answer":"Increasing Q relative to R","distractor":"Increasing R alone","why":"Starting from unit variance in a random walk, add process variance before computing the measurement weight."},{"q":"Tuning Q and R — what would you look for in a test?","answer":"Compare innovation variance and residual autocorrelation on both steady and accelerating segments.","distractor":"Adjust both covariances until the estimate visually matches one noisy sample.","why":"A smooth result can still be biased or late."}]
 ---
 
-Starting from unit variance in a random walk, add process variance before computing the measurement weight.
+## Is the cart turning or is the camera shaking?
+
+A dot jumps sideways in a video. It could be a real turn or a shaky camera. A tracker needs a way to say how often each kind of surprise is expected.
+
+The letter $Q$ describes uncertainty added by motion the model misses. The letter $R$ describes scatter in the measurement. Both use squared units in this one-position model.
+
+## Watch the guess get wider and narrower
+
+Imagine drawing a fuzzy band around the prediction. Between readings, unknown motion widens the band. A useful observation narrows it again. For a position that would otherwise stay still, prediction adds $Q$ to the previous variance.
+
+A larger $Q$ invites a stronger response to the next reading. A larger $R$ asks the tracker to rely more on its prediction. Neither one corrects a sensor that always reads two metres high.
+
+## Try both changes separately
+
+Begin with variance 1. Add process variance 2 to get 3. With sensor variance 4, the gain is $3/(3+4)\approx0.43$. Change only the sensor variance to 9 and the gain drops to $3/12=0.25$.
+
+Look at a flat part and a sudden change on the plot. Count unwanted wiggles during the flat part and the ticks spent catching up after the change. Both observations matter when tuning.

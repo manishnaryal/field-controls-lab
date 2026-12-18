@@ -11,7 +11,28 @@ objectives: ["Calculate extra gravity torque (N·m) from payload (kg) and horizo
 note: "Static holding torque excludes acceleration and the changing coupling between links."
 field: "Compare steady current in two known postures and separate friction from gravity by approaching both ways."
 prompt: "Compare 0 kg and 2 kg at the same posture. Fold the elbow, keeping the payload fixed. Which entries in the mass matrix change?"
+tex: "|\\tau_g|=mg|x|,\\qquad \\tau=M(q)\\ddot q+C(q,\\dot q)\\dot q+g(q)"
+bridges: "adaptive.3 motor.1"
+challenge: {"q":"A load hangs directly below the shoulder so its horizontal reach is zero. What extra gravity torque does this load create about the shoulder?","answer":"Zero","distractor":"Its full weight times arm length","alt":"The same as at full horizontal reach","why":"The force line passes through the shoulder, leaving no perpendicular lever arm."}
 cards: [{"q":"What happens to point-mass inertia when radius doubles?","answer":"It quadruples","distractor":"It doubles","why":"Take the moment of the downward force about the joint. Only the horizontal component of the lever arm matters for this static load."},{"q":"Robot dynamics — what would you look for in a test?","answer":"Compare steady current in two known postures and separate friction from gravity by approaching both ways.","distractor":"Use the same gravity torque at every reach with the same payload.","why":"Static holding torque excludes acceleration and the changing coupling between links."}]
 ---
 
-Take the moment of the downward force about the joint. Only the horizontal component of the lever arm matters for this static load.
+## Hold a book close, then far away
+
+Hold a book near your chest. Now stretch your arm out with the same book. The weight has stayed the same, but the effort at your shoulder has grown. Gravity has a longer lever.
+
+Kinematics told us where a tool goes. **Dynamics** asks what turning forces are needed to hold it there or move it along a path.
+
+## Find the lever that gravity uses
+
+Gravity pulls vertically. Draw a vertical line through the load. The shortest distance from the joint to that line is the horizontal reach $x$. Multiply by weight $mg$ to get the size of the extra holding torque.
+
+During motion the motors also have to accelerate the links. The table $M$ describes inertia and how joints affect one another. The middle term accounts for effects of motion and the last term accounts for gravity.
+
+## Fold the arm and recalculate
+
+A two-kilogram load weighs about $2\times9.81=19.62$ newtons. At half a metre horizontally it adds 9.81 newton metres at the shoulder. Fold it to a quarter metre and the extra torque halves.
+
+In the lab, hold the angles fixed while changing the load. Then keep the load and bend the elbow. Inspect both the gravity contribution and the inertia table. The motors must still support the links themselves even with an empty gripper.
+
+For a small mass at distance $r$ from the axis, inertia is $mr^2$. Doubling that distance makes its inertia four times as large. This distance can differ from the horizontal lever used for gravity.

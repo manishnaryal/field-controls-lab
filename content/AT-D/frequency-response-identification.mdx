@@ -5,13 +5,32 @@ minutes: 25
 model: "at-d-3"
 reading: "AT6 · Nonparametric methods"
 formula: "abs(G(jω)) = Ay/Au"
-problem: "A flexible axis amplifies a narrow band. How can you measure the response there?"
+problem: "A flexible part shakes strongly at one rhythm. How could we measure that response using just two waves?"
 intuition: "A steady sinusoid reveals gain and phase at a chosen frequency."
 objectives: ["Calculate magnitude ratio from output amplitude and input amplitude.","Use the model to answer “Which portion should be excluded from a steady sinusoidal fit?”"]
 note: "Saturation introduces harmonics that bias a linear interpretation."
 field: "Compare gain at two excitation amplitudes and inspect harmonics."
 prompt: "Double output amplitude and hold input amplitude fixed. Predict the new magnitude ratio before moving the slider."
+tex: "|G(j\\omega)|=\\frac{A_y}{A_u},\\qquad \\phi=-360^\\circ\\frac{\\Delta t}{T}"
+bridges: "excitation.2 frequency.2"
+challenge: {"q":"An input has peak-to-peak span 8. Output span is 4 at the same rhythm. What magnitude ratio do you record?","answer":"0.5","distractor":"2","alt":"4","why":"Both spans contain the same factor of two, so the ratio is four divided by eight."}
 cards: [{"q":"Which portion should be excluded from a steady sinusoidal fit?","answer":"The startup transient","distractor":"Every negative sample","why":"Fit a sinusoid at the same frequency to the output and divide its amplitude by the input amplitude."},{"q":"Frequency-response identification — what would you look for in a test?","answer":"Compare gain at two excitation amplitudes and inspect harmonics.","distractor":"Include the startup transient as a cycle of the steady response.","why":"Saturation introduces harmonics that bias a linear interpretation."}]
 ---
 
-Fit a sinusoid at the same frequency to the output and divide its amplitude by the input amplitude.
+## Test with a repeated wave
+
+A sudden step mixes many rhythms. Sometimes you want to know what the machine does at one rhythm in particular. Wiggle the command smoothly and wait until the early wobble fades. A linear machine then replies with the same rhythm.
+
+Compare two features of the reply. How tall is its wave? How late is its peak? These supply one pair of points for a Bode plot.
+
+## Use the same ruler twice
+
+Amplitude is the distance from the centre line to a peak. If the middle is hard to see, subtract the lowest value from the highest and halve the answer. Use the same convention for both signals.
+
+Divide output amplitude by input amplitude. For phase, measure the time between corresponding peaks and divide by the period $T$. A full period is 360 degrees. A late peak has negative phase.
+
+## Measure a quarter-cycle delay
+
+The input swings from −2 to 2. The output swings from 1 to 7. Their amplitudes are 2 and 3, so gain is $3/2=1.5$. The output’s offset does not affect this ratio.
+
+With a period of 0.4 second and a delay of 0.1 second, phase is −90°. Move the peaks together while keeping the heights fixed. That changes only the phase. Repeat at several frequencies to build a curve.

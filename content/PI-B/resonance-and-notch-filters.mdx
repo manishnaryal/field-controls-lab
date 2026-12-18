@@ -5,13 +5,32 @@ minutes: 15
 model: "pi-b-2"
 reading: "PI2 Ch. 9"
 formula: "fn = √(k/m)/(2π)"
-problem: "A belt drive rings near one frequency. Where should you begin looking for a resonant mode?"
+problem: "A belt drive shakes at one particular rhythm. How do we find that rhythm and reduce the vibration?"
 intuition: "Elasticity stores potential energy and mass stores kinetic energy."
 objectives: ["Calculate resonance estimate (Hz) from modal stiffness (N/m) and mass (kg).","Use the model to answer “What does a narrow notch attenuate?”"]
 note: "The mode moves with load and belt tension."
 field: "Sweep the model near resonance and compare phase before and after filtering."
 prompt: "Double modal stiffness (N/m) and hold mass (kg) fixed. Predict the new resonance estimate (Hz) before moving the slider."
+tex: "f_n=\\frac1{2\\pi}\\sqrt{\\frac{k}{m}}"
+bridges: "frequency.2 implementation.4"
+challenge: {"q":"Stiffness stays fixed while mass becomes four times larger. What happens to the estimated natural frequency?","answer":"It halves","distractor":"It falls to a quarter","alt":"It doubles","why":"Mass is under a square root in the denominator. A factor of four in mass produces a factor of two in period."}
 cards: [{"q":"What does a narrow notch attenuate?","answer":"A selected frequency band","distractor":"All DC commands","why":"Divide stiffness by mass in the undamped oscillator equation and convert angular frequency to hertz."},{"q":"Resonance and notch filters — what would you look for in a test?","answer":"Sweep the model near resonance and compare phase before and after filtering.","distractor":"Center the notch from one payload and assume the resonance is fixed.","why":"The mode moves with load and belt tension."}]
 ---
 
-Divide stiffness by mass in the undamped oscillator equation and convert angular frequency to hertz.
+## A ruler that sings at one pitch
+
+Hold a ruler over the edge of a desk and flick the free end. Shorten the overhang and listen to the pitch rise. Making the flexible part stiffer raises the rhythm it naturally prefers. Adding a weight tends to lower it.
+
+Repeated pushes near that rhythm can build a large vibration. This is **resonance**. A motor, belt and load can behave like a mass connected through a spring.
+
+## Match the dip to the peak
+
+Stiffness $k$ tells how much force a metre of stretch would require. Divide by mass and take a square root to get the natural rate in radians per second. Divide by $2\pi$ for cycles per second.
+
+A notch filter weakens commands in a narrow band. On a frequency graph it looks like a valley. Put that valley near the measured peak and compare the combined response. Damping can shift the actual peak away from the simple estimate.
+
+## Change the load
+
+For stiffness 4000 newtons per metre and mass 2 kilograms, the natural rate is $\sqrt{2000}\approx44.7$ radians per second. That is about 7.12 Hz. Increase the mass to 8 kilograms and the estimate halves.
+
+Keep the filter in its original place. Watch the new peak escape the dip. A fixed notch may leave a changed machine poorly protected from vibration.

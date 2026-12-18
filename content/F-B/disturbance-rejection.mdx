@@ -5,13 +5,32 @@ minutes: 20
 model: "f-b-4"
 reading: "F1 Ch. 2"
 formula: "abs(Δω) = τload/(b + K)"
-problem: "A conveyor slows as a package lands. How large is the speed dip after the transient?"
+problem: "A conveyor slows when a bag lands on it. How much slower will it run once the speed settles?"
 intuition: "Proportional speed feedback behaves like extra viscous damping in a simple motor model."
 objectives: ["Calculate speed drop (rad/s) from load torque (N·m) and closed-loop damping (N·m·s/rad).","Use the model to answer “Where should an unmeasured load step enter the model?”"]
 note: "A disturbance at the plant input has a different transfer path from output noise."
 field: "Apply a load step and compare droop before and after the drive reaches its current limit."
 prompt: "Double load torque (N·m) and hold closed-loop damping (N·m·s/rad) fixed. Predict the new speed drop (rad/s) before moving the slider."
+tex: "J\\dot{\\Delta\\omega}=-(b+K)\\Delta\\omega-\\tau_{\\rm load},\\qquad |\\Delta\\omega_\\infty|=\\frac{\\tau_{\\rm load}}{b+K}"
+bridges: "feedback.4 motor.2"
+challenge: {"q":"What changes when the flywheel inertia doubles with the same load and proportional feedback?","answer":"The initial slowdown is gentler","distractor":"The final speed drop doubles","alt":"The final speed drop vanishes","why":"Twice the inertia halves the initial acceleration. At steady speed acceleration is zero and inertia drops out."}
 cards: [{"q":"Where should an unmeasured load step enter the model?","answer":"At the physical disturbance input","distractor":"As a change in desired speed","why":"Set acceleration to zero and balance the added load with the changes in drag and feedback torque."},{"q":"Disturbance rejection — what would you look for in a test?","answer":"Apply a load step and compare droop before and after the drive reaches its current limit.","distractor":"Compute droop from the command while ignoring the applied torque.","why":"A disturbance at the plant input has a different transfer path from output noise."}]
 ---
 
-Set acceleration to zero and balance the added load with the changes in drag and feedback torque.
+## Someone puts a bag on the belt
+
+A conveyor is moving steadily when a heavy bag lands on it. The target speed stays the same. The new load tries to slow the belt. A change coming from outside the command is a **disturbance**.
+
+Watch for three events. The bag arrives, speed falls, and the controller pushes harder. A speed controller that only measures speed has to see some drop before it can respond.
+
+## What pushes back?
+
+If the motor slows, friction takes a little less torque. Call the saving per unit of lost speed $b$. The controller adds another $K$ units of torque per unit lost. Together they recover $(b+K)$ units for every unit of speed drop.
+
+Once the speed stops changing, the recovered torque must balance the added load. The inertia $J$ affects how quickly the speed changes on the way there.
+
+## Read the flat part after the bag arrives
+
+Suppose the extra load is 6 newton metres and the combined response is 3 newton metres for each radian per second of lost speed. The drop is $6/3=2$ radians per second. From 20 the belt settles at 18.
+
+Add inertia in the model. The drop starts more gently but ends at the same level. Now increase the feedback gain. That changes the final level too, provided the motor has enough torque left.

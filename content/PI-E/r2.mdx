@@ -5,13 +5,34 @@ minutes: 15
 model: "pi-e-2"
 reading: "PI6 Ch. 3"
 formula: "p_world = R p_local + t"
-problem: "A camera reports a part in its own frame. Where is it relative to the gripper?"
+problem: "A robot sees a cup eight centimetres straight ahead. Where is the cup on a map of the room?"
 intuition: "Picture a ruler attached to the camera rotating as the wrist turns."
 objectives: ["Calculate world x with 3 cm offset from local x (cm) and frame yaw (deg).","Use the model to answer “Why does a direction vector have homogeneous coordinate zero?”"]
 note: "Reversing a transform requires rotating the negative translation by the inverse rotation."
 field: "Check a known fixture at two camera orientations to expose a reversed transform."
 prompt: "Set pitch to zero. Rotate yaw by 90° and compare the first column with the translation column. Which changes when you slide the frame?"
+tex: "p_{\\rm world}=Rp_{\\rm local}+t,\\qquad x_{\\rm world}=x_0+d\\cos\\theta"
+bridges: "tracking.1 feedback.3"
+challenge: {"q":"A robot faces along world y and stands at world x equal to 5. A point lies 10 cm straight ahead. What is its world x in cm?","answer":"5","distractor":"15","alt":"10","why":"The local forward direction has no world x component. Only the base offset contributes."}
 cards: [{"q":"Why does a direction vector have homogeneous coordinate zero?","answer":"Translation should leave it unchanged","distractor":"It must rotate twice","why":"Rotate the local vector into the destination axes and then add the origin offset. A point on the local x axis projects onto world x by the cosine of yaw."},{"q":"Rigid-body motion — what would you look for in a test?","answer":"Check a known fixture at two camera orientations to expose a reversed transform.","distractor":"Check translation in one orientation and assume frame directions agree.","why":"Reversing a transform requires rotating the negative translation by the inverse rotation."}]
 ---
 
-Rotate the local vector into the destination axes and then add the origin offset. A point on the local x axis projects onto world x by the cosine of yaw.
+## Which way is forward?
+
+A robot says a cup is eight centimetres straight ahead. You are looking at the robot from above. Unless you know where the robot is and which way it faces, you cannot put the cup on your own map.
+
+A coordinate frame supplies an origin and directions for measuring. The robot’s frame travels with it. The world frame stays with the room. Both describe the same cup.
+
+## Turn the arrow, then move its base
+
+Draw an arrow from the robot to the cup. Rotate the arrow into the room’s directions. A rotation matrix $R$ is a table that performs that turn while keeping the arrow’s length. Then add the robot’s position $t$.
+
+The order matters. Turning the arrow about the robot is different from rotating the entire room position about the world origin. In a transform table the direction columns describe orientation and the last column holds the translation.
+
+## Locate the cup
+
+Put the robot’s origin at world coordinates $(3,0)$ centimetres. Its local forward axis makes 60° with world x. The eight-centimetre arrow contributes $8\cos60^\circ=4$ horizontally. Add the base offset to get 7 centimetres.
+
+Set the angle to 90°. The forward arrow points along world y, so the x coordinate becomes 3. Slide the base without turning it and see which column changes.
+
+Some tables add a last coordinate of one to a point and zero to a direction. The last column then shifts points but leaves directions unchanged. These are called homogeneous coordinates.

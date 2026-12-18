@@ -11,7 +11,26 @@ objectives: ["Calculate normalized residual from residual magnitude and noise de
 note: "A large residual can also reflect a bad model or disturbance."
 field: "Compare healthy and injected-fault residual distributions over several simulated duty cycles."
 prompt: "Double residual magnitude and hold noise deviation fixed. Predict the new normalized residual before moving the slider."
+tex: "r=y-\\hat y,\\qquad z=\\frac{|r|}{\\sigma}"
+bridges: "tracking.3 validation.1"
+challenge: {"q":"The reading is 9, prediction 13 and normal spread 2. What is the normalized size?","answer":"2","distractor":"−2","alt":"4","why":"The signed gap is minus four. Its absolute size divided by two is two."}
 cards: [{"q":"Why normalize residuals?","answer":"To account for different noise scales","distractor":"To prove a specific component failed","why":"Divide the residual magnitude by its expected standard deviation to compare channels in common units."},{"q":"Residual-based detection — what would you look for in a test?","answer":"Compare healthy and injected-fault residual distributions over several simulated duty cycles.","distractor":"Treat every residual crossing as proof that the actuator failed.","why":"A large residual can also reflect a bad model or disturbance."}]
 ---
 
-Divide the residual magnitude by its expected standard deviation to compare channels in common units.
+## How surprising is a gap of three?
+
+A weather sensor is three degrees away from a prediction. If normal readings wander by several degrees, that gap might be ordinary. If they usually agree within a tenth of a degree, the same gap stands out.
+
+The measurement minus the prediction is a **residual**. Keep the sign to see which way the mismatch points. Use the size when you want to notice unusually large gaps in either direction.
+
+## Build a ruler from normal variation
+
+The standard deviation $\sigma$ describes the typical spread of the residual under the conditions being studied. Divide the absolute gap by that spread. The answer is a count of spread units, so measurements in different units can be compared.
+
+Raising a threshold usually gives fewer false alerts but may miss smaller changes. A large gap can come from a sensor, an unexpected load or an inaccurate prediction.
+
+## Compare a quiet and noisy record
+
+A gap of 3 with normal spread 2 gives $3/2=1.5$. The same gap with spread 0.5 gives $3/0.5=6$. A demonstration threshold of three would flag only the second case.
+
+Watch the samples that cross the lines. Compare a single large jump with a smaller gap lasting many ticks. The pattern and the operating conditions give clues that one number cannot provide.

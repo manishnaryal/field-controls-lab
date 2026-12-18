@@ -5,13 +5,32 @@ minutes: 25
 model: "pi-a-3"
 reading: "PI1 Ch. 2"
 formula: "Iz ṙ = a Fyf − b Fyr"
-problem: "A steering step takes time to produce yaw. Which forces change the yaw rate?"
+problem: "Why can two pushes in the same direction turn a car in opposite directions?"
 intuition: "Front and rear axle forces create opposing moments about the mass center."
 objectives: ["Calculate yaw acceleration (rad/s²) from net yaw moment (N·m) and yaw inertia (kg·m²).","Use the model to answer “What distinguishes the dynamic model from simple geometry?”"]
 note: "A constant yaw rate can occur with nonzero lateral forces."
 field: "Compare measured yaw transients at two speeds with identical steering."
 prompt: "Double net yaw moment (N·m) and hold yaw inertia (kg·m²) fixed. Predict the new yaw acceleration (rad/s²) before moving the slider."
+tex: "I_z\\dot r=aF_{yf}-bF_{yr}"
+bridges: "feedback.5 feedback.3"
+challenge: {"q":"Both axle forces point left and produce equal opposite moments. What is zero in this model?","answer":"Yaw acceleration","distractor":"Total sideways force","alt":"Forward speed","why":"The turning moments cancel. The sideways forces still add."}
 cards: [{"q":"What distinguishes the dynamic model from simple geometry?","answer":"It includes tire forces and inertia","distractor":"It omits speed","why":"Sum their signed moments and divide by yaw inertia to obtain yaw acceleration."},{"q":"Dynamic bicycle model — what would you look for in a test?","answer":"Compare measured yaw transients at two speeds with identical steering.","distractor":"Treat the static turning circle as the complete transient response.","why":"A constant yaw rate can occur with nonzero lateral forces."}]
 ---
 
-Sum their signed moments and divide by yaw inertia to obtain yaw acceleration.
+## Why two sideways pushes can cancel a turn
+
+Put a ruler flat on a desk. Push its top end sideways. Now push the bottom end in the same sideways direction. The ruler wants to turn the other way. A car’s front and rear axles act at different ends of a similar lever.
+
+Rotation seen from above is called yaw. Yaw rate $r$ measures how quickly the nose changes direction. A change in yaw rate is yaw acceleration.
+
+## Measure the turning effect
+
+Multiply a sideways force by its distance along the car from the centre of mass. That gives a turning moment. In this model the front axle sits $a$ metres ahead and the rear sits $b$ metres behind. Their moments have opposite signs for forces pointing the same way.
+
+Divide the net moment by yaw inertia $I_z$. Large inertia means a given moment changes the turning rate more slowly.
+
+## Balance the two levers
+
+Suppose a front force of 1500 newtons acts 1.2 metres ahead. It gives 1800 newton metres. A rear force of 600 acts 1.5 metres behind and takes away 900. With inertia 1800, yaw acceleration is $900/1800=0.5$ radians per second squared.
+
+Balance the moments exactly. The car can still have sideways force and a steady turning rate. It is the change in rate that vanishes.

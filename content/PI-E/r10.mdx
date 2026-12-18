@@ -11,7 +11,26 @@ objectives: ["Calculate position gain from prior variance (m²) and gPS variance
 note: "Wheel slip can create systematic bias even when encoder noise is small."
 field: "Replay a dropout and compare predicted position with an independent reference after GPS returns."
 prompt: "Toggle the 3–7 s GPS outage. Increase wheel bias and inspect the estimated position error before and after the first returning fix."
+tex: "K=\\frac{P^-}{P^-+R},\\qquad \\hat x^+=\\hat x^-+K(z-\\hat x^-)"
+bridges: "tracking.2 tracking.3"
+challenge: {"q":"What should the measurement update do during a GPS outage in this example?","answer":"Skip the missing fix and keep predicting","distractor":"Use zero as the new position","alt":"Reuse the last fix as a fresh observation","why":"Missing data supplies no new position information. The prediction continues and its uncertainty is carried forward."}
 cards: [{"q":"What happens during a GPS dropout with uncertain odometry?","answer":"Prediction uncertainty generally grows","distractor":"Missing coordinates become zeros","why":"Linearize the motion at the current heading, propagate covariance and apply the correction only when a fix is available. The scalar position update is one special case."},{"q":"Localization and sensor fusion — what would you look for in a test?","answer":"Replay a dropout and compare predicted position with an independent reference after GPS returns.","distractor":"Replace missing GPS measurements with zeros during the outage.","why":"Wheel slip can create systematic bias even when encoder noise is small."}]
 ---
 
-Linearize the motion at the current heading, propagate covariance and apply the correction only when a fix is available. The scalar position update is one special case.
+## Where am I when the satellite disappears?
+
+A robot counts wheel turns to update its position. On a slippery patch the wheels spin farther than the robot travels. The position on its map starts creeping ahead of the real one. A satellite reading can help pull the dot back.
+
+**Localization** means estimating where the robot is. Combining wheel motion and occasional position measurements lets it keep moving between fixes while carrying an estimate of uncertainty.
+
+## Keep the map and its uncertainty together
+
+During a GPS outage, keep predicting from the wheels. Uncertain motion adds to the position variance. A missing reading provides no correction. Putting in a zero reading would falsely say that the robot had reached the origin.
+
+When a valid fix returns, compare it with the prediction. The Kalman gain tells what share of the gap to correct. A more uncertain prediction usually gives the returning reading a stronger voice.
+
+## Follow the first returning fix
+
+Suppose the wheels predict 12 metres and GPS says 9. With prediction variance 4 and GPS variance 9, gain is $4/13$. The correction is about −0.92 metre. The new estimate is about 11.08 metres.
+
+Switch on the outage and watch the uncertainty grow. Increase wheel bias and compare the actual mistake with the model’s confidence. Repeated slip in one direction can fool a model that expects only random scatter.

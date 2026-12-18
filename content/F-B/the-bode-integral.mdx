@@ -5,13 +5,36 @@ minutes: 15
 model: "f-b-8"
 reading: "F1 Ch. 14"
 formula: "∫ ln abs(S) dω = 0"
-problem: "A tuned drive rejects slow disturbances but rings in a narrow higher band. Where did the sensitivity go?"
+problem: "You make a machine much better at ignoring slow bumps. Will it now feel faster bumps more strongly?"
 intuition: "Under the usual stable open-loop and relative-degree conditions, suppression in one region costs amplification elsewhere."
 objectives: ["Calculate required mean ln abs(S) from attenuated bandwidth (rad/s) and positive lobe width (rad/s).","Use the model to answer “What does more low-frequency suppression often demand?”"]
 note: "Unstable open-loop poles and insufficient roll-off change the integral."
 field: "Plot sensitivity over a wide frequency span and include the resonant peak in your comparison."
 prompt: "Double attenuated bandwidth (rad/s) and hold positive lobe width (rad/s) fixed. Predict the new required mean ln abs(S) before moving the slider."
+tex: "\\int_0^\\infty \\ln |S(j\\omega)|\\,d\\omega=0"
+bridges: "limits.5 bandwidth.1"
+challenge: {"q":"A sketch has log sensitivity −1 from 0 to 6 rad/s and a single positive block 3 rad/s wide. What height balances it?","answer":"2","distractor":"0.5","alt":"6","why":"The missing area is six. Spread that across a width of three to get height two."}
 cards: [{"q":"What does more low-frequency suppression often demand?","answer":"More sensitivity at other frequencies","distractor":"Zero noise response at all frequencies","why":"Approximate the negative lobe by mean log sensitivity minus one. Balance its area with a rectangular positive lobe."},{"q":"The Bode integral — what would you look for in a test?","answer":"Plot sensitivity over a wide frequency span and include the resonant peak in your comparison.","distractor":"Measure only the frequency band where the disturbance rejection improved.","why":"Unstable open-loop poles and insufficient roll-off change the integral."}]
 ---
 
-Approximate the negative lobe by mean log sensitivity minus one. Balance its area with a rectangular positive lobe.
+## Push down on a waterbed
+
+Push one part of a waterbed down and another part rises. A similar trade happens in many feedback systems. Reducing the effect of disturbances at slow rhythms can make some faster disturbances worse.
+
+Plot sensitivity against frequency. Below a size of one, disturbances shrink. Above one, they grow. The natural logarithm turns a size of one into zero, so you can see the good and bad regions on opposite sides of a line.
+
+## Count squares on a straight frequency axis
+
+Imagine cutting out the shaded parts of the graph. Under the usual assumptions the area below zero balances the area above. This version assumes a stable closed loop, a stable rational open loop and at least two more poles than zeros. Unstable open-loop poles change the balance.
+
+Measure width in radians per second. The familiar scale that spaces frequencies by factors of ten would give the widths the wrong weight.
+
+## Squeeze the raised section
+
+Use rectangular regions to make the counting easy. Hold $\ln
+
+S
+
+$ at −1 over a width of 4. That gives an area of −4. If the only raised region has width 2, its average height must be $4/2=2$.
+
+Give the raised part twice as much room. Its required average height halves. A real curve is rounded, so the balance limits the total area but cannot tell you exactly where a peak will land.

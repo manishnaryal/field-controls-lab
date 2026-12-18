@@ -5,13 +5,32 @@ minutes: 20
 model: "pi-e-4"
 reading: "PI6 Ch. 5"
 formula: "abs(det J) = L₁ L₂ abs(sin q₂)"
-problem: "Near full reach a small outward move commands huge joint rates. Why does the arm lose a direction?"
+problem: "A fully stretched arm can move sideways. Why is moving straight out a different problem?"
 intuition: "At full extension both joints initially move the tip sideways."
 objectives: ["Calculate manipulability (m²) from elbow angle (deg) and link length product (m²).","Use the model to answer “What does a loss of Jacobian rank mean?”"]
 note: "Damped inversion limits rates by accepting some tracking error. It cannot restore a missing direction."
 field: "Inspect the smallest singular value and commanded joint speeds along a reach."
 prompt: "Straighten the elbow to 0°. Watch the green velocity ellipse collapse, then bend the elbow to 90°."
+tex: "\\dot p=J(q)\\dot q,\\qquad |\\det J|=L_1L_2|\\sin q_2|"
+bridges: "directions.2 bandwidth.4"
+challenge: {"q":"A two-link arm is exactly straight. Which tiny tip motion is unavailable at that instant?","answer":"Motion along the line of the arm","distractor":"Motion perpendicular to the arm","alt":"Every kind of motion","why":"Both joint rotations initially sweep sideways. Their velocity arrows cannot add to a direction along the straight links."}
 cards: [{"q":"What does a loss of Jacobian rank mean?","answer":"Some instantaneous tool velocities are unavailable","distractor":"The arm loses all motion","why":"Differentiate the forward position with respect to both joints to form the Jacobian. Its determinant measures the area scaling of the velocity map."},{"q":"Velocity kinematics and singularities — what would you look for in a test?","answer":"Inspect the smallest singular value and commanded joint speeds along a reach.","distractor":"Inspect only the final position while the arm is stationary.","why":"Damped inversion limits rates by accepting some tracking error. It cannot restore a missing direction."}]
 ---
 
-Differentiate the forward position with respect to both joints to form the Jacobian. Its determinant measures the area scaling of the velocity map.
+## Why a straight arm gets stuck
+
+Stretch your arm straight across a desk. A tiny turn at the shoulder moves your hand sideways. A tiny turn at the elbow also moves it sideways. Neither gives an immediate movement straight out along the arm.
+
+Bend the elbow. Now the two tiny motions point in different directions. Combining them can move the hand in any direction in the plane.
+
+## Read the green oval
+
+A table called the **Jacobian** turns joint speeds into tip velocity. Its two columns are the little tip motions made by each joint separately. When they point in the same direction the arm loses one independent motion. This posture is called a singularity.
+
+Try all pairs of joint speeds of the same combined size. Their possible tip velocities trace an oval. Its narrow direction is hard to move along. The absolute determinant measures how the area of a unit patch scales.
+
+## Compare three bends
+
+With link-length product 2 and elbow angle 30°, the measure is $2\sin30^\circ=1$. At 90° it is 2. Straighten to 0° and it drops to zero.
+
+Watch the oval flatten into a line. Near this posture an inverse calculation may demand extremely fast joints to produce a modest tip speed. Limiting the requested speeds helps protect the model from huge numbers, but the missing direction is still missing.
