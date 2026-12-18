@@ -1,35 +1,178 @@
+"use client";
 import Link from "next/link";
-import { ActivitySquare } from "lucide-react";
-
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  Activity,
+  Search,
+  X,
+  ChartNoAxesColumn,
+  BookOpen,
+  Layers,
+  FlaskConical,
+  Files,
+  ArrowUpRight,
+} from "lucide-react";
+import { route, num, type CourseModule } from "@/lib/course";
+import { useStudy, percent } from "./progress";
 const links = [
-  { href: "/labs", label: "Labs" },
-  { href: "/blog", label: "Blog" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/about", label: "About" }
-];
-
-export function Header() {
+  ["/", "Course", BookOpen],
+  ["/practice", "Practice", Layers],
+  ["/labs", "Labs", FlaskConical],
+  ["/cheat-sheets", "Cheat sheets", Files],
+] as const;
+type Hit = { name: string; label: string; href: string };
+export function Header({ modules }: { modules: CourseModule[] }) {
+  const pathname = usePathname(),
+    ref = useRef<HTMLDialogElement>(null),
+    [query, setQuery] = useState(""),
+    [bank, setBank] = useState<Hit[]>([]);
+  const study = useStudy();
+  function open() {
+    setQuery("");
+    ref.current?.showModal();
+    if (!bank.length)
+      fetch("/api/search")
+        .then((r) => r.json())
+        .then(setBank)
+        .catch(() => {});
+  }
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        open();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  });
+  const base = modules.flatMap((m) => [
+    { name: m.title, label: m.id, href: "/course/" + m.id },
+    ...m.lessons.map((l) => ({ name: l.title, label: num(l), href: route(l) })),
+  ]);
+  const match = (h: Hit) =>
+    query
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .every((q) => (h.name + " " + h.label).toLowerCase().includes(q));
+  const results = query.trim()
+    ? [...base, ...bank].filter(match)
+    : base.filter((x) => x.href.split("/").length === 3);
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/92 backdrop-blur">
-      <div className="mx-auto flex max-w-[1800px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-ink">
-          <ActivitySquare className="h-6 w-6 text-signal" aria-hidden="true" />
-          <span>Field Controls Lab</span>
+    <header className="top">
+      <div className="shell bar">
+        <Link href="/" className="brand">
+          <span>
+            <Activity strokeWidth={2.6} size={23} />
+          </span>
+          Field Controls Lab
         </Link>
-        <nav className="hidden items-center gap-6 text-sm font-medium text-steel md:flex">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className="transition hover:text-ink">
-              {link.label}
+        <nav aria-label="Primary">
+          {links.map(([href, label, I]) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={
+                (
+                  href === "/"
+                    ? pathname === "/" || pathname.startsWith("/course")
+                    : pathname.startsWith(href)
+                )
+                  ? "page"
+                  : undefined
+              }
+            >
+              <I size={17} />
+              {label}
             </Link>
           ))}
         </nav>
-        <Link
-          href="/labs/real-world-pid"
-          className="rounded-md bg-ink px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
-        >
-          Open Lab
-        </Link>
+        <div className="head-tools">
+          <button onClick={open} className="finder" aria-label="Search course">
+            <Search size={17} />
+            <span>Search</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <Link
+            className="my-progress"
+            href="/progress"
+            aria-label="My progress"
+          >
+            <ChartNoAxesColumn size={18} strokeWidth={2.6} />
+            <span>
+              {percent(
+                modules.flatMap((m) => m.lessons),
+                study.done,
+              )}
+              %
+            </span>
+          </Link>
+        </div>
       </div>
+      <dialog
+        ref={ref}
+        className="modal"
+        onClick={(e) => {
+          if (e.target === ref.current) ref.current.close();
+        }}
+        aria-label="Search course"
+      >
+        <div>
+          <div className="search-input">
+            <Search size={20} />
+            <input
+              autoFocus
+              value={query}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === "ArrowDown") {
+                  e.preventDefault();
+                  const first = ref.current?.querySelector("a");
+                  if (e.key === "Enter") first?.click();
+                  else first?.focus();
+                }
+              }}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search lessons, formulas and questions"
+              aria-label="Search lessons, formulas and questions"
+            />
+            <button aria-label="Close" onClick={() => ref.current?.close()}>
+              <X size={20} />
+            </button>
+          </div>
+          <div className="hits">
+            <small>
+              {query ? results.length + " results" : "Browse modules"}
+            </small>
+            {results.map((h, i) => (
+              <Link
+                href={h.href}
+                prefetch={false}
+                key={i}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    const el =
+                      e.key === "ArrowDown"
+                        ? e.currentTarget.nextElementSibling
+                        : e.currentTarget.previousElementSibling;
+                    if (el instanceof HTMLAnchorElement) el.focus();
+                    else if (e.key === "ArrowUp")
+                      ref.current?.querySelector("input")?.focus();
+                  }
+                }}
+                onClick={() => ref.current?.close()}
+              >
+                <span>{h.label}</span>
+                {h.name}
+                <ArrowUpRight size={16} />
+              </Link>
+            ))}
+            {!results.length && <p>Try a module code, “payload” or “PID”.</p>}
+          </div>
+        </div>
+      </dialog>
     </header>
   );
 }

@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Choosing sample time"
+minutes: 25
+model: "f-c-6"
+reading: "F3 Ch. 11"
+formula: "N = fs / fb"
+problem: "A processor is near capacity. How many updates are available over a bandwidth-frequency cycle?"
+intuition: "A controller needs time to see motion and act before phase lag grows too large."
+objectives: ["Calculate samples per cycle from sampling rate (Hz) and bandwidth (Hz).","Use the model to answer “Is meeting the Nyquist limit alone enough for good feedback?”"]
+note: "Bandwidth rules of thumb need a measured delay budget."
+field: "Compare the same loop at 10, 100 and 1000 Hz with identical physical gains."
+prompt: "Set the gain to 1, then increase it to 4. Compare the three sample rates and identify which response diverges first."
+cards: [{"q":"Is meeting the Nyquist limit alone enough for good feedback?","answer":"No, phase and delay still matter","distractor":"Yes, always","why":"Divide the period of the fastest intended closed-loop cycle by the sample period."},{"q":"Choosing sample time — what would you look for in a test?","answer":"Compare the same loop at 10, 100 and 1000 Hz with identical physical gains.","distractor":"Keep the discrete integral increment unchanged across sample rates.","why":"Bandwidth rules of thumb need a measured delay budget."}]
+---
+
+Divide the period of the fastest intended closed-loop cycle by the sample period.

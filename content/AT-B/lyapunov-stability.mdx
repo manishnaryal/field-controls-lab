@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Lyapunov stability"
+minutes: 25
+model: "at-b-3"
+reading: "AT3 Ch. 3"
+formula: "V = x²/2,   V̇ = −k x²"
+problem: "A servo returns after a perturbation. Can you prove its energy decreases?"
+intuition: "A positive energy function measures departure from the equilibrium."
+objectives: ["Calculate energy derivative from state magnitude and decay gain.","Use the model to answer “What does strict energy decrease away from the origin support here?”"]
+note: "A nonpositive derivative needs further analysis to infer convergence."
+field: "Check energy along trajectories at the edge of the modeled range."
+prompt: "Double state magnitude and hold decay gain fixed. Predict the new energy derivative before moving the slider."
+cards: [{"q":"What does strict energy decrease away from the origin support here?","answer":"Asymptotic stability","distractor":"A sustained orbit","why":"Differentiate the quadratic along motion governed by negative proportional decay and substitute the state derivative."},{"q":"Lyapunov stability — what would you look for in a test?","answer":"Check energy along trajectories at the edge of the modeled range.","distractor":"Check the sign of the energy instead of its derivative along motion.","why":"A nonpositive derivative needs further analysis to infer convergence."}]
+---
+
+Differentiate the quadratic along motion governed by negative proportional decay and substitute the state derivative.

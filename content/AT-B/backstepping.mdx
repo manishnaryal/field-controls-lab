@@ -1,0 +1,17 @@
+---
+order: 7
+title: "Backstepping"
+minutes: 20
+model: "at-b-7"
+reading: "AT3 Ch. 3, 9"
+formula: "v* = −k₁ e"
+problem: "A motor receives torque commands but the target is position. Which velocity would reduce the position error?"
+intuition: "Design the motion one state at a time."
+objectives: ["Calculate virtual velocity from position error and desired decay.","Use the model to answer “What does the next design step stabilize?”"]
+note: "The virtual command derivative appears in the next step."
+field: "Compare the virtual velocity with attainable velocity during a load step."
+prompt: "Double position error and hold desired decay fixed. Predict the new virtual velocity before moving the slider."
+cards: [{"q":"What does the next design step stabilize?","answer":"Error relative to the virtual command","distractor":"Only the raw torque","why":"Choose a virtual velocity giving exponential position decay, then design the next input to reduce velocity tracking error using a composite energy function."},{"q":"Backstepping — what would you look for in a test?","answer":"Compare the virtual velocity with attainable velocity during a load step.","distractor":"Verify the virtual control while assuming the inner state always follows it.","why":"The virtual command derivative appears in the next step."}]
+---
+
+Choose a virtual velocity giving exponential position decay, then design the next input to reduce velocity tracking error using a composite energy function.

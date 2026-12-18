@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Functional safety concepts"
+minutes: 25
+model: "pi-d-6"
+reading: "PI4 · Functional safety concept"
+formula: "Tresponse = Tdetect + Treact"
+problem: "A team is tracing a sensor fault through a demonstration system. Which timing assumptions link detection and response?"
+intuition: "A trace connects an identified hazard to a goal, a requirement and evidence."
+objectives: ["Calculate modeled response time (ms) from detection time (ms) and reaction time (ms).","Use the model to answer “What connects a requirement to its verification evidence?”"]
+note: "This example teaches terminology. A simulation cannot establish compliance with a functional safety standard."
+field: "Annotate a replay with detection and reaction times, then identify latency terms missing from the model."
+prompt: "Double detection time (ms) and hold reaction time (ms) fixed. Predict the new modeled response time (ms) before moving the slider."
+cards: [{"q":"What connects a requirement to its verification evidence?","answer":"Traceability","distractor":"A fast nominal run alone","why":"Add successive time intervals in a simplified sequential model and identify omitted delays before drawing conclusions."},{"q":"Functional safety concepts — what would you look for in a test?","answer":"Annotate a replay with detection and reaction times, then identify latency terms missing from the model.","distractor":"Treat a simulated detection time as a complete compliance assessment.","why":"This example teaches terminology. A simulation cannot establish compliance with a functional safety standard."}]
+---
+
+Add successive time intervals in a simplified sequential model and identify omitted delays before drawing conclusions.

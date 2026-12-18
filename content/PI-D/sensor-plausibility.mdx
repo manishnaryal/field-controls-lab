@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Sensor plausibility"
+minutes: 25
+model: "pi-d-3"
+reading: "PI5 Ch. 8"
+formula: "v = Δy/Δt"
+problem: "A steering sensor jumps between timestamps. Could the apparent rate come from normal motion?"
+intuition: "A plausible value can still arrive at an implausible speed."
+objectives: ["Calculate observed rate from signal change and elapsed time (ms).","Use the model to answer “What can make a valid sample appear implausible?”"]
+note: "Wrapped angles must be unwrapped before differencing."
+field: "Replay resets, rollovers and dropped messages alongside ordinary sensor noise."
+prompt: "Double signal change and hold elapsed time (ms) fixed. Predict the new observed rate before moving the slider."
+cards: [{"q":"What can make a valid sample appear implausible?","answer":"Using the wrong interval","distractor":"Recording timestamps","why":"Divide consecutive differences by their actual timestamp separation before comparing against a physical model."},{"q":"Sensor plausibility — what would you look for in a test?","answer":"Replay resets, rollovers and dropped messages alongside ordinary sensor noise.","distractor":"Differentiate angle readings across a wrap without unwrapping them.","why":"Wrapped angles must be unwrapped before differencing."}]
+---
+
+Divide consecutive differences by their actual timestamp separation before comparing against a physical model.

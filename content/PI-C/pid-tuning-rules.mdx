@@ -1,0 +1,17 @@
+---
+order: 5
+title: "PID tuning rules"
+minutes: 15
+model: "pi-c-5"
+reading: "PI3 Ch. 6"
+formula: "Kc = τ/[K(λ + θ)]"
+problem: "A thermal process has a long lag and known dead time. How should a gentler response affect gain?"
+intuition: "Lambda tuning trades response speed for robustness."
+objectives: ["Calculate iMC-style Kc from time constant (s) and desired λ (s).","Use the model to answer “What happens as λ increases?”"]
+note: "Ziegler–Nichols, SIMC and lambda rules use different assumptions and can give very different transients."
+field: "Compare candidate settings in simulation with added delay and gain uncertainty."
+prompt: "Double time constant (s) and hold desired λ (s) fixed. Predict the new iMC-style Kc before moving the slider."
+cards: [{"q":"What happens as λ increases?","answer":"The proposed gain decreases","distractor":"The proposed gain increases","why":"For a first-order-plus-delay PI estimate, divide time constant by process gain times the sum of desired response time and delay. Here gain is two and delay is one second."},{"q":"PID tuning rules — what would you look for in a test?","answer":"Compare candidate settings in simulation with added delay and gain uncertainty.","distractor":"Select the shortest rise time without checking overshoot or sensitivity.","why":"Ziegler–Nichols, SIMC and lambda rules use different assumptions and can give very different transients."}]
+---
+
+For a first-order-plus-delay PI estimate, divide time constant by process gain times the sum of desired response time and delay. Here gain is two and delay is one second.

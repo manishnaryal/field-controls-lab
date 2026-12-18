@@ -1,0 +1,17 @@
+---
+order: 2
+title: "Controllability and observability"
+minutes: 15
+model: "f-d-2"
+reading: "F1 Ch. 7–8"
+formula: "O = [C ; CA],   det O = c² Δt"
+problem: "A cart has a position sensor but no tachometer. Can two samples reveal speed?"
+intuition: "A moving state leaves a signature in successive readings."
+objectives: ["Calculate observability determinant from sample interval (s) and sensor gain.","Use the model to answer “Can an observable mode be uncontrollable?”"]
+note: "A full-rank matrix may still be poorly conditioned in noise."
+field: "Compare the rank test with noisy finite differences as the sample spacing shrinks."
+prompt: "Double sample interval (s) and hold sensor gain fixed. Predict the new observability determinant before moving the slider."
+cards: [{"q":"Can an observable mode be uncontrollable?","answer":"Yes, sensing and actuation are different maps","distractor":"No, observability guarantees actuation","why":"For constant velocity the first observation row is [c, 0] and the second is [c, cΔt]. Full column rank distinguishes both states, while controllability asks whether inputs can move them."},{"q":"Controllability and observability — what would you look for in a test?","answer":"Compare the rank test with noisy finite differences as the sample spacing shrinks.","distractor":"Treat a full-rank result as proof that velocity is accurately estimated in noise.","why":"A full-rank matrix may still be poorly conditioned in noise."}]
+---
+
+For constant velocity the first observation row is [c, 0] and the second is [c, cΔt]. Full column rank distinguishes both states, while controllability asks whether inputs can move them.

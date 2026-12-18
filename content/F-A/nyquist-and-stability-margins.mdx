@@ -1,0 +1,17 @@
+---
+order: 8
+title: "Nyquist and stability margins"
+minutes: 15
+model: "f-a-8"
+reading: "F1 Ch. 10"
+formula: "T ≈ PM · π/(180ωc)"
+problem: "A stable steering loop oscillates after a network update. How much pure delay could consume its margin?"
+intuition: "A delay rotates the frequency response without changing its magnitude."
+objectives: ["Calculate delay margin (s) from phase margin (deg) and crossover (rad/s).","Use the model to answer “What does a pure delay change at a fixed frequency?”"]
+note: "Multiple crossovers can give a smaller margin than the one inspected."
+field: "Add delay in the Master Lab and compare the measured onset of oscillation with the estimate."
+prompt: "Double phase margin (deg) and hold crossover (rad/s) fixed. Predict the new delay margin (s) before moving the slider."
+cards: [{"q":"What does a pure delay change at a fixed frequency?","answer":"Phase only","distractor":"Magnitude only","why":"At a single gain crossover, equate delay phase loss to the available phase margin in radians. A full Nyquist test also accounts for unstable open-loop poles and encirclements of minus one."},{"q":"Nyquist and stability margins — what would you look for in a test?","answer":"Add delay in the Master Lab and compare the measured onset of oscillation with the estimate.","distractor":"Compare the network average with the loop period and ignore phase at crossover.","why":"Multiple crossovers can give a smaller margin than the one inspected."}]
+---
+
+At a single gain crossover, equate delay phase loss to the available phase margin in radians. A full Nyquist test also accounts for unstable open-loop poles and encirclements of minus one.

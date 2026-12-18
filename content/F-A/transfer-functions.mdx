@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Transfer functions"
+minutes: 25
+model: "f-a-3"
+reading: "F1 Ch. 9"
+formula: "G(0) = Δy∞ / Δu"
+problem: "A valve changes flow after a voltage step. How much permanent change does each volt buy?"
+intuition: "A stable linear plant has a repeatable ratio between settled changes."
+objectives: ["Calculate dC gain from output step and input step.","Use the model to answer “Which samples determine the DC gain?”"]
+note: "A static gain says little about delay or overshoot."
+field: "Repeat small steps both ways around the same operating point and compare the settled gain."
+prompt: "Double output step and hold input step fixed. Predict the new dC gain before moving the slider."
+cards: [{"q":"Which samples determine the DC gain?","answer":"Settled changes from the baseline","distractor":"The first peak divided by the final output","why":"With zero initial conditions divide the transformed output by the transformed input, then take the zero-frequency limit for the static gain."},{"q":"Transfer functions — what would you look for in a test?","answer":"Repeat small steps both ways around the same operating point and compare the settled gain.","distractor":"Measure peak flow while the valve is still moving and divide by the absolute voltage.","why":"A static gain says little about delay or overshoot."}]
+---
+
+With zero initial conditions divide the transformed output by the transformed input, then take the zero-frequency limit for the static gain.

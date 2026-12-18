@@ -1,0 +1,17 @@
+---
+order: 1
+title: "Configuration space and degrees of freedom"
+minutes: 20
+model: "pi-e-1"
+reading: "PI6 Ch. 2"
+formula: "M = 3(n − 1) − 2j"
+problem: "Two motor readings describe a pick arm. Does that uniquely identify the point and the arm posture?"
+intuition: "Think of every possible pair of encoder readings as a point on a second map."
+objectives: ["Calculate mobility (DOF) from moving planar links and revolute joints.","Use the model to answer “How many coordinates describe an open planar two-joint arm?”"]
+note: "Grübler’s count assumes independent constraints. A negative result signals an invalid or overconstrained example."
+field: "Record both joint angles on two reaches to the same point. Compare the elbow configurations."
+prompt: "Drag the elbow and wrist. Watch the joint-angle point move, then set the mobility calculator to two moving links and two revolute joints."
+cards: [{"q":"How many coordinates describe an open planar two-joint arm?","answer":"Two","distractor":"Four","why":"Each moving planar link starts with three freedoms. A revolute joint removes two independent translations, leaving rotation about the pin."},{"q":"Configuration space and degrees of freedom — what would you look for in a test?","answer":"Record both joint angles on two reaches to the same point. Compare the elbow configurations.","distractor":"Infer the elbow branch from the tip position alone.","why":"Grübler’s count assumes independent constraints. A negative result signals an invalid or overconstrained example."}]
+---
+
+Each moving planar link starts with three freedoms. A revolute joint removes two independent translations, leaving rotation about the pin.

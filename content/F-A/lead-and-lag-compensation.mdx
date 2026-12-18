@@ -1,0 +1,17 @@
+---
+order: 9
+title: "Lead and lag compensation"
+minutes: 25
+model: "f-a-9"
+reading: "F1 Ch. 12"
+formula: "ωm = √(ωz ωp)"
+problem: "A motor needs more phase near crossover. Where should the compensator act most strongly?"
+intuition: "A lead network places its zero below its pole, lifting phase between the two corners."
+objectives: ["Calculate center frequency (rad/s) from zero rate (rad/s) and pole rate (rad/s).","Use the model to answer “Which ordering produces phase lead?”"]
+note: "Lead can amplify encoder noise. Lag adds low-frequency gain relative to high frequency but costs phase."
+field: "Measure the new crossover after compensation and inspect the noise spectrum of the motor command."
+prompt: "Double zero rate (rad/s) and hold pole rate (rad/s) fixed. Predict the new center frequency (rad/s) before moving the slider."
+cards: [{"q":"Which ordering produces phase lead?","answer":"Zero below the pole","distractor":"Pole below the zero","why":"The phase difference peaks halfway between the corners on a log scale. Exponentiating that midpoint gives their geometric mean."},{"q":"Lead and lag compensation — what would you look for in a test?","answer":"Measure the new crossover after compensation and inspect the noise spectrum of the motor command.","distractor":"Keep the old gain crossover in the calculation after inserting the compensator.","why":"Lead can amplify encoder noise. Lag adds low-frequency gain relative to high frequency but costs phase."}]
+---
+
+The phase difference peaks halfway between the corners on a log scale. Exponentiating that midpoint gives their geometric mean.

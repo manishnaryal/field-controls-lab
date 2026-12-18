@@ -1,0 +1,17 @@
+---
+order: 5
+title: "Failure modes and effects analysis"
+minutes: 15
+model: "pi-d-5"
+reading: "PI4 · Hazard analysis"
+formula: "λobs = n/T"
+problem: "A sensor freezes during endurance trials. Which downstream effects belong in the review?"
+intuition: "Trace the failure mode through local function to the behavior experienced by the machine operator."
+objectives: ["Calculate observed events per hour from occurrences in test and test hours.","Use the model to answer “Can occurrence alone rank consequences?”"]
+note: "Test counts alone cannot determine safety integrity or certify risk."
+field: "Document the assumed failure, local effect, system effect and supporting evidence for each simulated case."
+prompt: "Double occurrences in test and hold test hours fixed. Predict the new observed events per hour before moving the slider."
+cards: [{"q":"Can occurrence alone rank consequences?","answer":"No, severity also matters","distractor":"Yes, rare events are harmless","why":"Divide event count by observed exposure to describe the sample, then consider consequences and detection separately."},{"q":"Failure modes and effects analysis — what would you look for in a test?","answer":"Document the assumed failure, local effect, system effect and supporting evidence for each simulated case.","distractor":"Use a low observed event rate to rule out severe consequences.","why":"Test counts alone cannot determine safety integrity or certify risk."}]
+---
+
+Divide event count by observed exposure to describe the sample, then consider consequences and detection separately.

@@ -1,0 +1,17 @@
+---
+order: 4
+title: "Pressure and load"
+minutes: 20
+model: "pi-f-4"
+reading: "PI9 Ch. 1 · Background"
+formula: "F = pA"
+problem: "A lift stalls with a heavy load. How much force is available in the ideal single-chamber model?"
+intuition: "Pressure applied over a piston face creates force."
+objectives: ["Calculate ideal force (N) from effective pressure (MPa) and area (cm²).","Use the model to answer “Why can actual output force be lower?”"]
+note: "Using equal areas on a single-rod cylinder gives the wrong force balance."
+field: "Compare simulated chamber forces against load and friction through a stroke."
+prompt: "Double effective pressure (MPa) and hold area (cm²) fixed. Predict the new ideal force (N) before moving the slider."
+cards: [{"q":"Why can actual output force be lower?","answer":"Back pressure and friction","distractor":"A higher sample rate alone","why":"Multiply pressure in pascals by area in square meters. For a double-acting cylinder subtract the opposing chamber force."},{"q":"Pressure and load — what would you look for in a test?","answer":"Compare simulated chamber forces against load and friction through a stroke.","distractor":"Estimate net force from supply pressure alone on a double-acting cylinder.","why":"Using equal areas on a single-rod cylinder gives the wrong force balance."}]
+---
+
+Multiply pressure in pascals by area in square meters. For a double-acting cylinder subtract the opposing chamber force.

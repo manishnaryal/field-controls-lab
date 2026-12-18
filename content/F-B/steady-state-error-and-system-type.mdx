@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Steady-state error and system type"
+minutes: 25
+model: "f-b-3"
+reading: "F1 Ch. 7, 12"
+formula: "e∞ = v/Kv"
+problem: "An axis tracks a fixed position yet trails a moving target. What offset remains during a ramp?"
+intuition: "One open-loop integrator removes stable step error but leaves a constant lag behind a ramp."
+objectives: ["Calculate ramp error from ramp slope and velocity constant Kv.","Use the model to answer “What does a stable type-one unity feedback loop usually track without offset?”"]
+note: "The final value theorem requires the relevant poles to be stable."
+field: "Compare a position step with a constant velocity segment before changing integral action."
+prompt: "Double ramp slope and hold velocity constant Kv fixed. Predict the new ramp error before moving the slider."
+cards: [{"q":"What does a stable type-one unity feedback loop usually track without offset?","answer":"A step","distractor":"A nonzero ramp","why":"Apply the final value theorem to the ramp input multiplied by sensitivity, using the low-frequency limit of s times loop gain."},{"q":"Steady-state error and system type — what would you look for in a test?","answer":"Compare a position step with a constant velocity segment before changing integral action.","distractor":"Use the last sample of a step test to predict every ramp error.","why":"The final value theorem requires the relevant poles to be stable."}]
+---
+
+Apply the final value theorem to the ramp input multiplied by sensitivity, using the low-frequency limit of s times loop gain.

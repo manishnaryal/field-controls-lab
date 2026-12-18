@@ -1,0 +1,17 @@
+---
+order: 1
+title: "Valve flow equation"
+minutes: 20
+model: "pi-f-1"
+reading: "PI9 Ch. 1 · Fluid properties"
+formula: "Q = Cd A √(2Δp/ρ)"
+problem: "The same valve command produces different flow under load. What else determines flow?"
+intuition: "A pressure difference accelerates fluid through the opening."
+objectives: ["Calculate flow (L/min) from orifice area (mm²) and pressure drop (MPa).","Use the model to answer “What happens when pressure drop quadruples at fixed opening?”"]
+note: "The orifice approximation depends on the flow regime and pressure direction."
+field: "Compare pressure on both sides of the metering edge with measured flow."
+prompt: "Double orifice area (mm²) and hold pressure drop (MPa) fixed. Predict the new flow (L/min) before moving the slider."
+cards: [{"q":"What happens when pressure drop quadruples at fixed opening?","answer":"Flow doubles","distractor":"Flow quadruples","why":"Multiply ideal jet speed by area and a discharge coefficient of 0.62. Use density 850 kg/m³, convert area and pressure to SI and express flow in liters per minute."},{"q":"Valve flow equation — what would you look for in a test?","answer":"Compare pressure on both sides of the metering edge with measured flow.","distractor":"Compare actuator flow at fixed command while treating all pressure drops as equal.","why":"The orifice approximation depends on the flow regime and pressure direction."}]
+---
+
+Multiply ideal jet speed by area and a discharge coefficient of 0.62. Use density 850 kg/m³, convert area and pressure to SI and express flow in liters per minute.

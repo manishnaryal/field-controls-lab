@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Path tracking"
+minutes: 25
+model: "pi-a-6"
+reading: "PI1 Ch. 3 · PI6 Ch. 13"
+formula: "Tpreview = Ld/v"
+problem: "A fixed look-ahead works slowly but oscillates at speed. How much preview time remains?"
+intuition: "The same distance is covered sooner at higher speed."
+objectives: ["Calculate preview time (s) from speed (m/s) and look-ahead (m).","Use the model to answer “What preserves constant preview time as speed rises?”"]
+note: "A long preview can cut tight corners."
+field: "Compare maximum path deviation and steering activity for fixed and scheduled preview."
+prompt: "Double speed (m/s) and hold look-ahead (m) fixed. Predict the new preview time (s) before moving the slider."
+cards: [{"q":"What preserves constant preview time as speed rises?","answer":"Increase look-ahead proportionally","distractor":"Decrease look-ahead proportionally","why":"Divide look-ahead distance by speed to express the preview in time."},{"q":"Path tracking — what would you look for in a test?","answer":"Compare maximum path deviation and steering activity for fixed and scheduled preview.","distractor":"Compare only the final lateral position on a straight road.","why":"A long preview can cut tight corners."}]
+---
+
+Divide look-ahead distance by speed to express the preview in time.

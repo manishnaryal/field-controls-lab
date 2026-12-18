@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Decoupling"
+minutes: 25
+model: "at-c-6"
+reading: "AT4 Ch. 10"
+formula: "u₁ = −g₁₂ u₂/g₁₁"
+problem: "Moving the lift causes unwanted tilt. Which simultaneous command would cancel the static interaction?"
+intuition: "Use the other command as a preview of cross motion."
+objectives: ["Calculate canceling command from cross gain and other command.","Use the model to answer “Why avoid exact inversion near singularity?”"]
+note: "An inverse can be noncausal or unstable."
+field: "Compare cancellation with actuator saturation and cross-gain errors."
+prompt: "Double cross gain and hold other command fixed. Predict the new canceling command before moving the slider."
+cards: [{"q":"Why avoid exact inversion near singularity?","answer":"It can demand huge inputs","distractor":"It always removes noise","why":"Set the first output to zero and solve for its compensating input with unit direct gain."},{"q":"Decoupling — what would you look for in a test?","answer":"Compare cancellation with actuator saturation and cross-gain errors.","distractor":"Invert the nominal gain exactly and assume no actuator can saturate.","why":"An inverse can be noncausal or unstable."}]
+---
+
+Set the first output to zero and solve for its compensating input with unit direct gain.

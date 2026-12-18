@@ -1,0 +1,17 @@
+---
+order: 5
+title: "Inverse kinematics"
+minutes: 15
+model: "pi-e-5"
+reading: "PI6 Ch. 6"
+formula: "cos q₂ = (x² + y² − L₁² − L₂²)/(2 L₁ L₂)"
+problem: "The gripper must reach a new bin. Which elbow posture avoids the fixture?"
+intuition: "Imagine intersecting two circles centered on the shoulder and the target."
+objectives: ["Calculate elbow cosine for unit links from target x (m) and target y (m).","Use the model to answer “How can a redundant arm avoid a limit while holding a tool target?”"]
+note: "An inverse solver can converge to a different posture when seeded far from the current one."
+field: "Verify the solution by forward kinematics and check all intermediate joint limits."
+prompt: "Click a point inside the workspace and switch elbow branches. Step the numerical solver until its residual is small. Then move the target outside the circle."
+cards: [{"q":"How can a redundant arm avoid a limit while holding a tool target?","answer":"Add a feasible null-space motion","distractor":"Force all joint speeds to zero","why":"Apply the cosine rule to the triangle. Two signs of the elbow angle give the two branches, and a cosine outside the unit interval signals an unreachable request."},{"q":"Inverse kinematics — what would you look for in a test?","answer":"Verify the solution by forward kinematics and check all intermediate joint limits.","distractor":"Accept any solver result with low tip error before checking posture.","why":"An inverse solver can converge to a different posture when seeded far from the current one."}]
+---
+
+Apply the cosine rule to the triangle. Two signs of the elbow angle give the two branches, and a cosine outside the unit interval signals an unreachable request.

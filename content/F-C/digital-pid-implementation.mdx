@@ -1,0 +1,17 @@
+---
+order: 5
+title: "Digital PID implementation"
+minutes: 15
+model: "f-c-5"
+reading: "F3 Ch. 7"
+formula: "ΔI = Ki e Ts"
+problem: "A faster task doubles the integral action. Which time factor was lost?"
+intuition: "A sampled accumulator adds the area of a rectangle each cycle."
+objectives: ["Calculate integral increment from integral rate Ki·e and period (ms).","Use the model to answer “What happens to each increment when the rate doubles at fixed error?”"]
+note: "Check whether a controller library already embeds the sample time in its gains."
+field: "Compare integral growth over one second at two task rates."
+prompt: "Double integral rate Ki·e and hold period (ms) fixed. Predict the new integral increment before moving the slider."
+cards: [{"q":"What happens to each increment when the rate doubles at fixed error?","answer":"It halves","distractor":"It doubles","why":"Multiply error by integral gain and the elapsed time in seconds to approximate the continuous integral."},{"q":"Digital PID implementation — what would you look for in a test?","answer":"Compare integral growth over one second at two task rates.","distractor":"Compare the accumulated error after the same number of updates at different rates.","why":"Check whether a controller library already embeds the sample time in its gains."}]
+---
+
+Multiply error by integral gain and the elapsed time in seconds to approximate the continuous integral.

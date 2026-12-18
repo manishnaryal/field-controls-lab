@@ -1,0 +1,17 @@
+---
+order: 7
+title: "Delay and jitter"
+minutes: 20
+model: "f-c-7"
+reading: "F3 Ch. 11"
+formula: "Δφ = 360 f Δt"
+problem: "Steering oscillates only when network traffic spikes. How much phase can a late packet cost?"
+intuition: "A delayed command spends part of a cycle waiting in the queue."
+objectives: ["Calculate phase loss (deg) from crossover (Hz) and worst delay (ms).","Use the model to answer “Which timing statistic reveals a rare late task?”"]
+note: "A single pure delay approximates one timing condition. Variable jitter needs time-domain testing."
+field: "Replay a timestamp trace with missed updates and inspect peak tracking error."
+prompt: "Double crossover (Hz) and hold worst delay (ms) fixed. Predict the new phase loss (deg) before moving the slider."
+cards: [{"q":"Which timing statistic reveals a rare late task?","answer":"Tail latency","distractor":"Mean task rate alone","why":"Express the worst observed latency as a fraction of a cycle and multiply by a full turn."},{"q":"Delay and jitter — what would you look for in a test?","answer":"Replay a timestamp trace with missed updates and inspect peak tracking error.","distractor":"Replay evenly spaced packets with the average delay substituted for each timestamp.","why":"A single pure delay approximates one timing condition. Variable jitter needs time-domain testing."}]
+---
+
+Express the worst observed latency as a fraction of a cycle and multiply by a full turn.

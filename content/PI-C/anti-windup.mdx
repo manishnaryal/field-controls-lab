@@ -1,0 +1,17 @@
+---
+order: 4
+title: "Anti-windup"
+minutes: 20
+model: "pi-c-4"
+reading: "PI3 Ch. 3"
+formula: "İ = Ki e + (usat − u)/Tt"
+problem: "A valve stays open long after the target drops. What kept the integral state high?"
+intuition: "A clipped actuator cannot deliver the request stored in the controller."
+objectives: ["Calculate tracking correction per second from requested command and available command.","Use the model to answer “Which direction should back-calculation act above the upper limit?”"]
+note: "Use the actual limited signal and a consistent tracking time. The example assumes upper saturation when request exceeds capacity."
+field: "Log the raw command and actuator feedback through release from saturation."
+prompt: "Reduce the saturation limit below the target. Compare requested and applied command as the error persists."
+cards: [{"q":"Which direction should back-calculation act above the upper limit?","answer":"Decrease the integral contribution","distractor":"Increase the stored demand","why":"Feed the signed difference between applied and requested command back to the integrator. With unit tracking time the difference is the correction rate."},{"q":"Anti-windup — what would you look for in a test?","answer":"Log the raw command and actuator feedback through release from saturation.","distractor":"Inspect the error only after the actuator has left its limit.","why":"Use the actual limited signal and a consistent tracking time. The example assumes upper saturation when request exceeds capacity."}]
+---
+
+Feed the signed difference between applied and requested command back to the integrator. With unit tracking time the difference is the correction rate.

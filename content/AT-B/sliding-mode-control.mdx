@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Sliding mode control"
+minutes: 25
+model: "at-b-6"
+reading: "AT3 Ch. 7"
+formula: "η = k − dmax"
+problem: "An actuator faces bounded friction changes. Is its switching term strong enough in the model?"
+intuition: "The switching command pushes the state toward a chosen surface."
+objectives: ["Calculate reaching margin from switching gain and disturbance bound.","Use the model to answer “What can high-frequency switching induce?”"]
+note: "A boundary layer reduces switching but permits tracking error."
+field: "Inspect the actuator spectrum and error near the sliding surface."
+prompt: "Double switching gain and hold disturbance bound fixed. Predict the new reaching margin before moving the slider."
+cards: [{"q":"What can high-frequency switching induce?","answer":"Chattering","distractor":"Perfectly smooth actuation","why":"Subtract the largest matched disturbance from the available switching gain to bound inward speed."},{"q":"Sliding mode control — what would you look for in a test?","answer":"Inspect the actuator spectrum and error near the sliding surface.","distractor":"Check mean tracking error without observing the switching command.","why":"A boundary layer reduces switching but permits tracking error."}]
+---
+
+Subtract the largest matched disturbance from the available switching gain to bound inward speed.

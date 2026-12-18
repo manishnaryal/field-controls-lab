@@ -1,0 +1,17 @@
+---
+order: 4
+title: "Disturbance rejection"
+minutes: 20
+model: "f-b-4"
+reading: "F1 Ch. 2"
+formula: "abs(Δω) = τload/(b + K)"
+problem: "A conveyor slows as a package lands. How large is the speed dip after the transient?"
+intuition: "Proportional speed feedback behaves like extra viscous damping in a simple motor model."
+objectives: ["Calculate speed drop (rad/s) from load torque (N·m) and closed-loop damping (N·m·s/rad).","Use the model to answer “Where should an unmeasured load step enter the model?”"]
+note: "A disturbance at the plant input has a different transfer path from output noise."
+field: "Apply a load step and compare droop before and after the drive reaches its current limit."
+prompt: "Double load torque (N·m) and hold closed-loop damping (N·m·s/rad) fixed. Predict the new speed drop (rad/s) before moving the slider."
+cards: [{"q":"Where should an unmeasured load step enter the model?","answer":"At the physical disturbance input","distractor":"As a change in desired speed","why":"Set acceleration to zero and balance the added load with the changes in drag and feedback torque."},{"q":"Disturbance rejection — what would you look for in a test?","answer":"Apply a load step and compare droop before and after the drive reaches its current limit.","distractor":"Compute droop from the command while ignoring the applied torque.","why":"A disturbance at the plant input has a different transfer path from output noise."}]
+---
+
+Set acceleration to zero and balance the added load with the changes in drag and feedback torque.

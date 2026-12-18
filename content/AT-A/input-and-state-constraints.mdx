@@ -1,0 +1,17 @@
+---
+order: 5
+title: "Input and state constraints"
+minutes: 15
+model: "at-a-5"
+reading: "AT2 Ch. 2"
+formula: "u* = min(u_free, umax)"
+problem: "A planned throttle exceeds its limit. Which action is feasible now?"
+intuition: "A hard input limit bounds the optimizer’s choices."
+objectives: ["Calculate applied command from free command and input ceiling.","Use the model to answer “Does clipping a command guarantee future state feasibility?”"]
+note: "A soft constraint permits violation at a cost."
+field: "Check input constraints and state constraints on separate traces."
+prompt: "Double free command and hold input ceiling fixed. Predict the new applied command before moving the slider."
+cards: [{"q":"Does clipping a command guarantee future state feasibility?","answer":"No, future states need their own constraints","distractor":"Yes, always","why":"On a scalar convex quadratic the nearest feasible point to an infeasible minimum lies on the boundary."},{"q":"Input and state constraints — what would you look for in a test?","answer":"Check input constraints and state constraints on separate traces.","distractor":"Check the first input against the bound and assume all future states are feasible.","why":"A soft constraint permits violation at a cost."}]
+---
+
+On a scalar convex quadratic the nearest feasible point to an infeasible minimum lies on the boundary.

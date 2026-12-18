@@ -1,0 +1,17 @@
+---
+order: 7
+title: "Preview and feedforward"
+minutes: 20
+model: "pi-a-7"
+reading: "PI1 Ch. 3"
+formula: "δff = atan(Lκ)"
+problem: "An approaching bend causes a late steering correction. What angle can be planned in advance?"
+intuition: "Path curvature predicts how sharply the vehicle should turn."
+objectives: ["Calculate nominal steer (deg) from wheelbase (m) and curvature (1/m).","Use the model to answer “What must feedback still handle?”"]
+note: "Preview requires a synchronized location on the reference path."
+field: "Compare entry error on the same bend with and without curvature feedforward."
+prompt: "Double wheelbase (m) and hold curvature (1/m) fixed. Predict the new nominal steer (deg) before moving the slider."
+cards: [{"q":"What must feedback still handle?","answer":"Slip and modeling errors","distractor":"Only the known curvature","why":"Substitute inverse radius into the kinematic steering relation and invert the tangent."},{"q":"Preview and feedforward — what would you look for in a test?","answer":"Compare entry error on the same bend with and without curvature feedforward.","distractor":"Align the steering target to a delayed pose without considering preview time.","why":"Preview requires a synchronized location on the reference path."}]
+---
+
+Substitute inverse radius into the kinematic steering relation and invert the tangent.

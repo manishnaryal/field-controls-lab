@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Horizon and tuning"
+minutes: 25
+model: "at-a-6"
+reading: "AT1 Ch. 7 · AT2 Ch. 2"
+formula: "Tp = N Ts"
+problem: "A planner brakes too late before a speed restriction. Does it see far enough ahead?"
+intuition: "The prediction horizon is a window into future states."
+objectives: ["Calculate preview time (s) from steps and period (ms).","Use the model to answer “What can a longer horizon increase?”"]
+note: "A longer horizon alone cannot guarantee closed-loop stability."
+field: "Measure worst solve time and constraint violations together."
+prompt: "Move the preview from 1 to 10 steps. Reduce the allowed move and see how early the controller needs to act."
+cards: [{"q":"What can a longer horizon increase?","answer":"Solver workload","distractor":"The physical sampling rate","why":"Count the prediction intervals and multiply by their duration to compare preview time with stopping time."},{"q":"Horizon and tuning — what would you look for in a test?","answer":"Measure worst solve time and constraint violations together.","distractor":"Record average solve time while skipping worst-case constraint activity.","why":"A longer horizon alone cannot guarantee closed-loop stability."}]
+---
+
+Count the prediction intervals and multiply by their duration to compare preview time with stopping time.

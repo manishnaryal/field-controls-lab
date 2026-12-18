@@ -1,0 +1,17 @@
+---
+order: 7
+title: "Sensor fusion"
+minutes: 20
+model: "f-d-7"
+reading: "F5 notebook 06 · F6 Ch. 4"
+formula: "P = (1/Pw + 1/Pg)⁻¹"
+problem: "A rover has precise short-term odometry and drifting long-term position. How should independent sensor evidence combine?"
+intuition: "Independent measurements of the same quantity add information."
+objectives: ["Calculate fused variance from wheel variance and gPS variance.","Use the model to answer “Why can correlated measurements make a fused estimate overconfident?”"]
+note: "Align coordinate frames and timestamps before combining observations."
+field: "Inject wheel slip and inspect innovation bias during the next good GPS fix."
+prompt: "Double wheel variance and hold gPS variance fixed. Predict the new fused variance before moving the slider."
+cards: [{"q":"Why can correlated measurements make a fused estimate overconfident?","answer":"Shared information can be counted twice","distractor":"Correlation removes all information","why":"Express information as inverse variance, sum the two contributions and invert the result."},{"q":"Sensor fusion — what would you look for in a test?","answer":"Inject wheel slip and inspect innovation bias during the next good GPS fix.","distractor":"Treat time-shifted estimates from one sensor as independent simultaneous measurements.","why":"Align coordinate frames and timestamps before combining observations."}]
+---
+
+Express information as inverse variance, sum the two contributions and invert the result.

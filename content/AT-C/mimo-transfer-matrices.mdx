@@ -1,0 +1,17 @@
+---
+order: 1
+title: "MIMO transfer matrices"
+minutes: 20
+model: "at-c-1"
+reading: "AT4 Ch. 3"
+formula: "y₁ = 2u₁ + 0.5u₂"
+problem: "Changing a fan also affects sieve flow. How much output comes from each actuator?"
+intuition: "Each column records how one input reaches all outputs."
+objectives: ["Calculate first output from first input and second input.","Use the model to answer “What does an off-diagonal term describe?”"]
+note: "Coupling can change with frequency."
+field: "Step each input separately and log both outputs."
+prompt: "Double first input and hold second input fixed. Predict the new first output before moving the slider."
+cards: [{"q":"What does an off-diagonal term describe?","answer":"Cross coupling","distractor":"A mandatory time delay","why":"Multiply the first row by the input vector and add contributions to get the first output."},{"q":"MIMO transfer matrices — what would you look for in a test?","answer":"Step each input separately and log both outputs.","distractor":"Change both inputs by the same amount and infer every gain separately from one experiment.","why":"Coupling can change with frequency."}]
+---
+
+Multiply the first row by the input vector and add contributions to get the first output.

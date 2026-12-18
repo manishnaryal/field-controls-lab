@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Noise and filtering"
+minutes: 25
+model: "pi-b-3"
+reading: "PI2 Ch. 9"
+formula: "abs(H) = 1/√(1 + (2πfτ)²)"
+problem: "A derivative signal chatters with encoder noise. How much does one filter remove?"
+intuition: "A slow filter smooths rapid variation but adds lag."
+objectives: ["Calculate amplitude fraction from time constant (ms) and noise frequency (Hz).","Use the model to answer “What cost accompanies heavier filtering?”"]
+note: "Filtering after clipping cannot recover lost signal detail."
+field: "Compare raw and filtered signals alongside true tracking error."
+prompt: "Double time constant (ms) and hold noise frequency (Hz) fixed. Predict the new amplitude fraction before moving the slider."
+cards: [{"q":"What cost accompanies heavier filtering?","answer":"More phase lag near crossover","distractor":"Faster measurements","why":"Evaluate a unit-gain first-order filter at the noise frequency and take its magnitude."},{"q":"Noise and filtering — what would you look for in a test?","answer":"Compare raw and filtered signals alongside true tracking error.","distractor":"Choose the smoothest filtered signal without measuring lag.","why":"Filtering after clipping cannot recover lost signal detail."}]
+---
+
+Evaluate a unit-gain first-order filter at the noise frequency and take its magnitude.

@@ -1,0 +1,17 @@
+---
+order: 2
+title: "Sensitivity and complementary sensitivity"
+minutes: 15
+model: "f-b-2"
+reading: "F1 Ch. 12"
+formula: "S = 1/(1 + L),   T = L/(1 + L)"
+problem: "A flow controller rejects pressure changes but follows sensor noise. Why does one improvement cost another?"
+intuition: "Feedback acts on the sum of measured motion and measurement error."
+objectives: ["Calculate residual disturbance from real loop gain and output disturbance.","Use the model to answer “When S is near zero, what is T near?”"]
+note: "At frequency, S and T are complex. Their magnitudes need not add to one."
+field: "Inject a load and sensor noise separately. Compare true output with measured output."
+prompt: "Double real loop gain and hold output disturbance fixed. Predict the new residual disturbance before moving the slider."
+cards: [{"q":"When S is near zero, what is T near?","answer":"One","distractor":"Zero","why":"Solving the loop for an output disturbance gives sensitivity. Solving for sensor noise gives negative complementary sensitivity. Their unsigned transfer definitions sum to one."},{"q":"Sensitivity and complementary sensitivity — what would you look for in a test?","answer":"Inject a load and sensor noise separately. Compare true output with measured output.","distractor":"Inject both sources together and interpret the measured value as ground truth.","why":"At frequency, S and T are complex. Their magnitudes need not add to one."}]
+---
+
+Solving the loop for an output disturbance gives sensitivity. Solving for sensor noise gives negative complementary sensitivity. Their unsigned transfer definitions sum to one.

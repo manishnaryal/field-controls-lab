@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Root locus"
+minutes: 25
+model: "f-a-6"
+reading: "F1 Ch. 12"
+formula: "s² + ps + K = 0,  ωₙ = √K"
+problem: "A position drive starts ringing as gain rises. Where do its closed-loop poles meet?"
+intuition: "Gain moves the roots of the closed-loop characteristic polynomial."
+objectives: ["Calculate natural frequency (rad/s) from loop gain K and plant pole rate p.","Use the model to answer “What happens above the breakaway gain?”"]
+note: "The pole rate changes the damping even though it drops out of the natural frequency."
+field: "Sweep gain in simulation and compare the onset of ringing with the predicted breakaway."
+prompt: "Double loop gain K and hold plant pole rate p fixed. Predict the new natural frequency (rad/s) before moving the slider."
+cards: [{"q":"What happens above the breakaway gain?","answer":"Two real roots become a complex pair","distractor":"One root stays at zero","why":"For a plant with an integrator and one lag, multiply the unity-feedback equation by the denominator. The discriminant changes sign at K equal to p squared over four."},{"q":"Root locus — what would you look for in a test?","answer":"Sweep gain in simulation and compare the onset of ringing with the predicted breakaway.","distractor":"Use the open-loop poles as the closed-loop poles for every gain.","why":"The pole rate changes the damping even though it drops out of the natural frequency."}]
+---
+
+For a plant with an integrator and one lag, multiply the unity-feedback equation by the denominator. The discriminant changes sign at K equal to p squared over four.

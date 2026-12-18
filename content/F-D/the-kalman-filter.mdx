@@ -1,0 +1,17 @@
+---
+order: 4
+title: "The Kalman filter"
+minutes: 20
+model: "f-d-4"
+reading: "F5 notebook 04 · F6 Ch. 4"
+formula: "K = P⁻/(P⁻ + R)"
+problem: "A height sensor jumps between samples while the platform moves smoothly. How much should a new reading change the estimate?"
+intuition: "Combine an uncertain prediction with an independently noisy measurement."
+objectives: ["Calculate kalman gain from prior variance and measurement variance.","Use the model to answer “What increases the weight of a new reading?”"]
+note: "Variance uses squared units. A standard deviation must be squared before entering R."
+field: "Plot estimates, observations and innovations over the same interval."
+prompt: "Increase sensor variance R and watch the estimate during a sudden jump. Then lower R and compare how much noise gets through."
+cards: [{"q":"What increases the weight of a new reading?","answer":"A less certain prior","distractor":"More sensor noise","why":"Minimize the sum of prior variance times the squared prediction weight and measurement variance times the squared correction weight. The minimum gives the scalar gain."},{"q":"The Kalman filter — what would you look for in a test?","answer":"Plot estimates, observations and innovations over the same interval.","distractor":"Tune exclusively for a smooth trace, ignoring innovations.","why":"Variance uses squared units. A standard deviation must be squared before entering R."}]
+---
+
+Minimize the sum of prior variance times the squared prediction weight and measurement variance times the squared correction weight. The minimum gives the scalar gain.

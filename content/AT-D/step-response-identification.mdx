@@ -1,0 +1,17 @@
+---
+order: 2
+title: "Step-response identification"
+minutes: 15
+model: "at-d-2"
+reading: "AT6 · Nonparametric methods"
+formula: "K = Δy / Δu"
+problem: "A valve opens after a delay and then settles. Which gain and time constant fit the trace?"
+intuition: "A first-order response reaches about two thirds of its final change in one time constant."
+objectives: ["Calculate process gain from settled output change and input change.","Use the model to answer “Where should the time-constant measurement start?”"]
+note: "A drifting baseline biases both gain and delay."
+field: "Repeat the step and compare fitted models on an independent trace."
+prompt: "Raise the measurement noise. Compare the fitted gain and lag to their true values, then try a slower plant."
+cards: [{"q":"Where should the time-constant measurement start?","answer":"At the end of the modeled dead time","distractor":"At the end of the record","why":"Divide the settled change by the step, then measure time to 63.2% from the end of the apparent delay."},{"q":"Step-response identification — what would you look for in a test?","answer":"Repeat the step and compare fitted models on an independent trace.","distractor":"Use the last peak as the settled level and start the lag clock at the command edge.","why":"A drifting baseline biases both gain and delay."}]
+---
+
+Divide the settled change by the step, then measure time to 63.2% from the end of the apparent delay.

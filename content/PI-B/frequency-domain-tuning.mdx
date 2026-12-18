@@ -1,0 +1,17 @@
+---
+order: 4
+title: "Frequency-domain tuning"
+minutes: 20
+model: "pi-b-4"
+reading: "PI2 Ch. 3–4"
+formula: "φ = 360 fc T"
+problem: "A servo loses stability after a task moves to another processor. How much margin did transport consume?"
+intuition: "A fixed delay takes a larger fraction of a cycle at high frequency."
+objectives: ["Calculate phase cost (deg) from delay (ms) and crossover (Hz).","Use the model to answer “Which crossover suffers more from a fixed delay?”"]
+note: "Measured phase must include acquisition and actuator delay."
+field: "Build a timestamp budget from sensor sample to applied torque."
+prompt: "Double delay (ms) and hold crossover (Hz) fixed. Predict the new phase cost (deg) before moving the slider."
+cards: [{"q":"Which crossover suffers more from a fixed delay?","answer":"A higher crossover","distractor":"A lower crossover","why":"Convert delay to seconds and multiply by frequency and degrees per cycle."},{"q":"Frequency-domain tuning — what would you look for in a test?","answer":"Build a timestamp budget from sensor sample to applied torque.","distractor":"Sum sensor sample periods and omit computation and drive delays.","why":"Measured phase must include acquisition and actuator delay."}]
+---
+
+Convert delay to seconds and multiply by frequency and degrees per cycle.

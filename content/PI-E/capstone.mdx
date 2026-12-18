@@ -1,0 +1,17 @@
+---
+order: 11
+title: "Pick-and-place with a payload"
+minutes: 25
+model: "pi-e-11"
+reading: "PI6 Ch. 9–11"
+formula: "η = max abs(qd − q) / e_limit"
+problem: "An arm must transfer a part without exceeding the joint stops. Can you demonstrate that the loaded move meets the tracking tolerance?"
+intuition: "Plan a smooth reach, change the payload at pickup and watch each joint through delivery."
+objectives: ["Calculate fraction of tolerance used from peak error (deg) and allowed error (deg).","Use the model to answer “Does a low average error prove the move passed?”"]
+note: "A nominal simulation does not establish hardware safety or robustness to every disturbance."
+field: "Run a nominal move and a noisy loaded one. Export the results with the model assumptions and identify the limiting joint."
+prompt: "Start with the default move. Increase the payload and shorten the move until a limit is exceeded. Recover a passing result and download the report."
+cards: [{"q":"Does a low average error prove the move passed?","answer":"No, peak error and limits also matter","distractor":"Yes, it certifies the trajectory","why":"Compute the maximum absolute error across time and joints. Divide by the acceptance threshold and independently check torque and joint limits."},{"q":"Pick-and-place with a payload — what would you look for in a test?","answer":"Run a nominal move and a noisy loaded one. Export the results with the model assumptions and identify the limiting joint.","distractor":"Accept a low mean error without checking peak deviations or torque constraints.","why":"A nominal simulation does not establish hardware safety or robustness to every disturbance."}]
+---
+
+Compute the maximum absolute error across time and joints. Divide by the acceptance threshold and independently check torque and joint limits.

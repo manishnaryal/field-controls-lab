@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Model validation"
+minutes: 25
+model: "at-d-6"
+reading: "AT6 · Model validation"
+formula: "RMSE = √(Σe²/N)"
+problem: "A fitted drive model fails on a new duty cycle. How large are typical errors?"
+intuition: "Validation uses operating segments excluded from fitting."
+objectives: ["Calculate rMSE from residual sum of squares and sample count.","Use the model to answer “What does correlation between past inputs and residuals suggest?”"]
+note: "A low average can conceal systematic errors during transitions."
+field: "Group errors by operating point and check residual correlations on fresh data."
+prompt: "Double residual sum of squares and hold sample count fixed. Predict the new rMSE before moving the slider."
+cards: [{"q":"What does correlation between past inputs and residuals suggest?","answer":"Unmodeled input dynamics","distractor":"Guaranteed white noise","why":"Average squared residuals and take the square root to recover the output units."},{"q":"Model validation — what would you look for in a test?","answer":"Group errors by operating point and check residual correlations on fresh data.","distractor":"Randomly reuse overlapping windows from the fitting run as independent validation data.","why":"A low average can conceal systematic errors during transitions."}]
+---
+
+Average squared residuals and take the square root to recover the output units.

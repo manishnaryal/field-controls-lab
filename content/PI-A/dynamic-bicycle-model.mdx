@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Dynamic bicycle model"
+minutes: 25
+model: "pi-a-3"
+reading: "PI1 Ch. 2"
+formula: "Iz ṙ = a Fyf − b Fyr"
+problem: "A steering step takes time to produce yaw. Which forces change the yaw rate?"
+intuition: "Front and rear axle forces create opposing moments about the mass center."
+objectives: ["Calculate yaw acceleration (rad/s²) from net yaw moment (N·m) and yaw inertia (kg·m²).","Use the model to answer “What distinguishes the dynamic model from simple geometry?”"]
+note: "A constant yaw rate can occur with nonzero lateral forces."
+field: "Compare measured yaw transients at two speeds with identical steering."
+prompt: "Double net yaw moment (N·m) and hold yaw inertia (kg·m²) fixed. Predict the new yaw acceleration (rad/s²) before moving the slider."
+cards: [{"q":"What distinguishes the dynamic model from simple geometry?","answer":"It includes tire forces and inertia","distractor":"It omits speed","why":"Sum their signed moments and divide by yaw inertia to obtain yaw acceleration."},{"q":"Dynamic bicycle model — what would you look for in a test?","answer":"Compare measured yaw transients at two speeds with identical steering.","distractor":"Treat the static turning circle as the complete transient response.","why":"A constant yaw rate can occur with nonzero lateral forces."}]
+---
+
+Sum their signed moments and divide by yaw inertia to obtain yaw acceleration.

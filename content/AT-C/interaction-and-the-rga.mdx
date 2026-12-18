@@ -1,0 +1,17 @@
+---
+order: 2
+title: "Interaction and the RGA"
+minutes: 15
+model: "at-c-2"
+reading: "AT4 Ch. 3, 10"
+formula: "Λ₁₁ = 1/(1 − cd)"
+problem: "Two independently tuned loops fight when both close. Is the original pairing sensible?"
+intuition: "The relative gain compares an open-channel response with one constrained by the other loop."
+objectives: ["Calculate direct relative gain from cross gain c and cross gain d.","Use the model to answer “What happens near a singular gain matrix?”"]
+note: "Static pairing can miss dynamic sign changes."
+field: "Compare relative gains at steady state and near crossover."
+prompt: "Double cross gain c and hold cross gain d fixed. Predict the new direct relative gain before moving the slider."
+cards: [{"q":"What happens near a singular gain matrix?","answer":"Relative gains can become very large","distractor":"All interactions vanish","why":"For unit diagonal gains invert the two-by-two matrix and multiply corresponding entries by the transposed inverse."},{"q":"Interaction and the RGA — what would you look for in a test?","answer":"Compare relative gains at steady state and near crossover.","distractor":"Pair the channels using only the largest absolute static gain.","why":"Static pairing can miss dynamic sign changes."}]
+---
+
+For unit diagonal gains invert the two-by-two matrix and multiply corresponding entries by the transposed inverse.

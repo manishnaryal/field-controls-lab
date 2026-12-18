@@ -1,0 +1,17 @@
+---
+order: 7
+title: "Bode plots"
+minutes: 20
+model: "f-a-7"
+reading: "F1 Ch. 9–10"
+formula: "20 log₁₀ abs(G) = −10 log₁₀(1 + (ω/ωc)²)"
+problem: "A filtered sensor misses rapid motion. How much of a sinusoidal input survives?"
+intuition: "A first-order filter passes slow changes and averages out rapid ones."
+objectives: ["Calculate magnitude (dB) from drive frequency (rad/s) and corner frequency (rad/s).","Use the model to answer “What is the magnitude at the corner?”"]
+note: "A decade is a factor of ten in frequency. Keep hertz and radians per second consistent."
+field: "Use steady sinusoidal windows and compare input and output amplitudes at several frequencies."
+prompt: "Double drive frequency (rad/s) and hold corner frequency (rad/s) fixed. Predict the new magnitude (dB) before moving the slider."
+cards: [{"q":"What is the magnitude at the corner?","answer":"About −3 dB","distractor":"About −20 dB","why":"Substitute imaginary frequency into a unit-gain lag, take the magnitude and convert the amplitude ratio to decibels."},{"q":"Bode plots — what would you look for in a test?","answer":"Use steady sinusoidal windows and compare input and output amplitudes at several frequencies.","distractor":"Divide peak output by the RMS input without converting either measurement.","why":"A decade is a factor of ten in frequency. Keep hertz and radians per second consistent."}]
+---
+
+Substitute imaginary frequency into a unit-gain lag, take the magnitude and convert the amplitude ratio to decibels.

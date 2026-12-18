@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Singular values"
+minutes: 25
+model: "at-c-3"
+reading: "AT4 Ch. 3, 6"
+formula: "κ₂ = σmax / σmin"
+problem: "A multiaxis stage moves easily along one direction but resists another. How unequal are its gains?"
+intuition: "A unit sphere of inputs maps to an ellipsoid of outputs."
+objectives: ["Calculate condition number from strong gain and weak gain.","Use the model to answer “Which direction needs more input for equal motion?”"]
+note: "Channel units affect the result."
+field: "Normalize inputs and outputs by physical operating ranges before analysis."
+prompt: "Double strong gain and hold weak gain fixed. Predict the new condition number before moving the slider."
+cards: [{"q":"Which direction needs more input for equal motion?","answer":"The smallest singular value direction","distractor":"The largest singular value direction","why":"Divide its longest semiaxis by its shortest to quantify directional sensitivity."},{"q":"Singular values — what would you look for in a test?","answer":"Normalize inputs and outputs by physical operating ranges before analysis.","distractor":"Compare unscaled gains after changing the input units on one axis.","why":"Channel units affect the result."}]
+---
+
+Divide its longest semiaxis by its shortest to quantify directional sensitivity.

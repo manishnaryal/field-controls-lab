@@ -1,0 +1,17 @@
+---
+order: 8
+title: "Smith predictor"
+minutes: 15
+model: "pi-c-8"
+reading: "PI3 Ch. 2, 6"
+formula: "Δθ = θ − θ̂"
+problem: "A transport process takes seconds to show a change. Can a model provide an earlier prediction?"
+intuition: "A Smith predictor feeds a delay-free model response to the controller and corrects it with delayed plant mismatch."
+objectives: ["Calculate delay mismatch (s) from actual delay (s) and model delay (s).","Use the model to answer “What undermines prediction quality?”"]
+note: "Prediction cannot make the physical delay disappear."
+field: "Sweep transport speed and compare the measured response against the delayed model."
+prompt: "Double actual delay (s) and hold model delay (s) fixed. Predict the new delay mismatch (s) before moving the slider."
+cards: [{"q":"What undermines prediction quality?","answer":"Changing transport delay","distractor":"A perfectly matched model","why":"Subtract modeled delay from true delay to estimate the remaining timing error."},{"q":"Smith predictor — what would you look for in a test?","answer":"Sweep transport speed and compare the measured response against the delayed model.","distractor":"Keep model and plant delay identical in every comparison.","why":"Prediction cannot make the physical delay disappear."}]
+---
+
+Subtract modeled delay from true delay to estimate the remaining timing error.

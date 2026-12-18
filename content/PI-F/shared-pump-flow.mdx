@@ -1,0 +1,17 @@
+---
+order: 5
+title: "Shared pump flow"
+minutes: 15
+model: "pi-f-5"
+reading: "PI9 Ch. 1 · Background"
+formula: "γ = min(1, Qpump/ΣQreq)"
+problem: "A boom slows when a second axis starts moving. Is total flow sufficient?"
+intuition: "A shared supply constrains the sum of branch flows."
+objectives: ["Calculate delivered fraction from total demand (L/min) and available flow (L/min).","Use the model to answer “What can couple otherwise independent axes?”"]
+note: "Priority circuits need a different allocation rule."
+field: "Compare a single-axis simulation against simultaneous demand and inspect pump saturation."
+prompt: "Double total demand (L/min) and hold available flow (L/min) fixed. Predict the new delivered fraction before moving the slider."
+cards: [{"q":"What can couple otherwise independent axes?","answer":"A shared pump limit","distractor":"Separate encoder names","why":"In an ideal proportional allocator divide available flow by total demand and cap the fraction at one."},{"q":"Shared pump flow — what would you look for in a test?","answer":"Compare a single-axis simulation against simultaneous demand and inspect pump saturation.","distractor":"Test only one branch at a time and add the unloaded flow rates.","why":"Priority circuits need a different allocation rule."}]
+---
+
+In an ideal proportional allocator divide available flow by total demand and cap the fraction at one.

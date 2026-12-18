@@ -1,0 +1,17 @@
+---
+order: 2
+title: "Zero-order hold"
+minutes: 15
+model: "f-c-2"
+reading: "F3 Ch. 5"
+formula: "φlag = 180 f Ts"
+problem: "A drive holds each command between updates. How much phase does that cost?"
+intuition: "A held staircase trails a smooth command by about half a sample at low frequency."
+objectives: ["Calculate phase lag (deg) from frequency (Hz) and hold time (ms).","Use the model to answer “How much effective delay does a short hold add?”"]
+note: "Compute delay and transport delay add separately to the hold."
+field: "Log command publication and actuator update timestamps as separate signals."
+prompt: "Double frequency (Hz) and hold hold time (ms) fixed. Predict the new phase lag (deg) before moving the slider."
+cards: [{"q":"How much effective delay does a short hold add?","answer":"Half a sample","distractor":"Two samples","why":"Multiply that time by angular frequency and convert radians to degrees with the hold time in seconds."},{"q":"Zero-order hold — what would you look for in a test?","answer":"Log command publication and actuator update timestamps as separate signals.","distractor":"Use task start as the timestamp for both command and actuator response.","why":"Compute delay and transport delay add separately to the hold."}]
+---
+
+Multiply that time by angular frequency and convert radians to degrees with the hold time in seconds.

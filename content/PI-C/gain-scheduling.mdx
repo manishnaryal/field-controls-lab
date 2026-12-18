@@ -1,0 +1,17 @@
+---
+order: 7
+title: "Gain scheduling"
+minutes: 20
+model: "pi-c-7"
+reading: "PI3 Ch. 9, 13"
+formula: "K = (1 − w)K₀ + wK₁"
+problem: "An empty hopper responds faster than a loaded one. Can two local tunes be blended?"
+intuition: "A measured operating variable selects neighboring controller settings."
+objectives: ["Calculate interpolated gain from low-point gain and schedule fraction.","Use the model to answer “What must be checked between tuning points?”"]
+note: "Stable endpoint loops alone do not prove stability during scheduling."
+field: "Ramp the scheduling signal and monitor command continuity and stability."
+prompt: "Double low-point gain and hold schedule fraction fixed. Predict the new interpolated gain before moving the slider."
+cards: [{"q":"What must be checked between tuning points?","answer":"Transitions and intermediate stability","distractor":"Only endpoint labels","why":"Interpolate linearly toward a high-point gain of five as the scheduling fraction moves from zero to one."},{"q":"Gain scheduling — what would you look for in a test?","answer":"Ramp the scheduling signal and monitor command continuity and stability.","distractor":"Jump between the end gains and ignore intermediate loads.","why":"Stable endpoint loops alone do not prove stability during scheduling."}]
+---
+
+Interpolate linearly toward a high-point gain of five as the scheduling fraction moves from zero to one.

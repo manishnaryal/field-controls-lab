@@ -1,0 +1,17 @@
+---
+order: 4
+title: "Degraded modes and state machines"
+minutes: 20
+model: "pi-d-4"
+reading: "PI5 Ch. 15–19"
+formula: "Tw = N Ts"
+problem: "A diagnostic flag chatters near its threshold. How long does a persistence counter take to fill?"
+intuition: "A state machine can distinguish a brief spike from persistent evidence."
+objectives: ["Calculate counter window (ms) from required samples and task period (ms).","Use the model to answer “What is the tradeoff of a longer persistence window?”"]
+note: "A debounce interval is only one part of end-to-end response."
+field: "Simulate fault entry and recovery, including intermittent evidence and reset behavior."
+prompt: "Double required samples and hold task period (ms) fixed. Predict the new counter window (ms) before moving the slider."
+cards: [{"q":"What is the tradeoff of a longer persistence window?","answer":"Fewer brief triggers but slower detection","distractor":"Faster detection with zero false alarms","why":"Count complete task windows for a simplified debounce model. Sampling phase and scheduling alter real response time."},{"q":"Degraded modes and state machines — what would you look for in a test?","answer":"Simulate fault entry and recovery, including intermittent evidence and reset behavior.","distractor":"Validate fault entry and assume recovery will follow the same logic automatically.","why":"A debounce interval is only one part of end-to-end response."}]
+---
+
+Count complete task windows for a simplified debounce model. Sampling phase and scheduling alter real response time.

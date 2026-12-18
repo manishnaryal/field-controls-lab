@@ -1,0 +1,17 @@
+---
+order: 3
+title: "The z-transform"
+minutes: 25
+model: "f-c-3"
+reading: "F3 Ch. 4"
+formula: "z = exp(−αTs)"
+problem: "A stable temperature mode is ported to a PLC. Where should its sampled pole lie?"
+intuition: "Each sample inherits a fixed fraction of the previous decay."
+objectives: ["Calculate discrete pole radius from decay rate (1/s) and period (ms).","Use the model to answer “Where are asymptotically stable discrete poles?”"]
+note: "A negative discrete pole can be stable while alternating sign."
+field: "Estimate consecutive deviations from the final value using equally spaced timestamps."
+prompt: "Double decay rate (1/s) and hold period (ms) fixed. Predict the new discrete pole radius before moving the slider."
+cards: [{"q":"Where are asymptotically stable discrete poles?","answer":"Inside the unit circle","distractor":"Anywhere left of the imaginary axis","why":"Evaluate the continuous exponential one sample apart and divide consecutive values to get the discrete pole."},{"q":"The z-transform — what would you look for in a test?","answer":"Estimate consecutive deviations from the final value using equally spaced timestamps.","distractor":"Estimate decay using consecutive raw values without subtracting a nonzero equilibrium.","why":"A negative discrete pole can be stable while alternating sign."}]
+---
+
+Evaluate the continuous exponential one sample apart and divide consecutive values to get the discrete pole.

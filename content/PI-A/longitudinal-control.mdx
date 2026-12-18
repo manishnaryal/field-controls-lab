@@ -1,0 +1,17 @@
+---
+order: 4
+title: "Longitudinal control"
+minutes: 20
+model: "pi-a-4"
+reading: "PI1 Ch. 4–5"
+formula: "m v̇ = Fx − Fres"
+problem: "Cruise control falls behind on a grade. How much acceleration remains after resistance?"
+intuition: "Only force left after drag, rolling resistance and grade changes speed."
+objectives: ["Calculate acceleration (m/s²) from net traction (N) and mass (kg).","Use the model to answer “What does grade feedforward compensate?”"]
+note: "Wheel torque and tractive force differ by radius and driveline losses."
+field: "Compare predicted and actual acceleration during a grade transition."
+prompt: "Double net traction (N) and hold mass (kg) fixed. Predict the new acceleration (m/s²) before moving the slider."
+cards: [{"q":"What does grade feedforward compensate?","answer":"A predictable load component","distractor":"All sensor bias","why":"Sum along-track forces and divide by vehicle mass."},{"q":"Longitudinal control — what would you look for in a test?","answer":"Compare predicted and actual acceleration during a grade transition.","distractor":"Use engine torque numerically as wheel force.","why":"Wheel torque and tractive force differ by radius and driveline losses."}]
+---
+
+Sum along-track forces and divide by vehicle mass.

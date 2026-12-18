@@ -1,0 +1,17 @@
+---
+order: 2
+title: "Derivative kick and filtering"
+minutes: 15
+model: "pi-c-2"
+reading: "PI3 Ch. 3"
+formula: "ė ≈ Δe / Ts"
+problem: "A setpoint step spikes a valve command before the process moves. What caused the pulse?"
+intuition: "Differentiating error also differentiates the reference."
+objectives: ["Calculate unfiltered error rate from step size and sample time (ms).","Use the model to answer “What removes the direct setpoint derivative kick?”"]
+note: "Measurement differentiation still amplifies noise."
+field: "Compare the command spike for target steps and sensor noise separately."
+prompt: "Double step size and hold sample time (ms) fixed. Predict the new unfiltered error rate before moving the slider."
+cards: [{"q":"What removes the direct setpoint derivative kick?","answer":"Derivative on measurement","distractor":"Increasing derivative gain","why":"Divide a sudden step by one sample interval to see why the derivative term can be large. Differentiating measured output avoids the direct reference kick."},{"q":"Derivative kick and filtering — what would you look for in a test?","answer":"Compare the command spike for target steps and sensor noise separately.","distractor":"Use a fixed setpoint to evaluate the size of a reference-step kick.","why":"Measurement differentiation still amplifies noise."}]
+---
+
+Divide a sudden step by one sample interval to see why the derivative term can be large. Differentiating measured output avoids the direct reference kick.

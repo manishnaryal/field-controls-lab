@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Luenberger observers"
+minutes: 25
+model: "f-d-3"
+reading: "F1 Ch. 8"
+formula: "eₖ₊₁ = (A − LC)eₖ"
+problem: "A speed estimate starts with the wrong value. How fast does an observer forget it?"
+intuition: "An observer simulates the plant then uses the mismatch between measured and predicted output."
+objectives: ["Calculate estimator error pole from scalar plant pole and observer gain.","Use the model to answer “When does the sampled error converge?”"]
+note: "Large gains can inject measurement noise."
+field: "Start two estimators at different speeds and compare their difference over time."
+prompt: "Double scalar plant pole and hold observer gain fixed. Predict the new estimator error pole before moving the slider."
+cards: [{"q":"When does the sampled error converge?","answer":"When the error pole has magnitude below one","distractor":"When the pole exceeds one","why":"Subtract its update from the plant update. With unit measurement gain the scalar error multiplies by the plant pole minus the observer gain."},{"q":"Luenberger observers — what would you look for in a test?","answer":"Start two estimators at different speeds and compare their difference over time.","distractor":"Only test a perfectly initialized observer at rest.","why":"Large gains can inject measurement noise."}]
+---
+
+Subtract its update from the plant update. With unit measurement gain the scalar error multiplies by the plant pole minus the observer gain.

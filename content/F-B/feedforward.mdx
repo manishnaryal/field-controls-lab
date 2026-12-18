@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Feedforward"
+minutes: 25
+model: "f-b-6"
+reading: "F1 Ch. 12"
+formula: "u_ff = r / K̂"
+problem: "A sprayer changes speed before the flow meter responds. How can flow change immediately?"
+intuition: "A measured demand can drive a nominal inverse model while feedback removes the leftover error."
+objectives: ["Calculate nominal command from desired output and estimated gain.","Use the model to answer “What corrects a biased feedforward model?”"]
+note: "Inverting a delayed or nonminimum-phase plant exactly can require future data."
+field: "Compare the first second of a ramp with feedforward enabled and disabled."
+prompt: "Double desired output and hold estimated gain fixed. Predict the new nominal command before moving the slider."
+cards: [{"q":"What corrects a biased feedforward model?","answer":"Feedback from measured error","distractor":"A larger reference step","why":"Set nominal output equal to reference and divide by the model gain to find the anticipatory input."},{"q":"Feedforward — what would you look for in a test?","answer":"Compare the first second of a ramp with feedforward enabled and disabled.","distractor":"Wait until the run settles before checking for anticipatory action.","why":"Inverting a delayed or nonminimum-phase plant exactly can require future data."}]
+---
+
+Set nominal output equal to reference and divide by the model gain to find the anticipatory input.

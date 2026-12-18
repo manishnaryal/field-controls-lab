@@ -1,0 +1,17 @@
+---
+order: 4
+title: "Describing functions and limit cycles"
+minutes: 20
+model: "at-b-4"
+reading: "AT3 Ch. 5"
+formula: "N(A) = 4h/(πA)"
+problem: "A relay loop oscillates under a steady request. How does its effective gain depend on amplitude?"
+intuition: "An ideal symmetric relay turns a sinusoid into a square wave."
+objectives: ["Calculate equivalent gain from relay level and sine amplitude.","Use the model to answer “What is ignored in this approximation?”"]
+note: "A predicted intersection is only a candidate limit cycle."
+field: "Compare the predicted frequency with a nonlinear simulation spectrum."
+prompt: "Double relay level and hold sine amplitude fixed. Predict the new equivalent gain before moving the slider."
+cards: [{"q":"What is ignored in this approximation?","answer":"Higher harmonics","distractor":"The fundamental","why":"Divide its fundamental Fourier amplitude by the sine amplitude to get an approximate gain."},{"q":"Describing functions and limit cycles — what would you look for in a test?","answer":"Compare the predicted frequency with a nonlinear simulation spectrum.","distractor":"Discard all harmonics and accept the predicted amplitude without simulation.","why":"A predicted intersection is only a candidate limit cycle."}]
+---
+
+Divide its fundamental Fourier amplitude by the sine amplitude to get an approximate gain.

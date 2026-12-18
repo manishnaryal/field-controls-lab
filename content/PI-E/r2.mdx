@@ -1,0 +1,17 @@
+---
+order: 2
+title: "Rigid-body motion"
+minutes: 15
+model: "pi-e-2"
+reading: "PI6 Ch. 3"
+formula: "p_world = R p_local + t"
+problem: "A camera reports a part in its own frame. Where is it relative to the gripper?"
+intuition: "Picture a ruler attached to the camera rotating as the wrist turns."
+objectives: ["Calculate world x with 3 cm offset from local x (cm) and frame yaw (deg).","Use the model to answer “Why does a direction vector have homogeneous coordinate zero?”"]
+note: "Reversing a transform requires rotating the negative translation by the inverse rotation."
+field: "Check a known fixture at two camera orientations to expose a reversed transform."
+prompt: "Set pitch to zero. Rotate yaw by 90° and compare the first column with the translation column. Which changes when you slide the frame?"
+cards: [{"q":"Why does a direction vector have homogeneous coordinate zero?","answer":"Translation should leave it unchanged","distractor":"It must rotate twice","why":"Rotate the local vector into the destination axes and then add the origin offset. A point on the local x axis projects onto world x by the cosine of yaw."},{"q":"Rigid-body motion — what would you look for in a test?","answer":"Check a known fixture at two camera orientations to expose a reversed transform.","distractor":"Check translation in one orientation and assume frame directions agree.","why":"Reversing a transform requires rotating the negative translation by the inverse rotation."}]
+---
+
+Rotate the local vector into the destination axes and then add the origin offset. A point on the local x axis projects onto world x by the cosine of yaw.

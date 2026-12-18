@@ -1,0 +1,32 @@
+---
+order: 1
+title: "Modeling with ODEs"
+minutes: 20
+model: "f-a-1"
+reading: "F1 Ch. 3"
+formula: "Jω̇ = τₘ − τload − bω = τnet"
+problem: "A conveyor takes longer to start after a heavier roller is fitted. Can the motor still meet the acceleration target?"
+intuition: "Inertia resists a change in speed, while friction consumes part of the motor torque."
+objectives: ["Calculate acceleration (rad/s²) from net torque (N·m) and inertia (kg·m²).","Use the model to answer “What changes when inertia doubles at fixed net torque?”"]
+note: "Motor current estimates motor torque. Subtract drag and load torque before predicting acceleration."
+field: "Record current and speed together during a ramp. Compare the initial speed slope for two known loads."
+prompt: "Double the roller inertia from 2 to 4 kg·m². How does the speed reached after 5 seconds change? Adjust the torque to restore the original slope."
+cards: [{"q":"What changes when inertia doubles at fixed net torque?","answer":"Acceleration halves","distractor":"Final speed always halves","why":"Sum torques about the shaft and divide the remaining torque by inertia to find the instantaneous slope of speed."},{"q":"Modeling with ODEs — what would you look for in a test?","answer":"Record current and speed together during a ramp. Compare the initial speed slope for two known loads.","distractor":"Estimate acceleration from the final speed alone, ignoring spin-up time.","why":"Motor current estimates motor torque. Subtract drag and load torque before predicting acceleration."}]
+---
+
+Sum torques about the shaft and divide the remaining torque by inertia to find the instantaneous slope of speed.
+
+
+
+
+### From torque balance to a speed prediction
+
+Take the conveyor’s direction as positive. The motor pulls forward while viscous drag and the carried load oppose it. If **J** is the combined inertia and **b** the viscous coefficient, the balance is **Jω̇ = τmotor − τload − bω**. This is an ordinary differential equation because it relates shaft speed to its rate of change in time.
+
+Right at startup the viscous term vanishes. With 8 N·m from the motor and 2 N·m of load, a 2 kg·m² roller initially accelerates at 3 rad/s². A roller with twice the inertia initially accelerates at 1.5 rad/s². The lab holds net torque constant so you can isolate that change.
+
+### What changes after startup?
+
+Once the shaft is turning, drag grows. For a constant drive torque above load and positive viscous damping, the speed approaches **(τmotor − τload)/b** with a time constant of **J/b**. With b = 0.5 N·m·s/rad, both rollers approach 12 rad/s. The lighter roller takes 4 s to cover roughly 63% of the change. The heavier one takes 8 s.
+
+**Try a design decision.** The conveyor must reach 8 rad/s in 4 s from rest. The light roller reaches about 7.59 rad/s and the heavy one about 4.72 rad/s under this drag model. Both miss the specification. Which parameter would you change first, and how would you check motor current?

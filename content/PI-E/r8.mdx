@@ -1,0 +1,25 @@
+---
+order: 8
+title: "Robot control"
+minutes: 15
+model: "pi-e-8"
+reading: "PI6 Ch. 11"
+formula: "τ = M(q)(q̈d + Kd ė + Kp e) + C(q,q̇)q̇ + g(q)"
+problem: "A two-link arm tracks a path empty but overshoots by 15% after picking up a 2 kg part. Can a model-based controller preserve the response?"
+intuition: "A moving shoulder pushes on the elbow, and adding a part changes how both links accelerate."
+objectives: ["Explain why a fixed-gain joint controller responds differently after a pickup.","Select gains for critically damped error dynamics.","Predict what changes when inertia or gravity is modeled incorrectly."]
+note: "A 30% mass error leaves a residual coupling torque. Inverse dynamics also assumes the commanded torque can actually reach the joints."
+field: "Check the torque trace for clipping. Sustained clipping can wind up an integral term, so compare the anti-windup lesson in Industrial PID."
+prompt: "Set the payload to 2 kg. Compare peak tracking error, then introduce a 30% model error. Inspect both joints."
+cards: [{"q":"Why not just use PID on every joint?","answer":"A fixed joint loop sees changing inertia and coupling as disturbances.","distractor":"Joint encoders cannot supply position error.","why":"Large payload changes or rapid coordinated motion alter the torque needed at both joints. Independent PID can still work for slow, well-geared motion."},{"q":"What if computed torque misrepresents gravity?","answer":"A residual torque can leave a steady position error.","distractor":"Exact cancellation still occurs.","why":"At rest the unmatched gravity load must be balanced by feedback or a separate correction."},{"q":"When would you prefer impedance control?","answer":"When the desired contact behavior is a compliant spring and damper.","distractor":"When infinite contact stiffness is required.","why":"Computed torque targets motion through a dynamics model. Impedance shapes the force response to external displacement."}]
+---
+
+Computed torque estimates those loads before feedback corrects the remaining position and velocity errors.
+
+### Choosing the gains
+
+Let the tracking error be desired angle minus actual angle. A rigid arm obeys **M(q)q̈ + C(q,q̇)q̇ + g(q) = τ**. With the exact inertia, velocity terms and weight in the command, substitution cancels those terms. Each error coordinate then obeys **ë + Kd ė + Kp e = 0** for diagonal gains.
+
+Match the coefficients to a repeated pole at −ω. This gives **Kp = ω²** and **Kd = 2ω**. For the standard critically damped step with zero initial velocity, the remaining fraction is **(1 + ωt) exp(−ωt)**. Solving for 2% gives ωt ≈ 5.834. The usual four-time-constant approximation would leave about 9% here.
+
+For a 0.2 s target choose ω ≈ 29.17 rad/s, Kp ≈ 851 s⁻² and Kd ≈ 58.34 s⁻¹. The result describes the ideal error dynamics before torque clipping.

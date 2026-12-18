@@ -1,0 +1,17 @@
+---
+order: 5
+title: "Feedback linearization"
+minutes: 15
+model: "at-b-5"
+reading: "AT3 Ch. 6"
+formula: "ẋ = x² + u,   u = v − x²"
+problem: "A nonlinear drift pushes a stage off course. Can the input cancel it?"
+intuition: "A model can subtract predictable motion before feedback acts."
+objectives: ["Calculate command from state x and virtual input v.","Use the model to answer “What remains with an inaccurate cancellation model?”"]
+note: "A vanishing input coefficient makes inversion singular."
+field: "Perturb model coefficients and inspect residual acceleration."
+prompt: "Double state x and hold virtual input v fixed. Predict the new command before moving the slider."
+cards: [{"q":"What remains with an inaccurate cancellation model?","answer":"Residual nonlinear drift","distractor":"Guaranteed exact linear behavior","why":"Set the desired derivative to the virtual input and solve the state equation for command."},{"q":"Feedback linearization — what would you look for in a test?","answer":"Perturb model coefficients and inspect residual acceleration.","distractor":"Validate cancellation using the same exact coefficients as the controller only.","why":"A vanishing input coefficient makes inversion singular."}]
+---
+
+Set the desired derivative to the virtual input and solve the state equation for command.

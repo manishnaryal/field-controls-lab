@@ -1,0 +1,17 @@
+---
+order: 6
+title: "EKF and UKF"
+minutes: 25
+model: "f-d-6"
+reading: "F5 notebooks 10–11 · F6 Ch. 5"
+formula: "E[x²] = μ² + σ²"
+problem: "A range estimate passes through a nonlinear measurement model. Is transforming the mean enough?"
+intuition: "A curved transformation bends the uncertainty cloud as well as moving its center."
+objectives: ["Calculate mean squared range (m²) from mean range (m) and variance (m²).","Use the model to answer “Which method propagates weighted sigma points?”"]
+note: "Sigma points approximate a distribution. They do not guarantee accuracy for arbitrary nonlinearities."
+field: "Compare both estimators at increasing uncertainty and measure bias after the transform."
+prompt: "Double mean range (m) and hold variance (m²) fixed. Predict the new mean squared range (m²) before moving the slider."
+cards: [{"q":"Which method propagates weighted sigma points?","answer":"UKF","distractor":"First-order EKF","why":"Expand the square about the mean. The cross term averages to zero but the variance remains, which a first-order linearization can miss."},{"q":"EKF and UKF — what would you look for in a test?","answer":"Compare both estimators at increasing uncertainty and measure bias after the transform.","distractor":"Compare the mean values only at zero uncertainty.","why":"Sigma points approximate a distribution. They do not guarantee accuracy for arbitrary nonlinearities."}]
+---
+
+Expand the square about the mean. The cross term averages to zero but the variance remains, which a first-order linearization can miss.

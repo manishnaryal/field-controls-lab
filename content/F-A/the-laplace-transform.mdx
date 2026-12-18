@@ -1,0 +1,17 @@
+---
+order: 2
+title: "The Laplace transform"
+minutes: 15
+model: "f-a-2"
+reading: "F1 Ch. 9"
+formula: "L{exp(−αt)} = 1/(s + α)"
+problem: "A hot drive cools exponentially after shutdown. How can you represent this decay in a frequency-domain model?"
+intuition: "A weighted area turns a decaying time trace into a number for each transform variable."
+objectives: ["Calculate transform (s) from decay rate α (1/s) and real s (1/s).","Use the model to answer “Where is the pole of this decay?”"]
+note: "Derivatives introduce initial-condition terms. Only discard them for a zero-state calculation."
+field: "Compare a cooldown from two starting temperatures after normalizing the temperature rise above ambient."
+prompt: "Double decay rate α (1/s) and hold real s (1/s) fixed. Predict the new transform (s) before moving the slider."
+cards: [{"q":"Where is the pole of this decay?","answer":"At −α","distractor":"At +α","why":"Multiply the decay by the exponential kernel and integrate from zero to infinity. The two decay rates add in the exponent."},{"q":"The Laplace transform — what would you look for in a test?","answer":"Compare a cooldown from two starting temperatures after normalizing the temperature rise above ambient.","distractor":"Compare unscaled temperatures from different ambient conditions.","why":"Derivatives introduce initial-condition terms. Only discard them for a zero-state calculation."}]
+---
+
+Multiply the decay by the exponential kernel and integrate from zero to infinity. The two decay rates add in the exponent.

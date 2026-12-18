@@ -1,0 +1,17 @@
+---
+order: 1
+title: "Pole placement"
+minutes: 20
+model: "at-a-1"
+reading: "F1 Ch. 7 · AT1 Ch. 4"
+formula: "A − BK = p"
+problem: "An unstable scalar actuator drifts between updates. What gain places its sampled pole inside the unit circle?"
+intuition: "Feedback moves the pole by subtracting a controlled fraction of state."
+objectives: ["Calculate feedback gain from plant pole and target pole.","Use the model to answer “What permits arbitrary state-feedback pole assignment?”"]
+note: "Extreme pole locations may demand impossible inputs."
+field: "Compare effort and settling with the actuator limit enabled."
+prompt: "Double plant pole and hold target pole fixed. Predict the new feedback gain before moving the slider."
+cards: [{"q":"What permits arbitrary state-feedback pole assignment?","answer":"Controllability","distractor":"An accurate sensor alone","why":"For unit input gain set the closed-loop multiplier equal to the requested pole and solve for K."},{"q":"Pole placement — what would you look for in a test?","answer":"Compare effort and settling with the actuator limit enabled.","distractor":"Evaluate only the eigenvalues of the unconstrained design.","why":"Extreme pole locations may demand impossible inputs."}]
+---
+
+For unit input gain set the closed-loop multiplier equal to the requested pole and solve for K.

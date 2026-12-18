@@ -1,0 +1,17 @@
+---
+order: 4
+title: "Uncertainty models"
+minutes: 20
+model: "at-c-4"
+reading: "AT4 Ch. 7–8"
+formula: "abs(W T) < 1"
+problem: "A flexible mode changes with payload. Can uncertainty overwhelm the nominal loop?"
+intuition: "Multiplicative uncertainty scales the nominal response."
+objectives: ["Calculate weighted gain from relative uncertainty and complementary gain.","Use the model to answer “Is one frequency below unity a complete certificate?”"]
+note: "The modeled uncertainty must cover observed variation."
+field: "Compare measured frequency responses across payloads against the proposed envelope."
+prompt: "Double relative uncertainty and hold complementary gain fixed. Predict the new weighted gain before moving the slider."
+cards: [{"q":"Is one frequency below unity a complete certificate?","answer":"No, check the entire frequency range","distractor":"Yes, the largest frequency suffices","why":"For stable nominal feedback and normalized unstructured uncertainty, the small-gain test bounds the peak product across frequency."},{"q":"Uncertainty models — what would you look for in a test?","answer":"Compare measured frequency responses across payloads against the proposed envelope.","distractor":"Fit the weight only around the nominal response and omit the worst load.","why":"The modeled uncertainty must cover observed variation."}]
+---
+
+For stable nominal feedback and normalized unstructured uncertainty, the small-gain test bounds the peak product across frequency.

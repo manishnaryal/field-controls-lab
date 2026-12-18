@@ -1,0 +1,17 @@
+---
+order: 1
+title: "Why feedback works"
+minutes: 20
+model: "f-b-1"
+reading: "F1 Ch. 2"
+formula: "y/r = KP/(1 + KP)"
+problem: "A fan slows when a filter clogs. How much can proportional feedback restore?"
+intuition: "A speed sensor lets the drive respond to the difference between target and measured speed."
+objectives: ["Calculate tracking fraction from controller gain and plant gain.","Use the model to answer “Why does high loop gain improve tracking here?”"]
+note: "Increasing static gain can destabilize a dynamic plant with delay."
+field: "Compare closed-loop speeds at two loads and log control effort alongside error."
+prompt: "Double controller gain and hold plant gain fixed. Predict the new tracking fraction before moving the slider."
+cards: [{"q":"Why does high loop gain improve tracking here?","answer":"Less error is needed to generate the command","distractor":"The load disappears","why":"Substitute the proportional error command into the static plant equation and collect output terms on the left."},{"q":"Why feedback works — what would you look for in a test?","answer":"Compare closed-loop speeds at two loads and log control effort alongside error.","distractor":"Log only the requested speed while changing load.","why":"Increasing static gain can destabilize a dynamic plant with delay."}]
+---
+
+Substitute the proportional error command into the static plant equation and collect output terms on the left.

@@ -1,0 +1,17 @@
+---
+order: 1
+title: "Servo loop structure"
+minutes: 20
+model: "pi-b-1"
+reading: "PI2 Ch. 3"
+formula: "ρ = fv/fx"
+problem: "A stage chatters after a position gain increase. Is the inner speed loop fast enough?"
+intuition: "Each outer controller relies on the closed response underneath it."
+objectives: ["Calculate bandwidth ratio from speed-loop rate (Hz) and position-loop rate (Hz).","Use the model to answer “Which response belongs in the outer plant model?”"]
+note: "Ignoring inner lag overstates available phase."
+field: "Validate current, speed and position loops in that order in the simulator."
+prompt: "Double speed-loop rate (Hz) and hold position-loop rate (Hz) fixed. Predict the new bandwidth ratio before moving the slider."
+cards: [{"q":"Which response belongs in the outer plant model?","answer":"Closed inner loop","distractor":"Bare motor alone","why":"Divide the measured speed bandwidth by position bandwidth to assess time-scale separation."},{"q":"Servo loop structure — what would you look for in a test?","answer":"Validate current, speed and position loops in that order in the simulator.","distractor":"Measure only the unloaded position response with inner dynamics bypassed.","why":"Ignoring inner lag overstates available phase."}]
+---
+
+Divide the measured speed bandwidth by position bandwidth to assess time-scale separation.

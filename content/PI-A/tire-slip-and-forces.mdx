@@ -1,0 +1,17 @@
+---
+order: 2
+title: "Tire slip and forces"
+minutes: 15
+model: "pi-a-2"
+reading: "PI1 Ch. 2"
+formula: "abs(Fy) ≈ Cα abs(α)"
+problem: "A vehicle drifts outward even at a steady steer angle. How does a small slip generate force?"
+intuition: "The rolling direction differs from the direction the wheel points."
+objectives: ["Calculate force magnitude (kN) from cornering stiffness (kN/rad) and slip magnitude (deg).","Use the model to answer “When is the linear tire approximation least reliable?”"]
+note: "Sign conventions for slip vary."
+field: "Plot force against slip for several loads and check where slope falls."
+prompt: "Double cornering stiffness (kN/rad) and hold slip magnitude (deg) fixed. Predict the new force magnitude (kN) before moving the slider."
+cards: [{"q":"When is the linear tire approximation least reliable?","answer":"Near saturation","distractor":"At tiny slip angles","why":"Approximate the force curve near zero by its tangent and convert measured degrees to radians."},{"q":"Tire slip and forces — what would you look for in a test?","answer":"Plot force against slip for several loads and check where slope falls.","distractor":"Extrapolate the initial force slope through the entire skid.","why":"Sign conventions for slip vary."}]
+---
+
+Approximate the force curve near zero by its tangent and convert measured degrees to radians.

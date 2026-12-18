@@ -1,0 +1,17 @@
+---
+order: 8
+title: "The Bode integral"
+minutes: 15
+model: "f-b-8"
+reading: "F1 Ch. 14"
+formula: "∫ ln abs(S) dω = 0"
+problem: "A tuned drive rejects slow disturbances but rings in a narrow higher band. Where did the sensitivity go?"
+intuition: "Under the usual stable open-loop and relative-degree conditions, suppression in one region costs amplification elsewhere."
+objectives: ["Calculate required mean ln abs(S) from attenuated bandwidth (rad/s) and positive lobe width (rad/s).","Use the model to answer “What does more low-frequency suppression often demand?”"]
+note: "Unstable open-loop poles and insufficient roll-off change the integral."
+field: "Plot sensitivity over a wide frequency span and include the resonant peak in your comparison."
+prompt: "Double attenuated bandwidth (rad/s) and hold positive lobe width (rad/s) fixed. Predict the new required mean ln abs(S) before moving the slider."
+cards: [{"q":"What does more low-frequency suppression often demand?","answer":"More sensitivity at other frequencies","distractor":"Zero noise response at all frequencies","why":"Approximate the negative lobe by mean log sensitivity minus one. Balance its area with a rectangular positive lobe."},{"q":"The Bode integral — what would you look for in a test?","answer":"Plot sensitivity over a wide frequency span and include the resonant peak in your comparison.","distractor":"Measure only the frequency band where the disturbance rejection improved.","why":"Unstable open-loop poles and insufficient roll-off change the integral."}]
+---
+
+Approximate the negative lobe by mean log sensitivity minus one. Balance its area with a rectangular positive lobe.

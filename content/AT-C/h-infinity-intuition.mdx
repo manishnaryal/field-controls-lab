@@ -1,0 +1,17 @@
+---
+order: 5
+title: "H-infinity intuition"
+minutes: 15
+model: "at-c-5"
+reading: "AT4 Ch. 8–9"
+formula: "γ = supω σmax(W S)"
+problem: "A loop looks good on average but has a narrow error peak. How can design penalize it?"
+intuition: "A worst-case norm focuses on the largest weighted amplification."
+objectives: ["Calculate weighted error gain from error gain and performance weight.","Use the model to answer “Which feature can dominate this norm?”"]
+note: "The sandbox examines a single scalar direction at one frequency."
+field: "Refine the frequency grid around resonances before estimating the peak."
+prompt: "Double error gain and hold performance weight fixed. Predict the new weighted error gain before moving the slider."
+cards: [{"q":"Which feature can dominate this norm?","answer":"A narrow high peak","distractor":"Only the DC offset","why":"At each frequency form the weighted response, take its largest singular value, then take the supremum."},{"q":"H-infinity intuition — what would you look for in a test?","answer":"Refine the frequency grid around resonances before estimating the peak.","distractor":"Average sensitivity over the measured band to estimate the supremum.","why":"The sandbox examines a single scalar direction at one frequency."}]
+---
+
+At each frequency form the weighted response, take its largest singular value, then take the supremum.

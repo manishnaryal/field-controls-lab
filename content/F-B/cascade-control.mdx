@@ -1,0 +1,17 @@
+---
+order: 7
+title: "Cascade control"
+minutes: 20
+model: "f-b-7"
+reading: "F1 Ch. 11"
+formula: "ρ = f_inner / f_outer"
+problem: "A position loop hunts after its current controller changes. Can the outer loop still assume fast torque response?"
+intuition: "The inner loop should settle substantially faster than the outer demand changes."
+objectives: ["Calculate bandwidth ratio from inner bandwidth (Hz) and outer bandwidth (Hz).","Use the model to answer “Which loop is characterized first?”"]
+note: "A fixed ratio alone cannot guarantee stability."
+field: "Measure the inner response with outer feedback open in simulation, then close the slower loop."
+prompt: "Double inner bandwidth (Hz) and hold outer bandwidth (Hz) fixed. Predict the new bandwidth ratio before moving the slider."
+cards: [{"q":"Which loop is characterized first?","answer":"The inner loop","distractor":"The outer loop","why":"Divide measured bandwidths to gauge separation, then check the phase of the closed inner loop at outer crossover."},{"q":"Cascade control — what would you look for in a test?","answer":"Measure the inner response with outer feedback open in simulation, then close the slower loop.","distractor":"Retune the outer loop before measuring the inner response.","why":"A fixed ratio alone cannot guarantee stability."}]
+---
+
+Divide measured bandwidths to gauge separation, then check the phase of the closed inner loop at outer crossover.

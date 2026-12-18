@@ -1,0 +1,17 @@
+---
+order: 1
+title: "Experiment design and excitation"
+minutes: 20
+model: "at-d-1"
+reading: "AT6 · Input signals"
+formula: "N = T fs"
+problem: "A nearly constant throttle log gives a poor dynamic model. What data would distinguish the modes?"
+intuition: "The input must excite the dynamics you hope to identify."
+objectives: ["Calculate sample count from record length (s) and sample rate (Hz).","Use the model to answer “Will duplicating identical steady samples reveal new modes?”"]
+note: "A long record may contain almost no useful excitation."
+field: "Compare input spectra with the frequency band required by the controller."
+prompt: "Double record length (s) and hold sample rate (Hz) fixed. Predict the new sample count before moving the slider."
+cards: [{"q":"Will duplicating identical steady samples reveal new modes?","answer":"No, the input needs variation","distractor":"Yes, if the file doubles","why":"Record length times rate gives the sample count, but record duration sets frequency spacing and excitation determines usable information."},{"q":"Experiment design and excitation — what would you look for in a test?","answer":"Compare input spectra with the frequency band required by the controller.","distractor":"Estimate bandwidth from the total number of samples, regardless of input variation.","why":"A long record may contain almost no useful excitation."}]
+---
+
+Record length times rate gives the sample count, but record duration sets frequency spacing and excitation determines usable information.

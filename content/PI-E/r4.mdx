@@ -1,0 +1,17 @@
+---
+order: 4
+title: "Velocity kinematics and singularities"
+minutes: 20
+model: "pi-e-4"
+reading: "PI6 Ch. 5"
+formula: "abs(det J) = L₁ L₂ abs(sin q₂)"
+problem: "Near full reach a small outward move commands huge joint rates. Why does the arm lose a direction?"
+intuition: "At full extension both joints initially move the tip sideways."
+objectives: ["Calculate manipulability (m²) from elbow angle (deg) and link length product (m²).","Use the model to answer “What does a loss of Jacobian rank mean?”"]
+note: "Damped inversion limits rates by accepting some tracking error. It cannot restore a missing direction."
+field: "Inspect the smallest singular value and commanded joint speeds along a reach."
+prompt: "Straighten the elbow to 0°. Watch the green velocity ellipse collapse, then bend the elbow to 90°."
+cards: [{"q":"What does a loss of Jacobian rank mean?","answer":"Some instantaneous tool velocities are unavailable","distractor":"The arm loses all motion","why":"Differentiate the forward position with respect to both joints to form the Jacobian. Its determinant measures the area scaling of the velocity map."},{"q":"Velocity kinematics and singularities — what would you look for in a test?","answer":"Inspect the smallest singular value and commanded joint speeds along a reach.","distractor":"Inspect only the final position while the arm is stationary.","why":"Damped inversion limits rates by accepting some tracking error. It cannot restore a missing direction."}]
+---
+
+Differentiate the forward position with respect to both joints to form the Jacobian. Its determinant measures the area scaling of the velocity map.

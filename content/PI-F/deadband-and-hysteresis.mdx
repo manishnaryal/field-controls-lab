@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Deadband and hysteresis"
+minutes: 25
+model: "pi-f-3"
+reading: "PI9 Ch. 1 · Background"
+formula: "xeff = max(0, u − d)"
+problem: "A cylinder sits still through small command reversals. Why does it suddenly break free?"
+intuition: "A dead zone consumes part of the request before the spool opens."
+objectives: ["Calculate active opening (%) from positive command (%) and deadband (%).","Use the model to answer “What distinguishes hysteresis from a memoryless dead zone?”"]
+note: "Friction and valve overlap can produce similar traces."
+field: "Compare slowly increasing and decreasing requests in the hydraulic stick-slip preset."
+prompt: "Reduce the gain, then change the saturation limit. Follow the gap between raw command, actuator motion and the response."
+cards: [{"q":"What distinguishes hysteresis from a memoryless dead zone?","answer":"The result depends on motion history","distractor":"It is always symmetric noise","why":"Subtract the threshold and clip negative openings to zero on the positive branch. Hysteresis adds a dependence on the direction of travel."},{"q":"Deadband and hysteresis — what would you look for in a test?","answer":"Compare slowly increasing and decreasing requests in the hydraulic stick-slip preset.","distractor":"Fit just one rising input ramp and assume the falling branch is identical.","why":"Friction and valve overlap can produce similar traces."}]
+---
+
+Subtract the threshold and clip negative openings to zero on the positive branch. Hysteresis adds a dependence on the direction of travel.

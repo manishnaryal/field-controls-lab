@@ -1,0 +1,17 @@
+---
+order: 1
+title: "Sampling and aliasing"
+minutes: 20
+model: "f-c-1"
+reading: "F3 Ch. 5"
+formula: "fₐ = abs(f − round(f/fs) fs)"
+problem: "A gearbox vibrates at 70 Hz but the log shows 30 Hz. Did the gearbox slow down?"
+intuition: "Several continuous waves can pass through the same samples."
+objectives: ["Calculate apparent frequency (Hz) from signal (Hz) and sampling rate (Hz).","Use the model to answer “Where must an analog anti-alias filter go?”"]
+note: "A digital filter cannot separate two signals once they alias onto the same samples."
+field: "Capture the same vibration at a higher sample rate and check which peaks move."
+prompt: "Double signal (Hz) and hold sampling rate (Hz) fixed. Predict the new apparent frequency (Hz) before moving the slider."
+cards: [{"q":"Where must an analog anti-alias filter go?","answer":"Before sampling","distractor":"After decimation only","why":"Subtract the nearest integer multiple of the sampling rate and take the absolute frequency in the baseband."},{"q":"Sampling and aliasing — what would you look for in a test?","answer":"Capture the same vibration at a higher sample rate and check which peaks move.","distractor":"Low-pass filter the original aliased record to reconstruct the missing high-frequency component.","why":"A digital filter cannot separate two signals once they alias onto the same samples."}]
+---
+
+Subtract the nearest integer multiple of the sampling rate and take the absolute frequency in the baseband.

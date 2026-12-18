@@ -1,0 +1,17 @@
+---
+order: 4
+title: "ZOH and Tustin discretization"
+minutes: 20
+model: "f-c-4"
+reading: "F3 Ch. 6"
+formula: "z = (1 − αTs/2)/(1 + αTs/2)"
+problem: "A coarse simulation alternates around the final value. Did the continuous lag do that?"
+intuition: "Tustin approximates integration with trapezoids while a held-input model samples the exact exponential mode."
+objectives: ["Calculate tustin pole from pole rate (1/s) and period (ms).","Use the model to answer “Can Tustin map a real stable pole to a negative discrete value?”"]
+note: "An alternating numerical transient can be absent from the physical response."
+field: "Compare both pole mappings using the actual task period."
+prompt: "Double pole rate (1/s) and hold period (ms) fixed. Predict the new tustin pole before moving the slider."
+cards: [{"q":"Can Tustin map a real stable pole to a negative discrete value?","answer":"Yes, for a large time step","distractor":"No, never","why":"Substitute the bilinear approximation for s into a first-order denominator and solve for its zero in z."},{"q":"ZOH and Tustin discretization — what would you look for in a test?","answer":"Compare both pole mappings using the actual task period.","distractor":"Use the continuous pole value directly as the sampled multiplier.","why":"An alternating numerical transient can be absent from the physical response."}]
+---
+
+Substitute the bilinear approximation for s into a first-order denominator and solve for its zero in z.

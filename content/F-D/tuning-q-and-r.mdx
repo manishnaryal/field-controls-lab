@@ -1,0 +1,17 @@
+---
+order: 5
+title: "Tuning Q and R"
+minutes: 15
+model: "f-d-5"
+reading: "F5 notebook 08"
+formula: "P⁻ = 1 + Q,   K = P⁻/(P⁻ + R)"
+problem: "A filter trails a fast speed ramp. Is its motion model too confident?"
+intuition: "Process uncertainty lets a model admit unpredicted movement, while sensor uncertainty discounts measurements."
+objectives: ["Calculate gain after one prediction from process variance Q and sensor variance R.","Use the model to answer “What tends to make this estimate follow measurements faster?”"]
+note: "A smooth result can still be biased or late."
+field: "Compare innovation variance and residual autocorrelation on both steady and accelerating segments."
+prompt: "Start with small Q and large R, then increase Q. Compare the lag after each jump against the ripple on the flat segments."
+cards: [{"q":"What tends to make this estimate follow measurements faster?","answer":"Increasing Q relative to R","distractor":"Increasing R alone","why":"Starting from unit variance in a random walk, add process variance before computing the measurement weight."},{"q":"Tuning Q and R — what would you look for in a test?","answer":"Compare innovation variance and residual autocorrelation on both steady and accelerating segments.","distractor":"Adjust both covariances until the estimate visually matches one noisy sample.","why":"A smooth result can still be biased or late."}]
+---
+
+Starting from unit variance in a random walk, add process variance before computing the measurement weight.

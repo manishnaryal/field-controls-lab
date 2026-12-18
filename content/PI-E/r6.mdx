@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Robot dynamics"
+minutes: 25
+model: "pi-e-6"
+reading: "PI6 Ch. 8"
+formula: "τg = m g x"
+problem: "A shoulder drive holds a part easily near the base but struggles at full reach. How does reach affect torque?"
+intuition: "Holding a weight farther from a joint gives gravity a longer lever arm."
+objectives: ["Calculate extra gravity torque (N·m) from payload (kg) and horizontal reach (m).","Use the model to answer “What happens to point-mass inertia when radius doubles?”"]
+note: "Static holding torque excludes acceleration and the changing coupling between links."
+field: "Compare steady current in two known postures and separate friction from gravity by approaching both ways."
+prompt: "Compare 0 kg and 2 kg at the same posture. Fold the elbow, keeping the payload fixed. Which entries in the mass matrix change?"
+cards: [{"q":"What happens to point-mass inertia when radius doubles?","answer":"It quadruples","distractor":"It doubles","why":"Take the moment of the downward force about the joint. Only the horizontal component of the lever arm matters for this static load."},{"q":"Robot dynamics — what would you look for in a test?","answer":"Compare steady current in two known postures and separate friction from gravity by approaching both ways.","distractor":"Use the same gravity torque at every reach with the same payload.","why":"Static holding torque excludes acceleration and the changing coupling between links."}]
+---
+
+Take the moment of the downward force about the joint. Only the horizontal component of the lever arm matters for this static load.

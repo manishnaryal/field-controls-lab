@@ -1,0 +1,17 @@
+---
+order: 5
+title: "Motion feedforward"
+minutes: 15
+model: "pi-b-5"
+reading: "PI2 Ch. 8"
+formula: "τff = J αd"
+problem: "A slide lags during acceleration but catches up at cruise. What anticipatory torque is missing?"
+intuition: "A planned acceleration predicts the inertial torque demand."
+objectives: ["Calculate feedforward torque (N·m) from reflected inertia (kg·m²) and acceleration (rad/s²).","Use the model to answer “Which error does acceleration feedforward target?”"]
+note: "A payload change alters reflected inertia."
+field: "Compare errors on acceleration and deceleration segments separately."
+prompt: "Double reflected inertia (kg·m²) and hold acceleration (rad/s²) fixed. Predict the new feedforward torque (N·m) before moving the slider."
+cards: [{"q":"Which error does acceleration feedforward target?","answer":"Transient inertial lag","distractor":"A constant sensor offset","why":"Multiply desired angular acceleration by inertia referred to the motor shaft."},{"q":"Motion feedforward — what would you look for in a test?","answer":"Compare errors on acceleration and deceleration segments separately.","distractor":"Use only a long constant-speed interval to assess acceleration compensation.","why":"A payload change alters reflected inertia."}]
+---
+
+Multiply desired angular acceleration by inertia referred to the motor shaft.

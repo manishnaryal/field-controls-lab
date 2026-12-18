@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Frequency-response identification"
+minutes: 25
+model: "at-d-3"
+reading: "AT6 · Nonparametric methods"
+formula: "abs(G(jω)) = Ay/Au"
+problem: "A flexible axis amplifies a narrow band. How can you measure the response there?"
+intuition: "A steady sinusoid reveals gain and phase at a chosen frequency."
+objectives: ["Calculate magnitude ratio from output amplitude and input amplitude.","Use the model to answer “Which portion should be excluded from a steady sinusoidal fit?”"]
+note: "Saturation introduces harmonics that bias a linear interpretation."
+field: "Compare gain at two excitation amplitudes and inspect harmonics."
+prompt: "Double output amplitude and hold input amplitude fixed. Predict the new magnitude ratio before moving the slider."
+cards: [{"q":"Which portion should be excluded from a steady sinusoidal fit?","answer":"The startup transient","distractor":"Every negative sample","why":"Fit a sinusoid at the same frequency to the output and divide its amplitude by the input amplitude."},{"q":"Frequency-response identification — what would you look for in a test?","answer":"Compare gain at two excitation amplitudes and inspect harmonics.","distractor":"Include the startup transient as a cycle of the steady response.","why":"Saturation introduces harmonics that bias a linear interpretation."}]
+---
+
+Fit a sinusoid at the same frequency to the output and divide its amplitude by the input amplitude.

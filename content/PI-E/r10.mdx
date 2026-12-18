@@ -1,0 +1,17 @@
+---
+order: 10
+title: "Localization and sensor fusion"
+minutes: 20
+model: "pi-e-10"
+reading: "F5 notebook 11 · F6 Ch. 5"
+formula: "K = P⁻/(P⁻ + R)"
+problem: "A rover loses GPS under trees. How should confidence change as the wheels slip?"
+intuition: "Wheel motion advances the position estimate and a fix pulls it back toward measured ground truth."
+objectives: ["Calculate position gain from prior variance (m²) and gPS variance (m²).","Use the model to answer “What happens during a GPS dropout with uncertain odometry?”"]
+note: "Wheel slip can create systematic bias even when encoder noise is small."
+field: "Replay a dropout and compare predicted position with an independent reference after GPS returns."
+prompt: "Toggle the 3–7 s GPS outage. Increase wheel bias and inspect the estimated position error before and after the first returning fix."
+cards: [{"q":"What happens during a GPS dropout with uncertain odometry?","answer":"Prediction uncertainty generally grows","distractor":"Missing coordinates become zeros","why":"Linearize the motion at the current heading, propagate covariance and apply the correction only when a fix is available. The scalar position update is one special case."},{"q":"Localization and sensor fusion — what would you look for in a test?","answer":"Replay a dropout and compare predicted position with an independent reference after GPS returns.","distractor":"Replace missing GPS measurements with zeros during the outage.","why":"Wheel slip can create systematic bias even when encoder noise is small."}]
+---
+
+Linearize the motion at the current heading, propagate covariance and apply the correction only when a fix is available. The scalar position update is one special case.

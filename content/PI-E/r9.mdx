@@ -1,0 +1,17 @@
+---
+order: 9
+title: "Wheeled mobile robots and path tracking"
+minutes: 25
+model: "pi-e-9"
+reading: "PI6 Ch. 13 · PI1 Ch. 3"
+formula: "κ = 2 sin α / Ld"
+problem: "A field robot weaves from side to side down a crop row. How far ahead should it steer?"
+intuition: "Pure pursuit steers along a circle through a point ahead on the path."
+objectives: ["Calculate curvature (1/m) from target angle (deg) and look-ahead (m).","Use the model to answer “How does increasing look-ahead change steering at the same bearing?”"]
+note: "A look-ahead tuned at walking speed may be too short at transport speed."
+field: "Compare cross-track error and peak yaw rate at two speeds before scheduling look-ahead."
+prompt: "Increase look-ahead from 1 to 6 m. Hold speed fixed and compare the peak cross-track error after the first crossing. Then change speed."
+cards: [{"q":"How does increasing look-ahead change steering at the same bearing?","answer":"It reduces curvature and can cut corners","distractor":"It makes every correction sharper","why":"The chord length is twice the turn radius times the sine of the target bearing. Invert the radius to obtain curvature."},{"q":"Wheeled mobile robots and path tracking — what would you look for in a test?","answer":"Compare cross-track error and peak yaw rate at two speeds before scheduling look-ahead.","distractor":"Compare only final lateral error and ignore steering oscillation.","why":"A look-ahead tuned at walking speed may be too short at transport speed."}]
+---
+
+The chord length is twice the turn radius times the sine of the target bearing. Invert the radius to obtain curvature.

@@ -1,0 +1,17 @@
+---
+order: 3
+title: "LQG control"
+minutes: 25
+model: "at-a-3"
+reading: "AT1 Ch. 5–6"
+formula: "u = −K x̂"
+problem: "A regulator needs velocity but only position is measured. What signal should drive the feedback law?"
+intuition: "Combine a state estimator with a quadratic regulator."
+objectives: ["Calculate command magnitude from state feedback gain and estimated state.","Use the model to answer “What can be designed separately in the nominal linear model?”"]
+note: "The separation principle does not guarantee robust margins."
+field: "Compare estimated feedback with full-state feedback during a noise burst."
+prompt: "Double state feedback gain and hold estimated state fixed. Predict the new command magnitude before moving the slider."
+cards: [{"q":"What can be designed separately in the nominal linear model?","answer":"Estimator and regulator","distractor":"Torque limit and physical inertia","why":"Replace unavailable state by its conditional estimate under the linear Gaussian assumptions and apply the regulator gain."},{"q":"LQG control — what would you look for in a test?","answer":"Compare estimated feedback with full-state feedback during a noise burst.","distractor":"Assume exact state feedback when testing a sensor outage.","why":"The separation principle does not guarantee robust margins."}]
+---
+
+Replace unavailable state by its conditional estimate under the linear Gaussian assumptions and apply the regulator gain.

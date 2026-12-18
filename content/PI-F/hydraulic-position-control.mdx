@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Hydraulic position control"
+minutes: 25
+model: "pi-f-6"
+reading: "PI9 Ch. 1 · Background"
+formula: "u = Kp(r − x)"
+problem: "An axis hunts while holding a small position target. Could the command be crossing a spool deadband?"
+intuition: "The controller maps position error to a valve opening, but the valve may ignore small commands."
+objectives: ["Calculate raw valve request (%) from position error (mm) and proportional gain (%/mm).","Use the model to answer “What can happen as integral action pushes through a deadband?”"]
+note: "Pressure limits, friction and compliance all affect tuning."
+field: "Plot raw request, delayed actuator response and position during small reversals."
+prompt: "Double position error (mm) and hold proportional gain (%/mm) fixed. Predict the new raw valve request (%) before moving the slider."
+cards: [{"q":"What can happen as integral action pushes through a deadband?","answer":"Repeated breakaway and overshoot","distractor":"Perfectly linear response","why":"Multiply the error by proportional gain and compare the raw result with the threshold for motion."},{"q":"Hydraulic position control — what would you look for in a test?","answer":"Plot raw request, delayed actuator response and position during small reversals.","distractor":"Tune from the requested valve signal while ignoring the measured response.","why":"Pressure limits, friction and compliance all affect tuning."}]
+---
+
+Multiply the error by proportional gain and compare the raw result with the threshold for motion.

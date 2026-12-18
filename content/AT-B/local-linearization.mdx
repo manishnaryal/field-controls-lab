@@ -1,0 +1,17 @@
+---
+order: 1
+title: "Local linearization"
+minutes: 20
+model: "at-b-1"
+reading: "AT3 Ch. 2–3"
+formula: "d(cv²)/dv = 2cv"
+problem: "A speed controller changes character at highway speed. How does drag change locally?"
+intuition: "A tangent approximates a curve close to one operating point."
+objectives: ["Calculate local drag slope from drag coefficient and speed (m/s).","Use the model to answer “Where is the tangent model most accurate?”"]
+note: "An equilibrium input must balance steady drag."
+field: "Repeat small perturbations around several speeds."
+prompt: "Double drag coefficient and hold speed (m/s) fixed. Predict the new local drag slope before moving the slider."
+cards: [{"q":"Where is the tangent model most accurate?","answer":"Near its operating point","distractor":"Across every speed","why":"Differentiate quadratic drag at positive speed and retain only the term linear in the speed perturbation."},{"q":"Local linearization — what would you look for in a test?","answer":"Repeat small perturbations around several speeds.","distractor":"Evaluate only the zero-speed slope to predict drag at every speed.","why":"An equilibrium input must balance steady drag."}]
+---
+
+Differentiate quadratic drag at positive speed and retain only the term linear in the speed perturbation.

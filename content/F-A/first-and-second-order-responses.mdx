@@ -1,0 +1,17 @@
+---
+order: 4
+title: "First and second order responses"
+minutes: 20
+model: "f-a-4"
+reading: "F1 Ch. 5–6"
+formula: "tₛ ≈ 4/(ζωₙ)"
+problem: "A suspension bounces twice after a bump. How long until the motion nearly disappears?"
+intuition: "A first-order lag approaches its target smoothly, while a pair of complex poles can ring."
+objectives: ["Calculate 2% settling estimate (s) from damping ratio ζ and natural frequency ωₙ (rad/s).","Use the model to answer “Which quantity sets the envelope decay rate?”"]
+note: "Four time constants is a rule of thumb. Inspect the last boundary crossing for an exact settling time."
+field: "Plot the last excursion outside the two-percent band. Sensor noise can create false late crossings."
+prompt: "Double damping ratio ζ and hold natural frequency ωₙ (rad/s) fixed. Predict the new 2% settling estimate (s) before moving the slider."
+cards: [{"q":"Which quantity sets the envelope decay rate?","answer":"The product ζωₙ","distractor":"Natural frequency alone","why":"For moderate underdamping the oscillation envelope decays exponentially. Four decay times reduce it to roughly two percent of its starting envelope."},{"q":"First and second order responses — what would you look for in a test?","answer":"Plot the last excursion outside the two-percent band. Sensor noise can create false late crossings.","distractor":"Stop the timer the first time the trace enters the tolerance band.","why":"Four time constants is a rule of thumb. Inspect the last boundary crossing for an exact settling time."}]
+---
+
+For moderate underdamping the oscillation envelope decays exponentially. Four decay times reduce it to roughly two percent of its starting envelope.

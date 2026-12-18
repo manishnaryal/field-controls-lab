@@ -1,0 +1,17 @@
+---
+order: 3
+title: "Setpoint weighting"
+minutes: 25
+model: "pi-c-3"
+reading: "PI3 Ch. 3"
+formula: "uP = Kp(βr − y)"
+problem: "A loop rejects loads well but overshoots new targets. Can tracking change independently?"
+intuition: "A proportional weight softens how strongly the request enters the controller."
+objectives: ["Calculate p jump for Kp = 2 from weight β and reference step.","Use the model to answer “Which path does β change directly?”"]
+note: "The integral term should still see the full tracking error."
+field: "Compare setpoint steps and load steps with the same gains at two weights."
+prompt: "Double weight β and hold reference step fixed. Predict the new p jump for Kp = 2 before moving the slider."
+cards: [{"q":"Which path does β change directly?","answer":"Reference to proportional command","distractor":"Sensor calibration","why":"Hold measurement fixed during the step and multiply the change in reference by its weight and gain."},{"q":"Setpoint weighting — what would you look for in a test?","answer":"Compare setpoint steps and load steps with the same gains at two weights.","distractor":"Change proportional gain and setpoint weight simultaneously and attribute the difference to the weight alone.","why":"The integral term should still see the full tracking error."}]
+---
+
+Hold measurement fixed during the step and multiply the change in reference by its weight and gain.

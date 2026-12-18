@@ -1,0 +1,17 @@
+---
+order: 2
+title: "Resonance and notch filters"
+minutes: 15
+model: "pi-b-2"
+reading: "PI2 Ch. 9"
+formula: "fn = √(k/m)/(2π)"
+problem: "A belt drive rings near one frequency. Where should you begin looking for a resonant mode?"
+intuition: "Elasticity stores potential energy and mass stores kinetic energy."
+objectives: ["Calculate resonance estimate (Hz) from modal stiffness (N/m) and mass (kg).","Use the model to answer “What does a narrow notch attenuate?”"]
+note: "The mode moves with load and belt tension."
+field: "Sweep the model near resonance and compare phase before and after filtering."
+prompt: "Double modal stiffness (N/m) and hold mass (kg) fixed. Predict the new resonance estimate (Hz) before moving the slider."
+cards: [{"q":"What does a narrow notch attenuate?","answer":"A selected frequency band","distractor":"All DC commands","why":"Divide stiffness by mass in the undamped oscillator equation and convert angular frequency to hertz."},{"q":"Resonance and notch filters — what would you look for in a test?","answer":"Sweep the model near resonance and compare phase before and after filtering.","distractor":"Center the notch from one payload and assume the resonance is fixed.","why":"The mode moves with load and belt tension."}]
+---
+
+Divide stiffness by mass in the undamped oscillator equation and convert angular frequency to hertz.

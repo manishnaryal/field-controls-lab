@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Commissioning a motion loop"
+minutes: 25
+model: "pi-b-6"
+reading: "PI2 Ch. 3, 10–13"
+formula: "100(ypeak − r)/r"
+problem: "A new axis appears fast on one move. Does it also meet the peak specification?"
+intuition: "A normalized peak makes runs with different step sizes comparable."
+objectives: ["Calculate signed excess (%) from measured peak and target.","Use the model to answer “What belongs alongside the best run?”"]
+note: "Signed excess can be negative if the target is never reached."
+field: "Record configuration, limits, transient metrics and repeatability for each simulated load."
+prompt: "Double measured peak and hold target fixed. Predict the new signed excess (%) before moving the slider."
+cards: [{"q":"What belongs alongside the best run?","answer":"Worst-case results across the test envelope","distractor":"Only the nominal gain values","why":"Subtract the positive target from the maximum response and divide by the zero-baseline step size."},{"q":"Commissioning a motion loop — what would you look for in a test?","answer":"Record configuration, limits, transient metrics and repeatability for each simulated load.","distractor":"Report the fastest move and exclude runs with actuator clipping.","why":"Signed excess can be negative if the target is never reached."}]
+---
+
+Subtract the positive target from the maximum response and divide by the zero-baseline step size.

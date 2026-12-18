@@ -6,9 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "tsx --test tests/course.test.ts",
+    "test:routes": "tsx tests/routes.ts",
+    "export:bank": "tsx scripts/export-bank.ts",
+    "prebuild": "npm run export:bank"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@mdx-js/mdx": "^3.1.1",
     "@types/node": "^20.12.12",
     "@types/react": "^19.2.15",
     "@types/react-dom": "^19.2.3",
@@ -22,11 +28,14 @@
     "recharts": "^3.8.1",
     "tailwind-merge": "^2.3.0",
     "tailwindcss": "^3.4.3",
-    "typescript": "^5.4.5"
+    "typescript": "^5.4.5",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "eslint": "^9.39.0",
-    "eslint-config-next": "^16.2.6"
+    "eslint-config-next": "^16.2.6",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16"
   },
   "overrides": {
     "postcss": "8.5.15"

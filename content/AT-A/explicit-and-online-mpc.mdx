@@ -1,0 +1,17 @@
+---
+order: 7
+title: "Explicit and online MPC"
+minutes: 20
+model: "at-a-7"
+reading: "AT2 Ch. 7–8"
+formula: "B = 4 N c"
+problem: "An embedded controller struggles to finish its solve. Could it store a precomputed policy?"
+intuition: "An explicit controller locates a region and evaluates its affine law."
+objectives: ["Calculate coefficient storage (bytes) from regions and coefficients per region.","Use the model to answer “What is a common cost of explicit MPC?”"]
+note: "The estimate excludes region boundaries and lookup structures."
+field: "Benchmark maximum lookup time as well as memory use."
+prompt: "Double regions and hold coefficients per region fixed. Predict the new coefficient storage (bytes) before moving the slider."
+cards: [{"q":"What is a common cost of explicit MPC?","answer":"Growth in stored regions","distractor":"Removal of all constraints","why":"Multiply the number of regions by the coefficients in each and four bytes per single-precision coefficient."},{"q":"Explicit and online MPC — what would you look for in a test?","answer":"Benchmark maximum lookup time as well as memory use.","distractor":"Estimate compute time from the size of one affine coefficient only.","why":"The estimate excludes region boundaries and lookup structures."}]
+---
+
+Multiply the number of regions by the coefficients in each and four bytes per single-precision coefficient.

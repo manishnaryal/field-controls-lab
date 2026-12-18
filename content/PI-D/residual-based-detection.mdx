@@ -1,0 +1,17 @@
+---
+order: 2
+title: "Residual-based detection"
+minutes: 15
+model: "pi-d-2"
+reading: "PI5 Ch. 10–11"
+formula: "z = abs(y − ŷ)/σ"
+problem: "A model and measured position disagree. Is this difference large relative to normal variation?"
+intuition: "Residuals measure unexplained behavior."
+objectives: ["Calculate normalized residual from residual magnitude and noise deviation.","Use the model to answer “Why normalize residuals?”"]
+note: "A large residual can also reflect a bad model or disturbance."
+field: "Compare healthy and injected-fault residual distributions over several simulated duty cycles."
+prompt: "Double residual magnitude and hold noise deviation fixed. Predict the new normalized residual before moving the slider."
+cards: [{"q":"Why normalize residuals?","answer":"To account for different noise scales","distractor":"To prove a specific component failed","why":"Divide the residual magnitude by its expected standard deviation to compare channels in common units."},{"q":"Residual-based detection — what would you look for in a test?","answer":"Compare healthy and injected-fault residual distributions over several simulated duty cycles.","distractor":"Treat every residual crossing as proof that the actuator failed.","why":"A large residual can also reflect a bad model or disturbance."}]
+---
+
+Divide the residual magnitude by its expected standard deviation to compare channels in common units.

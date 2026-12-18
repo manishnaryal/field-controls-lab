@@ -7,14 +7,26 @@ export function Footer() {
         <div>
           <p className="font-semibold text-ink">Field Controls Lab</p>
           <p className="mt-2 max-w-xl">
-            Practical controls labs for actuator delay, noisy sensors, saturation, command-vs-feedback thinking, and validation reports.
+            Interactive lessons and engineering labs for control systems,
+            robotics and industrial applications.
           </p>
         </div>
         <div className="flex flex-wrap gap-4">
-          <Link href="/labs" className="hover:text-ink">Labs</Link>
-          <Link href="/blog" className="hover:text-ink">Blog</Link>
-          <Link href="/pricing" className="hover:text-ink">Pricing</Link>
-          <Link href="/about" className="hover:text-ink">About</Link>
+          <Link href="/library" className="hover:text-ink">
+            Reading guide
+          </Link>
+          <Link href="/labs" className="hover:text-ink">
+            Labs
+          </Link>
+          <Link href="/blog" className="hover:text-ink">
+            Blog
+          </Link>
+          <Link href="/pricing" className="hover:text-ink">
+            Pricing
+          </Link>
+          <Link href="/about" className="hover:text-ink">
+            About
+          </Link>
         </div>
       </div>
     </footer>

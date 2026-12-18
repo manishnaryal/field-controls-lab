@@ -1,0 +1,17 @@
+---
+order: 6
+title: "Bumpless transfer"
+minutes: 25
+model: "pi-c-6"
+reading: "PI3 Ch. 3, 13"
+formula: "I₀ = u_manual − P − D"
+problem: "An output jumps on switching from manual to automatic. Which controller state should be initialized?"
+intuition: "Match the automatic request to the last manual output at the transfer instant."
+objectives: ["Calculate initial integral contribution from manual output and p plus D contribution.","Use the model to answer “What should be continuous at the switch?”"]
+note: "Include bias and feedforward if they also contribute to output."
+field: "Log both candidate commands for several cycles around mode changes."
+prompt: "Double manual output and hold p plus D contribution fixed. Predict the new initial integral contribution before moving the slider."
+cards: [{"q":"What should be continuous at the switch?","answer":"The requested actuator command","distractor":"The numeric value of every gain","why":"Rearrange the sum of proportional, integral and derivative contributions to solve for the integral state."},{"q":"Bumpless transfer — what would you look for in a test?","answer":"Log both candidate commands for several cycles around mode changes.","distractor":"Match only the automatic and manual setpoints while ignoring applied output.","why":"Include bias and feedforward if they also contribute to output."}]
+---
+
+Rearrange the sum of proportional, integral and derivative contributions to solve for the integral state.

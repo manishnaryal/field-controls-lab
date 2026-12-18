@@ -1,0 +1,17 @@
+---
+order: 1
+title: "Kinematic bicycle model"
+minutes: 20
+model: "pi-a-1"
+reading: "PI1 Ch. 2"
+formula: "R = L / tan δ"
+problem: "A tractor must turn into the next row. What radius does the geometry predict?"
+intuition: "At low speed the rolling directions meet at an instantaneous turn center."
+objectives: ["Calculate turning radius (m) from wheelbase (m) and steer angle (deg).","Use the model to answer “What assumption makes this geometric construction work?”"]
+note: "Use road-wheel angle after steering ratio conversion."
+field: "Compare the radius of slow circles with the geometric prediction."
+prompt: "Double wheelbase (m) and hold steer angle (deg) fixed. Predict the new turning radius (m) before moving the slider."
+cards: [{"q":"What assumption makes this geometric construction work?","answer":"Negligible lateral slip","distractor":"Maximum tire saturation","why":"Use the right triangle between rear axle, front wheel and turn center to solve for radius."},{"q":"Kinematic bicycle model — what would you look for in a test?","answer":"Compare the radius of slow circles with the geometric prediction.","distractor":"Substitute steering wheel rotation directly for the road-wheel angle.","why":"Use road-wheel angle after steering ratio conversion."}]
+---
+
+Use the right triangle between rear axle, front wheel and turn center to solve for radius.

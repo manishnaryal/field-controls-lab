@@ -1,0 +1,17 @@
+---
+order: 5
+title: "Poles and zeros"
+minutes: 15
+model: "f-a-5"
+reading: "F1 Ch. 9"
+formula: "p = −σ ± jωd,   ωₙ = √(σ² + ωd²)"
+problem: "An axis rings after every stop. Which pole locations reproduce its period and decay?"
+intuition: "The real coordinate controls decay and the imaginary coordinate controls ringing."
+objectives: ["Calculate natural frequency (rad/s) from decay rate σ (1/s) and damped frequency ωd (rad/s).","Use the model to answer “What happens as the pair moves toward the imaginary axis at fixed frequency?”"]
+note: "A stable pole pair can coexist with inverse response from a right-half-plane zero."
+field: "Estimate period and successive peak ratios separately. Check for initial motion in the wrong direction."
+prompt: "Drag a pole toward the vertical axis. Keep the imaginary coordinate steady and watch how long the oscillations last."
+cards: [{"q":"What happens as the pair moves toward the imaginary axis at fixed frequency?","answer":"Ringing persists longer","distractor":"Oscillations speed up","why":"The pole magnitude follows from the right triangle formed by the two coordinates. Zeros change how strongly the modes appear."},{"q":"Poles and zeros — what would you look for in a test?","answer":"Estimate period and successive peak ratios separately. Check for initial motion in the wrong direction.","distractor":"Infer all pole and zero locations from the settled output alone.","why":"A stable pole pair can coexist with inverse response from a right-half-plane zero."}]
+---
+
+The pole magnitude follows from the right triangle formed by the two coordinates. Zeros change how strongly the modes appear.

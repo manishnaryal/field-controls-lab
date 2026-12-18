@@ -1,0 +1,17 @@
+---
+order: 1
+title: "PID forms"
+minutes: 20
+model: "pi-c-1"
+reading: "PI3 Ch. 3"
+formula: "Ki = Kc / Ti"
+problem: "A controller behaves differently after a vendor change. Were the integral settings converted correctly?"
+intuition: "Some instruments specify time per repeat while others specify gain."
+objectives: ["Calculate parallel Ki (1/s) from ideal gain Kc and integral time Ti (s).","Use the model to answer “What happens to integral gain when Ti doubles at fixed Kc?”"]
+note: "Check minutes versus seconds and dependent versus independent gains."
+field: "Replay the same error trace through both implementations before comparing outputs."
+prompt: "Double ideal gain Kc and hold integral time Ti (s) fixed. Predict the new parallel Ki (1/s) before moving the slider."
+cards: [{"q":"What happens to integral gain when Ti doubles at fixed Kc?","answer":"It halves","distractor":"It doubles","why":"Expand the ideal PID expression and match the coefficient of accumulated error to the parallel form."},{"q":"PID forms — what would you look for in a test?","answer":"Replay the same error trace through both implementations before comparing outputs.","distractor":"Transfer the numerical integral setting directly between every vendor’s PID form.","why":"Check minutes versus seconds and dependent versus independent gains."}]
+---
+
+Expand the ideal PID expression and match the coefficient of accumulated error to the parallel form.

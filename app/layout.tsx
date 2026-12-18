@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/inter/index.css";
 import "./globals.css";
+import "./course.css";
+import "./study.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-
+import { catalog } from "@/lib/load-course";
 export const metadata: Metadata = {
   title: "Field Controls Lab",
-  description: "Interactive labs that teach controls engineers how real machines behave outside the textbook."
+  description:
+    "Explore control systems with interactive lessons, engineering labs and interview practice.",
 };
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
-      <body className="min-h-screen font-sans antialiased">
-        <Header />
+      <body>
+        <Header modules={catalog()} />
         <main>{children}</main>
         <Footer />
       </body>

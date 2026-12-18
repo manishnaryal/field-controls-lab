@@ -1,0 +1,17 @@
+---
+order: 1
+title: "State-space models"
+minutes: 20
+model: "f-d-1"
+reading: "F1 Ch. 3, 6 · F4"
+formula: "xₖ₊₁ = Axₖ + Buₖ"
+problem: "A cart coasts through a missing position sample. Which quantities predict its next location?"
+intuition: "Two carts at the same point can be moving in opposite directions."
+objectives: ["Calculate position change (m) from velocity (m/s) and interval (s).","Use the model to answer “Why keep velocity in a position model?”"]
+note: "A state can be unmeasured. It still belongs in the dynamics."
+field: "Compare a constant-velocity prediction against the next encoder sample during coasting and braking."
+prompt: "Double velocity (m/s) and hold interval (s) fixed. Predict the new position change (m) before moving the slider."
+cards: [{"q":"Why keep velocity in a position model?","answer":"Position alone cannot predict the next position","distractor":"It eliminates sensor noise","why":"Keep both position and velocity in the state. At constant speed integrate velocity over the sample interval to advance position."},{"q":"State-space models — what would you look for in a test?","answer":"Compare a constant-velocity prediction against the next encoder sample during coasting and braking.","distractor":"Use only the final position to check both speed and acceleration.","why":"A state can be unmeasured. It still belongs in the dynamics."}]
+---
+
+Keep both position and velocity in the state. At constant speed integrate velocity over the sample interval to advance position.
