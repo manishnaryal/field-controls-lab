@@ -1,4 +1,5 @@
 import next from "next";
+import { existsSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { books } from "../lib/curriculum";
 import { studyHits, contents } from "../lib/book-content";
@@ -76,6 +77,11 @@ async function run() {
       "SIL OPEN FONT LICENSE",
     ])
       assert.ok(terms.includes(named), named);
+    const sharpPackages = existsSync("node_modules/@img")
+      ? readdirSync("node_modules/@img")
+      : [];
+    if (sharpPackages.some((name) => /^sharp-(libvips|win32)-/.test(name)))
+      assert.match(terms, /^\| libvips\s*\| LGPL/m);
     const search = await (await fetch(root + "/api/search")).json();
     // 116 formulas, 164 lesson interview cards and 46 standalone bank questions.
     assert.equal(search.length, 326 + studyHits().length);
