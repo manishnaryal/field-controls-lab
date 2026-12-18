@@ -1,66 +1,110 @@
 # Field Controls Lab
 
-Learn control systems by changing a model and comparing the result with a calculation. The course is for engineering students, controls practitioners and interview candidates. It includes 115 lessons and a robotics capstone across 15 modules. The [textbook curriculum](http://127.0.0.1:3000/library) adds 40 readings, 172 worked exercises and 38 interactive labs.
+**An interactive control systems course for engineering students, practicing engineers and interview candidates.** Work through a calculation, change a parameter in the browser and see how the machine responds.
 
-![Root locus lab showing two closed-loop poles, gain and pole-rate sliders, the course list on the left and lesson sections on the right](docs/course-preview.jpg)
+[Run locally](#running-locally) · [First experiment](#first-experiment) · [Course map](#course-map) · [Practice files](#practice-files) · [Verification](#verification)
 
-The preview shows [Root locus](http://127.0.0.1:3000/course/F-A/root-locus#lab) with a loop gain of 5 and pole rate of 2. Select **Meet** to see where the two poles come together.
+**Why does a camera commanded to turn 10° swing past 12°?** In the root locus lab, you can move the motor’s poles, watch the response change and find the gain that eliminates overshoot.
 
-For a first experiment, open [Calibrate a tank gauge](http://127.0.0.1:3000/course/F-0/units-and-algebra#lab). With a 1 V empty reading and sensitivity of 0.04 V/cm, a 50 cm water level produces 3 V. Move the height to 75 cm and predict the reading before checking the simulated gauge. It should show 4 V. Use the left list to change lessons and the right outline to jump to the worked example. On narrow screens both menus are above the lesson.
+![Root locus lab at gain 5 and pole rate 2, showing poles at −1 ± 2j, with the course lessons on the left and the current lesson outline on the right](docs/course-preview.jpg)
+
+[Read the camera example](content/F-A/root-locus.mdx) · [Inspect the motor model](lib/simulations/classical.ts) · [Browse the textbook curriculum](docs/curriculum-coverage.md)
 
 ## Running locally
 
-Use Node.js 24 and npm 11. Start from an authorized source ZIP extracted into its own folder, or clone an existing copy with `git clone --no-local "<path-to-repository>" field-controls-lab`. Open the folder containing `package.json`. If you obtained the source from GitHub, use the clone URL shown under **Code** in the repository.
+Use **Node.js 24** and **npm 11**. The course runs on your computer without an account, API key or environment file. Only the standalone exercises need Python or GNU Octave.
+
+1. Clone the repository, or use **Code → Download ZIP** on GitHub and extract it into its own folder.
+
+   ```sh
+   git clone https://github.com/manishnaryal/field-controls-lab.git
+   cd field-controls-lab
+   ```
+
+2. From the folder containing `package.json`, install the locked dependencies, including development tools, and start the local server.
+
+   ```sh
+   npm ci
+   npm run dev -- --hostname 127.0.0.1 --port 3000
+   ```
+
+3. Open **[Field Controls Lab](http://127.0.0.1:3000/)**. Keep the terminal running while you study. The lesson, quiz and lab links below use this local server.
+
+<details>
+<summary>Windows setup, port conflicts and production mode</summary>
+
+- The commands were tested on Windows. If PowerShell blocks npm scripts, use `npm.cmd` in place of `npm`.
+- If port 3000 is busy, change the port in the command and in local links. Each port has its own progress record.
+- Installation and audit use the npm registry. Once installed, the local server provides lessons, fonts, search and simulations. There is no offline page cache. If the search index fails to load, you can still search module and lesson names.
+- To disable Next.js tool telemetry, set `NEXT_TELEMETRY_DISABLED=1` in your shell.
+
+For a production run, stop the development server with **Ctrl+C**, then run the following commands.
 
 ```sh
-npm ci
-npm run dev -- --hostname 127.0.0.1 --port 3000
+npm run build
+npm start -- --hostname 127.0.0.1 --port 3000
 ```
 
-Open [the course](http://127.0.0.1:3000/). Use `npm.cmd` in PowerShell if script execution is disabled. For a production run, stop the development server, run `npm run build` and then `npm start -- --hostname 127.0.0.1 --port 3000`. If the port is busy, choose another port and adjust the local links. A different port has separate progress.
+</details>
 
-The instructions were tested on Windows. The npm scripts use Node.js and require no browser extensions or user account. Install dependencies with development tools included. No API keys or environment file are needed. Set `NEXT_TELEMETRY_DISABLED=1` in your shell to disable Next.js tool telemetry. Installation and audit use the npm registry. After installation, reading, search, simulations, fonts and practice use the local server. Keep it running. The site has no offline page cache. If the search index is unavailable, local module and lesson names remain searchable.
+## First experiment
 
-## Using the course
+Open the [root locus lab](http://127.0.0.1:3000/course/F-A/root-locus#lab). Leave **Pole rate p** at 2. Watch the pole markers and the position plot together as you switch between these settings.
 
-- [Maths and physics prerequisites](http://127.0.0.1:3000/course/F-0) starts Foundations with 15 optional lessons. Try the module quiz to find gaps, or open **Review prerequisites** in a later lesson’s navigation.
-- **Books** follows the [assigned topics and chapter references](docs/curriculum-coverage.md). Search by book, topic or chapter. Choose a local PDF inside a reading to open the corresponding page. The selection lasts for the current tab session and the site never uploads the PDF. See the [F5 notebook run](docs/notebook-verification.md) for execution details.
-- **Textbook problems** at [Practice by chapter](http://127.0.0.1:3000/practice/chapters) let you review the setup, enter numerical results and open worked solutions. Reading and exercise completion are saved separately from the original lesson scores.
-- **Textbook labs** at [Labs by chapter](http://127.0.0.1:3000/labs/textbooks) include editable controls, CSV download of plotted values and settings, and a solve-time benchmark in AT1. The [Python workbook](public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [flywheel example](public/practice/flywheel_mpc.m) runs in GNU Octave with the built-in `qp` solver. See [setup and validation](docs/accuracy.md#flywheel-controller) for this standalone exercise and the browser comparison.
-- **Lesson checks** pair a concept question with a numeric answer. The last activity in each module leads to a new application quiz, with feedback and links to revisit missed topics. Try [Root locus](http://127.0.0.1:3000/course/F-A/root-locus#lab), [Bode plots](http://127.0.0.1:3000/course/F-A/bode-plots#lab) or the [Classical control quiz](http://127.0.0.1:3000/course/F-A?quiz=1#module-quiz).
-- **Course** supports grid and list views, a suggested interview path and unrestricted module navigation. Ctrl+K searches lesson titles, formulas and interview cards.
-- **Practice** has 210 questions, spaced review, 90-second mock answers and four diagnostic plots. The **Core interview set** filter selects 77 questions, including 31 oral prompts, 31 case studies and 15 classic questions. [Download the CSV](public/question-bank.csv).
-- **Labs** opens the interactive models independently of the lessons. The original Master Lab is still at `/labs/real-world-pid`.
-- **Cheat sheets** includes a print layout for each module. Use the browser print dialog to save a PDF.
-- **Progress** is stored in localStorage under `field-controls-study-v1`. Opening the site at another origin or in another browser starts a separate record. The course has no server-side accounts or grade storage.
+| Select | Loop gain K | What to look for |
+| --- | --- | --- |
+| **Before meeting** | 0.5 | Two real poles. The camera approaches its target slowly. |
+| **Meet** | 1 | Both poles meet at −1. This is the fastest response without overshoot for this model at this pole rate. |
+| **After meeting** | 5 | The poles split to −1 ± 2j. The camera overshoots by about 20.8% and settles back. |
 
-## Editing the course
+The plot uses a unit step. For a 10° command, the same 20.8% overshoot gives a first peak of **12.08°**. Now set **p** to 4. Predict the new meeting gain before selecting **Meet**.
 
-Each activity is a trusted local MDX file in `content/<module>/`. Copy a file into a module, assign a unique filename and order, and edit its YAML header and MDX body. Use five `##` headings for Foundations lessons, covering a starting question, explanation, maths, worked table and follow-up question with a solution. Other tracks use three headings for the introduction, explanation and example. The F-0 `applications` list holds later lesson IDs and creates return links automatically. Use `$...$` for inline math and `tex` in the header for the typeset formula. The `formula` string supports plain-text search. Set `bridges` to two reading IDs with one-based section numbers, such as `limits.4 frequency.1`. The reader adds return links automatically. Keep the first two card entries and add a distinct `challenge` with a question, answer, two distractors and an explanation for the module quiz.
+<details>
+<summary>Check your prediction</summary>
 
-For a new lesson, reuse a calculator key from [lib/models.ts](lib/models.ts) or add a new typed model there. The default calculation uses the two labeled engineering inputs. Specialized labs are in [Widget](components/Widget.tsx), [RobotLab](components/RobotLab.tsx) and [lib/simulations](lib/simulations). Keep the formula and units in sync with the exercise. The oral prompts in [lib/interviews.ts](lib/interviews.ts) are original material and are associated by model key. The [standalone case studies and classic questions](lib/question-bank.ts) link to individual lessons. Refresh [the bank](public/question-bank.csv) with `npm.cmd run export:bank`. Production builds also regenerate it.
+The poles meet when `K = p² / 4`. At `p = 4`, the meeting gain is **4** and both poles are at **−2**. Doubling the pole rate quadruples the meeting gain. The response begins to ring just above it.
 
-Use [lib/course.ts](lib/course.ts) to edit track order, books, prerequisites or module names. The reading guide maps codes to editions and lessons. No textbook PDFs are included. Some references cover selected chapters only.
+</details>
 
-The simulations are teaching models. The [course experiments](lib/lesson-labs/index.ts) use labelled controls and plots to compare responses, track motion and test predictions. Add a model there, connect a matching textbook experiment or implement a dedicated interactive view in the lesson widget. The two-link arm uses rigid links, a point payload and numerical integration. Its pick-and-place report checks simulated joint limits, peak error and torque clipping. Treat its pass criterion as an exercise, never as hardware validation.
+## Course map
 
-## Editing textbook material
+The course includes **115 lessons and one robotics capstone across 15 modules**. Start anywhere, or use the module quizzes to find topics worth revisiting.
 
-Each reading in [the curriculum directory](curriculum) corresponds to one entry in [the curriculum index](lib/curriculum.ts). Start a section with `## Title | Reference · PDF 123` or the relevant notebook reference. Separate paragraphs with blank lines and use KaTeX for math. Every section has one worked exercise. Use `? Prompt | value~tolerance | Solution` for a numerical question and leave the answer blank for a reviewed explanation. Add a lab using `@ experimentName` from [the experiment registry](lib/studies/index.ts). Use `+ lesson-slug` for an earlier lesson widget.
+| Track | Modules | Try it |
+| --- | --- | --- |
+| **Foundations** | Maths and physics, classical control, feedback, digital control and state estimation | [Calibrate a tank gauge](http://127.0.0.1:3000/course/F-0/units-and-algebra#lab) or [explore Bode plots](http://127.0.0.1:3000/course/F-A/bode-plots#lab). |
+| **Advanced theory** | Model predictive control (MPC), optimal control, nonlinear systems, robust multivariable control and system identification | [Explore MPC and optimal control](http://127.0.0.1:3000/course/AT-A), then compare the browser and Octave solvers. |
+| **Practice and industry** | Vehicle dynamics, practical design, industrial PID, diagnosis and safety, robotics and hydraulics | [Tune a PID loop](http://127.0.0.1:3000/labs/real-world-pid) or [test a robot arm with a payload](http://127.0.0.1:3000/course/PI-E/capstone#lab). |
 
-Run `npm.cmd run export:study` to regenerate the coverage guide and workbook. The workbook includes the Python snippets from the readings and numerical checks. Run its cells in order after changing those examples. The production build also refreshes these artifacts.
+- **New to controls?** The [15 prerequisite lessons](http://127.0.0.1:3000/course/F-0) cover the maths and physics used later. In the tank exercise, a gauge reads 1 V when empty and gains 0.04 V per centimetre. Move the level from 50 to 75 cm and check that the reading changes from 3 to 4 V.
+- **Studying from a book?** Follow [40 readings](http://127.0.0.1:3000/library), solve [172 chapter problems](http://127.0.0.1:3000/practice/chapters) with worked solutions and run [38 textbook labs](http://127.0.0.1:3000/labs/textbooks). Use your own PDF to jump to a cited page. See the [editions and sources](docs/sources.md).
+- **Preparing for an interview?** Open [Practice](http://127.0.0.1:3000/practice) and choose **Core interview set**. Its 77 questions include 31 oral prompts, 31 case studies and 15 classic questions. Try a 90-second answer, compare your reasoning with the solution and schedule a review.
+
+Use **Ctrl+K** or **⌘K** to search lessons, formulas and interview cards. The left menu changes lessons and the right menu jumps between sections. On small screens both menus sit above the lesson. Test yourself with the [classical control quiz](http://127.0.0.1:3000/course/F-A?quiz=1#module-quiz) or print a [module cheat sheet](http://127.0.0.1:3000/cheat-sheets).
+
+## Practice files
+
+These files are part of the repository. You can inspect them without starting the website.
+
+| File | How to use it |
+| --- | --- |
+| [Question bank · CSV](public/question-bank.csv) | Filter all 210 questions by module or set. Each row includes an answer, explanation and lesson path. |
+| [Control workbook · Jupyter](public/practice/control-workbook.ipynb) | Run the cells in order with Python, NumPy and Matplotlib. The [F5 notebook notes](docs/notebook-verification.md) cover separate textbook examples. |
+| [Flywheel controller · GNU Octave](public/practice/flywheel_mpc.m) | Run the [single-step example](docs/accuracy.md#flywheel-controller) with the built-in `qp` solver, then compare 100 voltage commands with the browser lab. |
+
+The flywheel exercise supports **GNU Octave and the browser**. MATLAB and Simulink are outside the tested scope. Textbook PDFs and third-party notebooks are excluded.
 
 ## Privacy and accuracy
 
-Anyone sharing the same browser profile and site origin can view your saved course progress, answer results, study path, revision setting, last lesson and review schedule. Use **My progress → Clear course progress** and confirm to erase this record. Clearing site data or losing the profile also loses progress. There is no cloud backup. If storage cannot be read or written, check the warning on the progress page before leaving the tab. PDF choices use temporary browser URLs. Use **Forget** or reload the tab to release them. Downloaded files remain on your device.
+**Progress stays in your browser.** The course saves answers, scores, the study path, revision setting, last lesson and review schedule in local storage under `field-controls-study-v1`. Anyone using the same browser profile and site origin can see them. To remove the record, open [My progress](http://127.0.0.1:3000/progress), select **Clear course progress** and confirm. Clearing site data or losing the profile also removes progress. There is no cloud backup. If storage fails, check the warning before closing the tab.
 
-The browser requests pages, assets and the search index from the course server. Search terms and quiz answers are evaluated locally. Server operators may see requested URLs. The app has no analytics service or email sign-up. Keep private files outside the project, especially outside `public/`. See [security guidance](SECURITY.md).
+**PDFs stay on your device.** The reader uses temporary browser URLs. Select **Forget** or reload the tab to release them. Downloaded files remain on disk. Search terms and answers are evaluated locally. The course server receives page, asset and search index requests and its operator may see requested URLs. The app has no analytics service or email sign-up. Keep private files outside the project, especially outside `public/`.
 
-Use simulated results for study only. The [numerical comparison](docs/accuracy.md) checks a particular step response against an independent integrator. It does not validate a real controller, safety system or every simulation.
+**Use the simulations for study.** The [numerical checks](docs/accuracy.md) compare a step response with an independent integrator and a flywheel controller with GNU Octave. The robot arm model uses rigid links and a point payload. Passing a simulated move checks the exercise limits only. Hardware performance and safety require separate validation.
 
 ## Verification
 
-After `npm ci`, run these from a Git checkout.
+The app uses Next.js, React and TypeScript. Lessons are written in MDX with KaTeX equations. After `npm ci`, run these checks from a Git checkout.
 
 ```sh
 npm run check:files
@@ -72,8 +116,38 @@ npm run test:routes
 npm audit
 ```
 
-The file check needs Git metadata. The route checks start the production build on a temporary loopback port. Builds regenerate the tracked question bank, [step response diagram](docs/illustration.md), coverage guide and Python workbook. The flywheel script is tracked source. Its optional `npm run check:flywheel` test requires `octave-cli` on PATH. Generated third-party notices are installation-specific and excluded from Git. If tracked outputs change, review the source and regenerated diff together. Only trusted contributors should edit the executable MDX.
+The file check uses Git metadata. The route checks start the production build on a temporary loopback port. For the optional solver comparison, put `octave-cli` on your PATH and run `npm run check:flywheel`.
+
+<details>
+<summary>Editing the course</summary>
+
+Only edit or run trusted MDX. The server compiles and executes it.
+
+1. **Choose a module.** [Course definitions](lib/course.ts) set track order, module names, prerequisites and books. Copy an activity in [content](content) into the target module. Give it a unique filename and order.
+2. **Write the lesson.** Edit the YAML header and MDX body. Foundations uses five level-two headings for the opening question, explanation, maths, worked table and follow-up with a solution. Other tracks use three for the introduction, explanation and example. Use `$...$` for inline maths, `tex` for the displayed equation and `formula` for plain-text search.
+3. **Connect the material.** Set `bridges` to two reading IDs with one-based section numbers, such as `limits.4 frequency.1`. In F-0, `applications` lists later lesson IDs. The reader builds return links. Keep the first two cards and write a distinct module `challenge` with a question, answer, two distractors and an explanation.
+4. **Check the model.** Reuse a [calculator key](lib/models.ts) or add a typed model with two labelled inputs. Keep units and equations consistent. See the [lesson labs](lib/lesson-labs/index.ts), [widget](components/Widget.tsx), [robot arm](components/RobotLab.tsx) and [simulation code](lib/simulations).
+5. **Refresh practice.** [Oral prompts](lib/interviews.ts) use model keys. [Cases and classic questions](lib/question-bank.ts) link to lessons. Run `npm run export:bank` to update the CSV.
+
+</details>
+
+<details>
+<summary>Editing textbook material and generated files</summary>
+
+Each [reading](curriculum) has an entry in the [curriculum index](lib/curriculum.ts). Use blank lines between paragraphs and KaTeX for maths. Give each section one worked exercise.
+
+- Begin with `## Title | Reference · PDF 123` or a notebook reference.
+- Write `? Prompt | value~tolerance | Solution` for a numerical exercise. Leave the answer field blank for a reviewed explanation.
+- Use `@ experimentName` for a lab from the [experiment registry](lib/studies/index.ts) or `+ lesson-slug` to reuse an earlier lesson widget.
+
+Run `npm run export:study` to regenerate the coverage guide and Python workbook. After changing an example, execute the workbook cells in order.
+
+Production builds also refresh those files, the question bank and the [step response diagram](docs/illustration.md). Review generated changes alongside their sources. The Octave controller is maintained directly. Generated third-party notices depend on the installation and are excluded from Git.
+
+</details>
 
 ## Rights and participation
 
-All rights reserved for original materials. See [LICENSE](LICENSE), [third-party sources and notices](THIRD_PARTY.md), [contribution guidance](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md).
+**All rights reserved** for original software and course materials. See the [license](LICENSE) and [third-party sources and notices](THIRD_PARTY.md).
+
+Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md) before proposing changes. Report security issues [privately](SECURITY.md).
