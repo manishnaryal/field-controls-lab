@@ -68,5 +68,6 @@ profile.json
 *.webp
 !docs/course-preview.jpg
 
-# Generated locally from installed dependencies
+# Local Next.js development instructions and npm notice output
+/AGENTS.md
 /public/third-party-notices.txt
