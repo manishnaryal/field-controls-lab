@@ -1,5 +1,7 @@
 # Textbook curriculum coverage
 
+[Sources and credits](sources.md) lists the authors, editions and links for each reading code. The practice problems and solutions were written for Field Controls Lab.
+
 This guide follows the assigned chapter ranges and topic list for F1–F6 and AT1–AT6. The original industry lessons remain in the course map. Start the local website to follow these links.
 
 [40 readings](http://127.0.0.1:3000/library) · [172 practice problems](http://127.0.0.1:3000/practice/chapters) · [38 interactive labs](http://127.0.0.1:3000/labs/textbooks)

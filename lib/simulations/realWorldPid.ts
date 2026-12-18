@@ -294,7 +294,7 @@ export const plantCatalog: PlantMeta[] = [
     category: "Advanced systems",
     summary: "A plant whose behavior changes after the disturbance, like gear, mode, or terrain transitions.",
     tuningLesson: "A good tune in one mode may be wrong after a field mode transition.",
-    fieldSignals: "The same command produces a different response after the mode switch.",
+    fieldSignals: "Repeat a command in both modes and compare the two response traces.",
     defaults: { inertia: 1.4, actuatorDelay: 0.16, saturation: 8, loadDisturbance: 1.3 }
   },
   {

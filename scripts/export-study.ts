@@ -1,12 +1,49 @@
 import { writeFileSync } from "node:fs";
 import { books, units } from "../lib/curriculum";
 import { labLinks, studyText } from "../lib/book-content";
+import { groups, markdownCredit, sources } from "../lib/sources";
 
 const home = "http://127.0.0.1:3000";
 const sections = units.flatMap((u) => studyText(u).sections);
 const labs = labLinks();
+const references = [
+  "# Sources and credits",
+  "",
+  "Use the codes beside lessons, questions and formulas to find their related reading. The [chapter guide](curriculum-coverage.md) gives page and chapter references. PDF pages count from the cover and may differ from printed page numbers. F5 uses notebook numbers.",
+  "",
+  "Field Controls Lab used AI assistance in planning, writing and programming. The course includes its own exercises, simulations and [Python workbook](../public/practice/control-workbook.ipynb). The cited books and external notebooks remain with their authors and publishers.",
+];
+for (const group of groups) {
+  references.push("", "## " + group.name);
+  for (const [code, source] of Object.entries(sources)) {
+    if (!code.startsWith(group.prefix)) continue;
+    references.push("", "### " + code, "", markdownCredit(code));
+    const more = source.further;
+    if (more)
+      references.push(
+        "",
+        "Further reading on " +
+          more.topic +
+          " · [" +
+          more.work +
+          "](" +
+          more.url +
+          ").",
+      );
+  }
+}
+references.push(
+  "",
+  "## Reuse and attribution",
+  "",
+  "Check each work’s terms before copying or adapting it. A citation alone grants no rights. The F5 repository includes differing license statements. See the [notebook execution notes](notebook-verification.md). The [project terms](../LICENSE) cover original work and [third-party notices](../THIRD_PARTY.md) identify software, fonts and artwork.",
+  "",
+);
+writeFileSync("docs/sources.md", references.join("\n"));
 const lines = [
   "# Textbook curriculum coverage",
+  "",
+  "[Sources and credits](sources.md) lists the authors, editions and links for each reading code. The practice problems and solutions were written for Field Controls Lab.",
   "",
   "This guide follows the assigned chapter ranges and topic list for F1–F6 and AT1–AT6. The original industry lessons remain in the course map. Start the local website to follow these links.",
   "",
@@ -101,6 +138,10 @@ function exercise(id: string, task: string, code: string) {
       u.title +
       "\n\n" +
       task +
+      "\n\nRelated reading · " +
+      u.ref +
+      " · " +
+      markdownCredit(u.book) +
       "\n\n[Open the reading on the local site](" +
       home +
       u.href +

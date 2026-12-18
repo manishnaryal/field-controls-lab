@@ -5,7 +5,8 @@ import { books } from "../lib/curriculum";
 import { studyHits, contents } from "../lib/book-content";
 import { lessonReading } from "../lib/lesson-reading";
 import { catalog, lessons } from "../lib/load-course";
-import { route } from "../lib/course";
+import { readingCodes, route } from "../lib/course";
+import { sources } from "../lib/sources";
 import { bankFor, bankQuestions } from "../lib/question-bank";
 import assert from "node:assert/strict";
 async function run() {
@@ -19,7 +20,8 @@ async function run() {
       throw Error("Missing server address");
     const root = "http://127.0.0.1:" + addr.port;
     const modules = catalog();
-    const links = lessons().flatMap((l) =>
+    const all = lessons();
+    const links = all.flatMap((l) =>
       lessonReading(l).map((r) => ({
         course: route(l),
         book: r.href.split("#")[0],
@@ -34,6 +36,7 @@ async function run() {
       "/pricing",
       "/practice",
       "/library",
+      "/credits",
       "/labs/textbooks",
       ...books.map((b) => "/practice/chapters?book=" + b.code),
       ...contents().map((x) => x.href),
@@ -62,7 +65,10 @@ async function run() {
     assert.match(diagram.headers.get("content-type") ?? "", /image\/svg\+xml/);
     const drawing = await diagram.text();
     assert.match(drawing, /<polyline id="curve"/);
-    assert.doesNotMatch(drawing, /<script|<image|<foreignObject|\bhref="(?!#)/i);
+    assert.doesNotMatch(
+      drawing,
+      /<script|<image|<foreignObject|\bhref="(?!#)/i,
+    );
     const csv = await fetch(root + "/question-bank.csv");
     assert.equal(csv.status, 200);
     const exported = await csv.text();
@@ -75,6 +81,12 @@ async function run() {
       "@fontsource-variable/inter@",
       "lucide-react@",
       "SIL OPEN FONT LICENSE",
+      "with Reserved Font Name KaTeX_AMS.",
+      "Design Science, Inc.",
+      "Copyright (c) Tailwind Labs, Inc.",
+      "2014-2024 Denis Pushkarev",
+      "Copyright (c) Nicolas Gallagher",
+      "Copyright Mathias Bynens",
     ])
       assert.ok(terms.includes(named), named);
     const sharpPackages = existsSync("node_modules/@img")
@@ -87,8 +99,14 @@ async function run() {
     assert.equal(search.length, 326 + studyHits().length);
     for (const item of bankQuestions) {
       const match = search.find((hit: { name: string }) => hit.name === item.q);
-      assert.equal(match?.href, `/course/${item.module}/${item.lesson}#${item.id}`);
-      assert.ok(exported.includes('"' + item.q.replaceAll('"', '""') + '"'), item.id);
+      assert.equal(
+        match?.href,
+        `/course/${item.module}/${item.lesson}#${item.id}`,
+      );
+      assert.ok(
+        exported.includes('"' + item.q.replaceAll('"', '""') + '"'),
+        item.id,
+      );
     }
     for (let i = 0; i < paths.length; i += 4)
       await Promise.all(
@@ -102,6 +120,40 @@ async function run() {
             path,
           );
           assert.ok(body.includes('href="/third-party-notices.txt"'), path);
+          assert.ok(body.includes('href="/credits"'), path);
+          if (path === "/credits" || path === "/library") {
+            for (const [code, s] of Object.entries(sources)) {
+              assert.ok(body.includes('id="' + code + '"'), path + "#" + code);
+              const link: string = path === "/credits" ? s.url : "/credits#" + code;
+              assert.ok(body.includes('href="' + link + '"'), link);
+              if (path === "/credits")
+                assert.ok(body.includes(s.authors), code);
+            }
+          }
+          if (
+            path.startsWith("/library/") ||
+            path.startsWith("/practice/chapters")
+          ) {
+            const code = path.startsWith("/library/")
+              ? path.split("/")[2]
+              : path.split("=")[1];
+            assert.ok(body.includes('href="/credits#' + code + '"'), path);
+          }
+          if (
+            path.startsWith("/cheat-sheets/") ||
+            (path.startsWith("/course/") && path.split("/").length === 4)
+          ) {
+            const items = all.filter(
+              (l) => path === route(l) || path === "/cheat-sheets/" + l.module,
+            );
+            assert.ok(items.length, path);
+            for (const l of items)
+              for (const code of readingCodes(l.reading))
+                assert.ok(
+                  body.includes('href="/credits#' + code + '"'),
+                  path + " missing " + code,
+                );
+          }
           if (path === "/practice") {
             for (const item of bankQuestions) {
               assert.ok(body.includes(item.id), item.id);
@@ -128,7 +180,10 @@ async function run() {
                 body.includes('type="number"'),
               path,
             );
-            for (const item of bankFor(path.split("/")[2], path.split("/")[3])) {
+            for (const item of bankFor(
+              path.split("/")[2],
+              path.split("/")[3],
+            )) {
               assert.ok(body.includes('id="' + item.id + '"'), item.id);
             }
             const course = modules.find((m) => m.id === path.split("/")[2])!;
@@ -168,12 +223,12 @@ async function run() {
               );
             assert.ok(menu.includes('aria-current="page"'), path);
             if (course.id === "F-0") {
-              const topic = lessons().find((l) => route(l) === path)!;
+              const topic = all.find((l) => route(l) === path)!;
               assert.ok(
                 body.includes("Where you’ll use this in the course"),
                 path,
               );
-              for (const target of lessons().filter((l) =>
+              for (const target of all.filter((l) =>
                 topic.applications?.includes(l.id),
               ))
                 assert.ok(
@@ -185,7 +240,7 @@ async function run() {
                 body.includes('aria-label="Review prerequisites"'),
                 path,
               );
-              for (const topic of lessons().filter((l) =>
+              for (const topic of all.filter((l) =>
                 l.applications?.includes(path.split("/").at(-1)!),
               ))
                 assert.ok(

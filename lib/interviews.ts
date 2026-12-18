@@ -33,7 +33,7 @@ export const interviews: Record<string, [string, string]> = {
     "Check timestamps, units and the motion model. Examine innovations for bias and correlation. Underestimated process variance or inflated sensor variance can make the filter cling to its prediction.",
   ],
   "f-d-7": [
-    "How do you fuse wheel odometry with GPS during slip?",
+    "A rover crosses loose gravel. Its wheels spin faster but the GPS fixes barely move. How should its position filter respond?",
     "Propagate pose and covariance with odometry, increase motion uncertainty when slip is suspected and correct with time-aligned GPS fixes. Check innovations before accepting a large correction after an outage.",
   ],
   "at-a-2": [
@@ -105,11 +105,11 @@ export const interviews: Record<string, [string, string]> = {
     "Separate thresholds and persistence can reduce repeated transitions under noisy evidence. Check the added detection and recovery times against the stated requirements and test intermittent events.",
   ],
   "pi-e-4": [
-    "What is the Jacobian and how do you handle a singularity?",
+    "As the elbow straightens, a small tool motion demands extreme joint speeds. How does the Jacobian explain this, and what would you change?",
     "It maps joint rates to instantaneous tool velocities. Rank loss removes feasible velocity directions. Replan the posture, limit task speed or use damped least squares with explicit tracking error.",
   ],
   "pi-e-5": [
-    "How would you solve inverse kinematics for a redundant arm?",
+    "Several elbow positions give the same tool pose. How would you choose a reachable joint configuration that clears a nearby fixture?",
     "Start from the current posture, solve the primary task with a pseudoinverse or constrained optimization and use remaining freedom for joint limits or clearance. Verify forward error and rate limits.",
   ],
   "pi-e-7": [

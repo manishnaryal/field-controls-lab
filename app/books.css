@@ -75,6 +75,8 @@
   margin: 0 0 20px;
 }
 .book-title small {
+  display: block;
+  margin-top: 8px;
   color: var(--muted);
 }
 .shelf .tag {

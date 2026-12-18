@@ -14,6 +14,7 @@ import {
   num,
   scenario,
   library,
+  readingCodes,
   type CourseModule,
   type Lesson,
 } from "@/lib/course";
@@ -66,7 +67,6 @@ export function LessonView({
       cancelAnimationFrame(frame);
     };
   }, [questions]);
-  const book = l.reading.split(" ")[0];
   const foundations = l.module.startsWith("F-");
   const refresher = l.module === "F-0";
   const related = modules
@@ -197,11 +197,18 @@ export function LessonView({
               <ArrowRight size={17} />
             </Link>
           ))}
+          <p className="mt-5 font-semibold">Related reading · {l.reading}</p>
+          <ul className="mb-4 space-y-2">
+            {readingCodes(l.reading).map((code) => (
+              <li key={code}>
+                <Link href={"/credits#" + code} className="text-link">
+                  {code} · {library[code]} ↗
+                </Link>
+              </li>
+            ))}
+          </ul>
           <details>
-            <summary>Reading list and interview practice</summary>
-            <Link href={"/library#" + book} className="text-link">
-              {l.reading} · {library[book]}
-            </Link>
+            <summary>Interview practice</summary>
             {l.cards
               .filter((c) => !isTemplateCard(c.q))
               .map((c) => (

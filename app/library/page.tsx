@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { library, definitions, route } from "@/lib/course";
+import { library, definitions, route, readingCodes } from "@/lib/course";
 import { lessons } from "@/lib/load-course";
 import { contents, labLinks, studyText } from "@/lib/book-content";
 import { BookIndex } from "@/components/BookIndex";
@@ -17,6 +17,9 @@ export default function Library() {
         solution alongside the chapter.
       </p>
       <div className="chapter-actions">
+        <Link className="text-link" href="/credits">
+          Authors and editions →
+        </Link>
         <Link className="btn" href="/practice/chapters">
           {contents().reduce(
             (total, u) => total + studyText(u).sections.length,
@@ -44,8 +47,11 @@ export default function Library() {
             <section className="surface" key={code} id={code}>
               <span className="tag">{code}</span>
               <h3>{title}</h3>
+              <Link className="text-link" href={"/credits#" + code}>
+                Source and edition →
+              </Link>
               {all
-                .filter((l) => l.reading.split(/\s+/).includes(code))
+                .filter((l) => readingCodes(l.reading).includes(code))
                 .map((l) => (
                   <Link key={l.id} href={route(l)} className="row">
                     {l.title} <small>{l.reading}</small>
