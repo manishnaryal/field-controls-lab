@@ -103,11 +103,16 @@ async function run() {
             );
             assert.ok(sections.length > 0, path);
             assert.deepEqual(links, sections, path);
-            assert.ok(
-              body.includes('id="lesson-links"') &&
-                body.indexOf('id="lesson-links"') < body.indexOf("<article>"),
-              path,
-            );
+            for (const [id, content] of [
+              ["module-links", menu],
+              ["lesson-links", outline],
+            ]) {
+              const panel = body.match(
+                new RegExp(`<aside id="${id}"[^>]*>([\\s\\S]*?)</aside>`),
+              )?.[1];
+              assert.ok(panel?.includes(content), path + " missing " + id);
+              assert.ok(body.includes(`aria-controls="${id}"`), path);
+            }
             for (const lesson of course.lessons)
               assert.ok(
                 menu.includes('href="' + route(lesson) + '"'),

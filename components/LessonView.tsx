@@ -219,7 +219,7 @@ export function LessonView({
         <ChevronRight />
         {num(l)}
       </div>
-      <div className="two-col">
+      <div className="lesson-layout">
         <LessonNavigation
           sections={blocks}
           course={m}
