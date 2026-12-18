@@ -9,7 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  test:
+    name: Node ${{ matrix.node }}
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -20,9 +25,16 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
           package-manager-cache: false
-      - run: npm ci
+      - run: npm ci --strict-peer-deps
+      - name: Check the older runtime against its own API declarations
+        if: matrix.node == 24
+        run: npm install --no-save --ignore-scripts --strict-peer-deps @types/node@24.19.5
+      - name: Verify the runtime and declaration versions match
+        run: |
+          node -e "require('node:assert/strict').equal(require('@types/node/package.json').version.split('.')[0], process.versions.node.split('.')[0])"
+          npm ls --all > /dev/null
       - run: npm audit
       - run: npm run check:files
       - run: npm run lint
@@ -31,4 +43,14 @@ jobs:
       - run: npm run build
       - run: npm run test:routes
       - name: Confirm reproducible downloads and documentation
-        run: git diff --exit-code -- docs/curriculum-coverage.md public/practice public/question-bank.csv public/step-response.svg package-lock.json
+        run: git diff --exit-code -- docs/curriculum-coverage.md public/practice public/question-bank.csv public/step-response.svg package.json package-lock.json
+
+  # Branch protection requires this exact job name for both runtime versions.
+  verify:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every Node version to pass
+        run: test "${{ needs.test.result }}" = success
