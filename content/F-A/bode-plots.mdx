@@ -5,11 +5,11 @@ minutes: 20
 model: "f-a-7"
 reading: "F1 Ch. 9–10"
 formula: "20 log₁₀ abs(G) = −10 log₁₀(1 + (ω/ωc)²)"
-problem: "A sensor follows slow waves but misses quick ones. How much smaller and how much later is each wave?"
+problem: "A tracking camera follows a slow hand but struggles with quick waves. How much smaller and how much later is each swing?"
 intuition: "A first-order filter passes slow changes and averages out rapid ones."
 objectives: ["Calculate magnitude (dB) from drive frequency (rad/s) and corner frequency (rad/s).","Use the model to answer “What is the magnitude at the corner?”"]
-note: "A decade is a factor of ten in frequency. Keep hertz and radians per second consistent."
-field: "Use steady sinusoidal windows and compare input and output amplitudes at several frequencies."
+note: "One decade means ten times the frequency. Multiply hertz by about 6.28 to get radians per second."
+field: "Let the starting movement fade before comparing input and output peaks. Measure the separation in time as well as the heights."
 prompt: "Double drive frequency (rad/s) and hold corner frequency (rad/s) fixed. Predict the new magnitude (dB) before moving the slider."
 tex: "r=\\frac{\\omega}{\\omega_c},\\qquad |G|_{\\rm dB}=-10\\log_{10}(1+r^2),\\qquad \\phi=-\\tan^{-1}r"
 bridges: "frequency.2 frequency.4"
@@ -17,20 +17,59 @@ challenge: {"q":"At one frequency two identical stages each give −3 dB and −
 cards: [{"q":"What is the magnitude at the corner of one low-pass stage with unit gain?","answer":"About −3 dB","distractor":"About −20 dB","why":"Substitute imaginary frequency into a unit-gain lag, take the magnitude and convert the amplitude ratio to decibels."},{"q":"Bode plots — what would you look for in a test?","answer":"Use steady sinusoidal windows and compare input and output amplitudes at several frequencies.","distractor":"Divide peak output by the RMS input without converting either measurement.","why":"A decade is a factor of ten in frequency. Keep hertz and radians per second consistent."}]
 ---
 
-## Give the machine a rhythm
+## Make a robot follow a moving hand
 
-Move your hand slowly up and down with a toy hanging from a spring. The toy can follow. At some rhythms it swings much farther than your hand. Move fast enough and it barely follows at all.
+Move your hand slowly left and right in front of a tracking camera. It follows almost perfectly. Speed up. The camera travels a shorter distance and reaches each end late. Give the engineer two measurements for each rhythm. How much of your movement appeared at the output? How late did it arrive?
 
-Imagine repeating the test at many steady rhythms and waiting for the starting wobble to fade each time. A **Bode plot** records two answers at every rhythm. How large is the output wave compared with the input? How far ahead or behind is it?
+A **Bode plot** puts those measurements on two graphs with the same horizontal scale. We drive the machine with a smooth repeating sine wave, wait for starting effects to die away and compare one steady cycle. Each test supplies one point on each graph.
 
-## Read both graphs at the same mark
+## Read frequency, height and timing
 
-The horizontal scale goes up by factors of ten. Equal distances can mean 1 to 10 or 10 to 100 radians per second. A full turn is $2\pi$ radians. On top, the height is $20\log_{10}$ of the amplitude ratio. Zero decibels means equal heights. Roughly +6 dB means twice as large.
+The distance from the middle to a peak is amplitude. Divide output amplitude by input amplitude to get the magnitude ratio. A ratio of 0.5 means half the motion gets through. Use the same units on both sides for this position test.
 
-Below, phase measures a shift in degrees. If the output peak comes a quarter of a cycle late, its phase is −90°. A pure time delay moves peaks sideways without changing their height. The formula here describes a single low-pass filter with unit gain and no extra delay.
+A wave doing $f$ cycles per second has frequency $f$ hertz. Each cycle covers $2\pi$ radians, so $\omega=2\pi f$. A full cycle takes $T=2\pi/\omega$ seconds. A peak arriving a quarter cycle late has a **phase** of $-90^\circ$.
 
-## Compare four machines at the corner
+The frequency scale spaces 1, 10 and 100 equally. Each step multiplies by ten and is called a decade. The height scale uses decibels. A logarithm asks which power of ten gives the ratio. For example, one tenth is $10^{-1}$, so the LOG key gives −1. Multiply by 20 and you get −20 dB. For a doubled amplitude, $10^{0.301}\approx2$, so the change is $20(0.301)=6.02$ dB. Equal amplitudes give zero dB.
 
-Select **Low-pass** and test at the corner frequency. The ratio $r$ is one. The output is $1/\sqrt{2}$ of the input, about 71 percent. Look for −3 dB and −45°. A high-pass at the same corner has the same height but leads by 45°.
+## Use a right triangle to predict both graphs
 
-Choose **Two lags**. Two stages multiply their height ratios and add their phases. Expect half height and −90°. Now try **Resonance** and reduce damping. The peak tells you which rhythm might shake the machine hardest. Add a little delay and check both graphs again.
+A simple slow camera behaves like a low-pass filter. It follows slow commands and smooths fast changes. Its corner frequency $\omega_c$ is the reciprocal of its time constant. Divide the test rate by the corner to get $r$.
+
+For a sine wave, a derivative turns the wave a quarter cycle and multiplies its size by $\omega$. The symbol $j$ represents that quarter turn. In the transfer function replace $s$ by $j\omega$.
+
+$$
+G(j\omega)=\frac{1}{1+jr}
+$$
+
+Draw the denominator as an arrow one unit right and $r$ units up. Its length is $\sqrt{1+r^2}$. Its angle is the angle whose tangent is rise over run, $\tan^{-1}(r)$. Use the inverse tangent key in degree mode.
+
+Dividing by the arrow takes the reciprocal length and reverses the angle. Applying $20\log_{10}$ to the reciprocal square root brings down a power of $-1/2$. That explains the −10 in the formula.
+
+## Turn a phase reading into milliseconds
+
+Choose a corner of 10 rad/s, unit gain and no extra delay. At 10 rad/s the triangle has equal sides. You get a magnitude of $1/\sqrt2=0.707$ and a lag of 45 degrees. A hand moving 20 cm each way gives a camera movement of about 14.1 cm each way on the same scale.
+
+<table className="worked-values">
+  <caption>One low-pass filter at three rhythms</caption>
+  <thead>
+    <tr><th scope="col">Rate (rad/s)</th><th scope="col">Ratio and dB</th><th scope="col">Phase</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">1</th><td>0.995 · −0.04</td><td>−5.7°</td></tr>
+    <tr><th scope="row">10</th><td>0.707 · −3.01</td><td>−45°</td></tr>
+    <tr><th scope="row">100</th><td>0.0995 · −20.04</td><td>−84.3°</td></tr>
+  </tbody>
+</table>
+
+The period at the corner is $2\pi/10=0.628$ s. A 45-degree lag is one eighth of a cycle. The peaks arrive about $0.628/8=0.0785$ s apart. Repeat at another frequency before treating that time as a fixed delay.
+
+## Find two systems with the same height
+
+Switch from low-pass to high-pass at the corner. Both give about −3 dB, yet one peak comes late and the other comes early. Then try two low-pass stages together. Each multiplies amplitude by 0.707 and adds 45 degrees of lag.
+
+<details className="reasoning">
+  <summary>Can adding delay leave the upper graph exactly where it was?</summary>
+
+Yes. A pure delay shifts a whole wave in time without shrinking its height. At 10 rad/s an extra 20 ms costs $10(0.020)=0.20$ radians, about 11.5 degrees. At twice that rate the same delay costs twice the angle. Look at the lower graph to spot it.
+
+</details>

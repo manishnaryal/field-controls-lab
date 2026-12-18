@@ -8,8 +8,8 @@ formula: "ΔI = Ki e Ts"
 problem: "The program now runs twice as often, and suddenly pushes twice as hard. What did we forget to change?"
 intuition: "A sampled accumulator adds the area of a rectangle each cycle."
 objectives: ["Calculate integral increment from integral rate Ki·e and period (ms).","Use the model to answer “What happens to each increment when the rate doubles at fixed error?”"]
-note: "Check whether a controller library already embeds the sample time in its gains."
-field: "Compare integral growth over one second at two task rates."
+note: "Some control programs already include the time step in their gains. Applying it twice creates a new error."
+field: "Hold the temperature error fixed for one second. Run the test with two different clocks and compare total integral growth."
 prompt: "Double integral rate Ki·e and hold period (ms) fixed. Predict the new integral increment before moving the slider."
 tex: "I_{k+1}=I_k+K_i e_kT_s,\\qquad D_k=K_d\\frac{e_k-e_{k-1}}{T_s}"
 bridges: "implementation.3 sampling.4"
@@ -17,20 +17,65 @@ challenge: {"q":"A controller adds 0.12 each 30 ms at steady error. What should 
 cards: [{"q":"What happens to each increment when the rate doubles at fixed error?","answer":"It halves","distractor":"It doubles","why":"Multiply error by integral gain and the elapsed time in seconds to approximate the continuous integral."},{"q":"Digital PID implementation — what would you look for in a test?","answer":"Compare integral growth over one second at two task rates.","distractor":"Compare the accumulated error after the same number of updates at different rates.","why":"Check whether a controller library already embeds the sample time in its gains."}]
 ---
 
-## A clock belongs in the controller
+## When faster code changes the temperature
 
-Imagine earning four coins every second. Someone switches from paying you once a second to twice a second. A fair payment becomes two coins at each tick. Paying four each time would accidentally double your earnings.
+Your class builds a controller for a small incubator. Every 20 ms it reads temperature and updates heater power. The program works well. A teammate changes the timer so the controller runs every 10 ms. Suddenly the heater command builds twice as fast, even though nobody touched the gains.
 
-The integral part of a digital controller faces the same choice. Its gain describes how fast the command builds with time. The clock decides how much to add on each visit.
+A continuous PID controller describes changes **per second**. Software works **per visit**. To connect them you need the amount of time each visit represents. Forget that number and a faster processor can change the behaviour of the machine.
 
-## Draw a rectangle for each visit
+## Write down what must survive a tick
 
-Plot the error against time. Over one tick, use the latest error as the height of a rectangle. Its width is the time in seconds. Add its area times the gain to the stored integral. Narrower rectangles come more often.
+Number the visits $k=0,1,2,\ldots$. At tick $k$ subtract measured temperature from desired temperature to get $e_k$. Keep two numbers from the past, the accumulated integral contribution $I_k$ and the previous error $e_{k-1}$.
 
-The derivative uses a different calculation. Divide the change in error by the elapsed time to get slope. A small noisy jump can look steep at short intervals, which is why smoothing matters.
+The proportional part needs only today's error. With gain $K_p$ it asks for $K_p e_k$. The integral needs an area. Draw a rectangle with height $e_k$ and width $T_s$ seconds. Add its area times $K_i$ to the stored command.
 
-## Run two clocks for one second
+The derivative needs a slope. Subtract the previous error from the current one and divide by elapsed time. Multiply by $K_d$. The same change happening in half the time means twice the slope.
 
-Let $K_i e$ be 4 units per second. At 20 milliseconds each step adds $4\times0.02=0.08$. Fifty steps build 4. At 10 milliseconds each adds 0.04. A hundred steps still build 4.
+## Run one complete update on paper
 
-Compare the traces at the one-second mark. If one is twice as high, check whether the program used a fixed amount per tick. Some libraries already multiply the gain by the period, so check the units before scaling.
+Use a fixed 20 ms clock, so $T_s=0.020$ s. Suppose the gap has fallen from 2.1 to 2.0 degrees. Let $K_p=3$, $K_i=2$, $K_d=0.1$ in matching heater command units, and let the stored integral be 1.50.
+
+$$
+P_k=3(2)=6
+$$
+
+$$
+I_{k+1}=1.50+2(2)(0.020)=1.58
+$$
+
+$$
+D_k=0.1\frac{2.0-2.1}{0.020}=-0.5
+$$
+
+If the program uses the newly updated integral, the command is $6+1.58-0.5=7.08$ units. Store 2.0 as the previous error for next time. Replacing the previous value before subtraction would make the derivative zero every time.
+
+Here the integral multiplies by seconds while the derivative divides by seconds. Some software stores those factors inside the gains. Check that the conversion happens exactly once.
+
+## Catch the bug with a one-second test
+
+Freeze the error at two degrees so $K_i e=4$ command units per second. Start the integral at zero. At 20 ms each increment is $4(0.020)=0.08$. Fifty increments in a second add four. The buggy program always adds 0.08 regardless of the timer.
+
+<table className="worked-values">
+  <caption>Same error held for exactly one second</caption>
+  <thead>
+    <tr><th scope="col">Tick length</th><th scope="col">Timed sum</th><th scope="col">Fixed 0.08 sum</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">10 ms</th><td>100 × 0.04 = 4</td><td>100 × 0.08 = 8</td></tr>
+    <tr><th scope="row">20 ms</th><td>50 × 0.08 = 4</td><td>50 × 0.08 = 4</td></tr>
+    <tr><th scope="row">40 ms</th><td>25 × 0.16 = 4</td><td>25 × 0.08 = 2</td></tr>
+  </tbody>
+</table>
+
+In the lab, the timed staircase stays close to the ideal straight line. The other line happens to pass the test at 20 ms. A second clock setting exposes the mistake. At periods that do not divide one second exactly, count only completed ticks.
+
+## Plan for imperfect measurements
+
+Set the lab to 10 ms, then 5 ms. Predict the fixed sum before each change. In a real program also check the first visit, when there is no previous reading. Initializing the previous error from the first reading avoids inventing a large startup slope.
+
+<details className="reasoning">
+  <summary>What happens if a noisy sensor jumps by 0.1 degree in just 5 ms?</summary>
+
+The apparent slope is $0.1/0.005=20$ degrees per second. Check timestamps, reject zero time intervals and smooth noisy slope estimates. If heater power reaches its limit, prevent the integral from building further in the blocked direction. Faster updates alone cannot fix either problem.
+
+</details>

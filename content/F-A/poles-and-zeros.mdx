@@ -8,8 +8,8 @@ formula: "p = −σ ± jωd,   ωₙ = √(σ² + ωd²)"
 problem: "A ruler keeps vibrating after you flick it. Can two points on a map tell you how fast it shakes and how long it lasts?"
 intuition: "The real coordinate controls decay and the imaginary coordinate controls ringing."
 objectives: ["Calculate natural frequency (rad/s) from decay rate σ (1/s) and damped frequency ωd (rad/s).","Use the model to answer “What happens as the pair moves toward the imaginary axis at fixed frequency?”"]
-note: "A stable pole pair can coexist with inverse response from a right-half-plane zero."
-field: "Estimate period and successive peak ratios separately. Check for initial motion in the wrong direction."
+note: "Poles tell you how motion fades. A zero can change the direction of the first move."
+field: "Measure both the time between peaks and the fraction of height left at the next peak. Check the very beginning for a backwards move."
 prompt: "Drag a pole toward the vertical axis. Keep the imaginary coordinate steady and watch how long the oscillations last."
 tex: "p=-\\sigma\\pm j\\omega_d,\\qquad \\omega_n=\\sqrt{\\sigma^2+\\omega_d^2}"
 bridges: "frequency.1 bandwidth.3"
@@ -17,20 +17,70 @@ challenge: {"q":"A pole moves from −1 + 4j to −3 + 4j with its mirror partne
 cards: [{"q":"What happens as the pair moves toward the imaginary axis at fixed frequency?","answer":"Ringing persists longer","distractor":"Oscillations speed up","why":"The pole magnitude follows from the right triangle formed by the two coordinates. Zeros change how strongly the modes appear."},{"q":"Poles and zeros — what would you look for in a test?","answer":"Estimate period and successive peak ratios separately. Check for initial motion in the wrong direction.","distractor":"Infer all pole and zero locations from the settled output alone.","why":"A stable pole pair can coexist with inverse response from a right-half-plane zero."}]
 ---
 
-## A map for a bouncing ruler
+## Two clues in a vibrating ruler
 
-Hold a ruler over a desk edge and flick it. Count how many times it swings each second. Then notice how quickly those swings die away. These are separate clues about its motion.
+Hold a plastic ruler against a table with one end sticking out. Flick the free end gently. Film it from the side. A friend looking at the frames can measure two things separately. How long between upward peaks? How tall is the next peak compared with this one?
 
-Engineers mark both clues on a map called the **s-plane**. Each cross is a pole, a root of the bottom of the transfer function after common factors cancel. A pair of mirror-image crosses can describe a single real vibration.
+The first measurement describes a rhythm. The second describes fading. Engineers put both on one map so that a quick glance tells them what a machine's motion might look like. The marks on that map are called **poles** and **zeros**.
 
-## Read the two directions
+## Why the map needs a second direction
 
-Left means fading. Farther left means faster fading. Right means growing. Height above or below the centre line gives the speed of the wiggle in radians per second. The symbol $j$ marks that vertical part.
+Start with a transfer function, a fraction describing how motion responds to a command. First remove any common factors. Values of $s$ that make the bottom zero are poles. Values that make the top zero are zeros. For instance $(s+3)/(s+2)$ has a pole at −2 and a zero at −3.
 
-A zero is a root of the top of the fraction. It changes how motion appears at the output. For example, a zero on the right can make a rising command cause a brief dip first. Stable poles alone cannot tell you the starting direction.
+<details className="reasoning">
+  <summary>Why does the bottom of a fraction tell us about fading?</summary>
 
-## Use the triangle
+In the cooling example, the curve $e^{-2t}$ became $1/(s+2)$. Read that pair backwards. A factor of $s+2$ in a denominator points to a possible term that shrinks by $e^{-2}$ each second. For instance, $(s+3)/(s+2)$ splits into $1+1/(s+2)$. You can check by adding the fractions again.
 
-Place a cross 2 units left and 5 up. The decay rate is 2 and a swing takes $2\pi/5$, about 1.26 seconds. The distance to the origin is the hypotenuse, $\sqrt{4+25}\approx5.39$. This is the natural frequency.
+</details>
 
-Move the cross straight up while keeping its horizontal position. Count more peaks in the same time window. The rate at which their envelope fades should stay the same.
+A pole at −2 gives a term like $e^{-2t}$. Each second the height is multiplied by $e^{-2}\approx0.135$. A positive pole gives growth. A point on the vertical axis has no exponential fading.
+
+But a wave also needs a rhythm. Use $j$ for a number with $j^2=-1$. Picture $a+jb$ as an arrow ending at horizontal coordinate $a$ and vertical coordinate $b$. Multiplying by $j$ turns it a quarter turn. Two quarter turns reverse it, which explains the minus sign.
+
+## Locate the crosses by solving a square
+
+Try the denominator $s^2+4s+29$. To make a perfect square take half of 4 and square it. That uses 4 of the 29, leaving 25.
+
+$$
+s^2+4s+29=(s+2)^2+25
+$$
+
+$$
+(s+2)^2=-25,\qquad s=-2\pm5j
+$$
+
+The two solutions are mirror images. Together they describe real motion like $e^{-2t}\cos(5t)$. Imagine a rotating arrow shrinking as it turns. Its sideways shadow moves back and forth. The horizontal coordinate −2 sets the shrinking rate. The vertical distance 5 tells how many radians it turns each second.
+
+Write the positive decay rate as $\sigma$ and the observed vibration rate as $\omega_d$. Draw a right triangle from the origin to a cross. Its length gives the undamped natural rate $\omega_n$ by Pythagoras.
+
+## Read the next peak before it happens
+
+For the ruler model above the natural rate is $\sqrt{2^2+5^2}=\sqrt{29}\approx5.39$ rad/s. Use the **vertical distance** for the actual time between upward peaks. One turn takes $2\pi/5=1.257$ s.
+
+The next upward peak is $e^{-2(1.257)}\approx0.081$ times as high. Start with a peak 10 mm above the resting line.
+
+<table className="worked-values">
+  <caption>Predicted upward peaks after release</caption>
+  <thead>
+    <tr><th scope="col">Peak</th><th scope="col">Time elapsed</th><th scope="col">Height above rest</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">First</th><td>0 s</td><td>10 mm</td></tr>
+    <tr><th scope="row">Second</th><td>1.257 s</td><td>0.81 mm</td></tr>
+    <tr><th scope="row">Third</th><td>2.513 s</td><td>0.066 mm</td></tr>
+  </tbody>
+</table>
+
+Now change the numerator. The lab's original response has numerator 29. Multiplying it by $1-s$ places a zero at +1. In time this subtracts one second times the original response's slope from its height. Early on the positive slope can outweigh the small height. The output briefly goes backwards. At rest the slope vanishes, so the final height is unchanged.
+
+## Make a wrong-way start on purpose
+
+Set decay to 2 and damped frequency to 5. Try **Zero at +1** and then **Zero at −1**. Watch the first movement against the target line. The crosses stay put while the circle moves. This matters when a robot has very little clearance behind it.
+
+<details className="reasoning">
+  <summary>Which move halves the time between peaks without changing the fade per second?</summary>
+
+Keep decay at 2 and raise damped frequency from 5 to 10. The period becomes $2\pi/10=0.628$ s. The next peak retains a larger fraction of its height because less time has passed. The fading per second stays exactly the same.
+
+</details>

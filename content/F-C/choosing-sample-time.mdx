@@ -8,8 +8,8 @@ formula: "N = fs / fb"
 problem: "How many chances does a computer get to correct a moving machine before it finishes one cycle?"
 intuition: "A controller needs time to see motion and act before phase lag grows too large."
 objectives: ["Calculate samples per cycle from sampling rate (Hz) and bandwidth (Hz).","Use the model to answer “Is meeting the Nyquist limit alone enough for good feedback?”"]
-note: "Bandwidth rules of thumb need a measured delay budget."
-field: "Compare the same loop at 10, 100 and 1000 Hz with identical physical gains."
+note: "The number of samples per cycle is only a first check. Include the time needed to compute and deliver each update."
+field: "Compare the three clocks at one gain. Hide the slowest trace if its large swings make the other curves hard to read."
 prompt: "Set the gain to 1, then increase it to 4. Compare the three sample rates and identify which response diverges first."
 tex: "N=\\frac{f_s}{f_b},\\qquad T_s=\\frac1{f_s}"
 bridges: "precision.3 digital-feedback.4"
@@ -17,20 +17,67 @@ challenge: {"q":"A loop needs 16 updates per cycle at 8 Hz. What clock provides 
 cards: [{"q":"Is meeting the Nyquist limit alone enough for good feedback?","answer":"No, phase and delay still matter","distractor":"Yes, always","why":"Divide the period of the fastest intended closed-loop cycle by the sample period."},{"q":"Choosing sample time — what would you look for in a test?","answer":"Compare the same loop at 10, 100 and 1000 Hz with identical physical gains.","distractor":"Keep the discrete integral increment unchanged across sample rates.","why":"Bandwidth rules of thumb need a measured delay budget."}]
 ---
 
-## How many chances to correct a mistake?
+## How many chances to steer?
 
-Imagine guiding a pen around a circle while a screen shows its position only twice per lap. By the time you see a mistake, the pen may be on the other side. With twenty views you can make smaller, earlier corrections.
+Picture a small robot following a wavy line. A camera takes a picture, software decides how much to turn, and the wheels hold that turn until another decision arrives. A slow clock can leave the robot steering left well after the line has started bending right.
 
-The controller’s bandwidth $f_b$ gives a useful speed to test. One cycle at that frequency takes $1/f_b$ seconds. Count how many updates fit inside it.
+Imagine a motion repeating five times per second. Sketch a single cycle. Put two evenly spaced dots on it, then try twenty. With two dots you may miss both peaks. With twenty you can see the approach to a peak and have several opportunities to change the command.
 
-## Reading and acting take different amounts of time
+## Convert a motion rate into a clock rate
 
-The sampling theorem asks whether a wave can be reconstructed. A controller also needs time to measure, decide and deliver a command before the machine moves too far. Two or three updates per cycle can be a poor bargain even when the wave is visible.
+Call the fastest motion you intend the loop to follow $f_b$. A useful test rate is the intended bandwidth, where the response has already begun to weaken. One cycle lasts $1/f_b$ seconds. The controller runs $f_s$ times per second, so each tick lasts $1/f_s$ seconds.
 
-A faster task spends more processor time. If it starts missing deadlines, the spacing between actions can become uneven. Check the real timing along with the response.
+Divide cycle length by tick length to find the number of updates $N$. Both times must use the same units.
 
-## Compare three staircases
+$$
+N=\frac{1/f_b}{1/f_s}=\frac{f_s}{f_b}
+$$
 
-At 5 Hz a cycle takes 0.2 second. With 100 updates each second, $100/5=20$ updates fit. At 10 Hz only two fit.
+A held command alone costs about half a tick of timing. Since each tick spans $360^\circ/N$, the hold costs about $180^\circ/N$. If computing takes one extra tick, add another $360^\circ/N$. This explains why a clock barely fast enough to record a wave can still perform poorly in feedback.
 
-In the lab each rate drives the same simple machine. Start with a gentle gain. Increase it and look at the slowest staircase. A held command can keep pushing after the target has been crossed. Compare the swings at the faster rates before choosing a clock.
+## Check what actually happens between updates
+
+The lab controls a machine with a 0.1 s time constant. Its output $x$ moves toward the held command $u$. After one tick, the fraction of the old gap remaining is $a=e^{-T_s/0.1}$. Mix the old output with the held command using those fractions.
+
+$$
+x_{k+1}=a x_k+(1-a)u_k
+$$
+
+The request is one. A proportional controller holds $u_k=K(1-x_k)$. Substitute and collect terms.
+
+$$
+x_{k+1}=[a-(1-a)K]x_k+(1-a)K
+$$
+
+If two runs begin slightly apart, subtract their next readings. The constant part cancels. Their separation is multiplied by the bracket every tick. A size below one shrinks mistakes. A negative sign flips them across the settled value each time.
+
+## Watch one setting fail on the slow clock
+
+Choose gain 4. First compare the clocks against a 5 Hz design target. The lab itself applies a step so you can see whether corrections shrink. The 5 Hz comparison is a timing check, independent of the simulated machine's actual bandwidth.
+
+<table className="worked-values">
+  <caption>Three chances to run the same control rule</caption>
+  <thead>
+    <tr><th scope="col">Clock</th><th scope="col">Updates per 5 Hz cycle</th><th scope="col">Hold lag at 5 Hz</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">10 Hz</th><td>2</td><td>90°</td></tr>
+    <tr><th scope="row">100 Hz</th><td>20</td><td>9°</td></tr>
+    <tr><th scope="row">1000 Hz</th><td>200</td><td>0.9°</td></tr>
+  </tbody>
+</table>
+
+At 10 Hz, $T_s=0.1$ s and $a=e^{-1}=0.368$. The bracket is $0.368-0.632(4)=-2.16$. From zero the first reading jumps to 2.53. The next falls to about −2.93. Each swing grows.
+
+At 100 Hz, $a=e^{-0.1}=0.905$. The bracket is about $0.524$. Now the errors shrink. The settled output is $K/(1+K)=0.8$ because this proportional controller needs a lasting error to supply its command.
+
+## Rescue the slow loop
+
+Start with gain one, then raise it to four. Look at the spacing of the steps and the direction of each move. The growing curve can make the stable curves look very small. Reduce the gain again to see their differences.
+
+<details className="reasoning">
+  <summary>At 10 Hz, roughly where does the alternating error stop shrinking?</summary>
+
+Set $0.368-0.632K=-1$. This gives $K=1.368/0.632\approx2.16$. Compare 2.1 and 2.2 on the slider. This boundary assumes the lab's exact hold and no extra delay. A real processor must also finish each calculation before its deadline.
+
+</details>

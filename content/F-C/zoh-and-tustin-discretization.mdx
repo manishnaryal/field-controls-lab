@@ -8,8 +8,8 @@ formula: "z = (1 − αTs/2)/(1 + αTs/2)"
 problem: "A simulation shows the water level bouncing around its final value. Did the tank bounce, or did the calculation invent it?"
 intuition: "Tustin approximates integration with trapezoids while a held-input model samples the exact exponential mode."
 objectives: ["Calculate tustin pole from pole rate (1/s) and period (ms).","Use the model to answer “Can Tustin map a real stable pole to a negative discrete value?”"]
-note: "An alternating numerical transient can be absent from the physical response."
-field: "Compare both pole mappings using the actual task period."
+note: "A calculation can invent alternating motion even when the real level falls smoothly."
+field: "Compare both predictions at the same tick length. Repeat with a shorter tick and check which features disappear."
 prompt: "Double pole rate (1/s) and hold period (ms) fixed. Predict the new tustin pole before moving the slider."
 tex: "z_{\\rm hold}=e^{-\\alpha T_s},\\qquad z_{\\rm Tustin}=\\frac{1-\\alpha T_s/2}{1+\\alpha T_s/2}"
 bridges: "sampling.3 transforms.4"
@@ -17,20 +17,68 @@ challenge: {"q":"For a decay rate times interval of 4, what does Tustin predict 
 cards: [{"q":"Can Tustin map a real stable pole to a negative discrete value?","answer":"Yes, for a large time step","distractor":"No, never","why":"Substitute the bilinear approximation for s into a first-order denominator and solve for its zero in z."},{"q":"ZOH and Tustin discretization — what would you look for in a test?","answer":"Compare both pole mappings using the actual task period.","distractor":"Use the continuous pole value directly as the sampled multiplier.","why":"An alternating numerical transient can be absent from the physical response."}]
 ---
 
-## Two ways to predict the next dot
+## Did the water really bounce?
 
-Suppose a tank drains faster when there is more water in it. A smooth model says the level falls by the same fraction in each equal interval. A computer needs a rule for jumping from one reading to the next.
+A tank drains through a small outlet while a pump adds water at a steady rate. At the balance level, inflow and outflow match. Pour in a little extra. The higher pressure increases outflow. As the level falls back, the extra outflow fades away.
 
-The exact hold method solves the motion between ticks while the command stays constant. For this draining tank the remaining fraction is always positive. The level approaches its resting value from one side.
+Suppose there are no waves or moving valves. Near the balance level, extra outflow is roughly proportional to extra height. The gap should shrink smoothly. But a student's simulation shows it dropping below the target, then above, then below again. Before blaming the pump, check the arithmetic used between samples.
 
-## Average the two slopes
+## Replace a continuous curve with an update rule
 
-Tustin’s method estimates the change by averaging the slopes at the beginning and end of the interval. Picture a trapezoid under the rate graph. Its area is the average height times the width.
+Call the extra height $x$. Let $\alpha$ be a positive decay rate per second. The equation $\dot x=-\alpha x$ says the gap falls faster when it is bigger. A controller visits the tank once every $T_s$ seconds. **Discretization** means building a rule that gets from the present reading $x_k$ to the next $x_{k+1}$.
 
-For decay rate $\alpha$, the slopes are proportional to the negative of the two levels. Put the unknown next level on one side of the equation and divide. That gives the second fraction below. Watch what happens to its top when $\alpha T_s$ gets bigger than two.
+If the pump command is held constant throughout a tick, the equilibrium stays fixed during that interval. Exponential decay gives the gap at its end exactly.
 
-## Catch an invented bounce
+$$
+x_{k+1}=e^{-\alpha T_s}x_k
+$$
 
-At 20 per second with a 50 millisecond step, the product is one. Exact decay leaves about 0.368. Tustin leaves $0.5/1.5=0.333$. Both shrink smoothly.
+This is the exact zero-order hold result for our gap. A positive starting gap stays positive because an exponential of a real number is always positive. The multiplier is the discrete pole.
 
-Stretch the interval to 150 milliseconds. Tustin now gives $-0.5/2.5=-0.2$. Values change sides even though the actual tank has no spring. Shorten the interval and check whether the bounce disappears.
+## Build a second rule from a trapezoid
+
+What if you do not have an exact solution? Estimate the change by multiplying average slope by tick length. Use the mean of the slopes at the start and finish. This is the same geometry as finding a trapezoid's area. It leads to the **Tustin** rule.
+
+$$
+x_{k+1}-x_k\approx\frac{T_s}{2}(-\alpha x_k-\alpha x_{k+1})
+$$
+
+The unknown next value appears on both sides. Set $q=\alpha T_s/2$. In the approximate model, add $q x_{k+1}$ to both sides and add $x_k$ to both sides.
+
+$$
+(1+q)x_{k+1}=(1-q)x_k
+$$
+
+Divide by $1+q$. The multiplier is $(1-q)/(1+q)$. When $q$ exceeds one, the top changes sign. The bottom remains positive and larger in size. The predicted gap then alternates while shrinking.
+
+## Replay the first three readings
+
+Use a small test vessel with a decay rate of 20 per second. Its time constant is 0.05 s. At 50 ms the product $\alpha T_s$ is one. The exact multiplier is $e^{-1}=0.368$. Tustin gives $(1-0.5)/(1+0.5)=0.333$. Both predict a smooth fall.
+
+Now try 150 ms. The product becomes three. The exact multiplier is $e^{-3}=0.0498$. Tustin gives $-0.5/2.5=-0.2$. Start one centimetre above the balance level. Multiply the previous entry in each column by its own multiplier.
+
+<table className="worked-values">
+  <caption>Predicted gap with a 150 ms tick</caption>
+  <thead>
+    <tr><th scope="col">Tick</th><th scope="col">Exact hold (cm)</th><th scope="col">Tustin (cm)</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>1</td><td>1</td></tr>
+    <tr><th scope="row">1</th><td>0.0498</td><td>−0.200</td></tr>
+    <tr><th scope="row">2</th><td>0.00248</td><td>0.040</td></tr>
+    <tr><th scope="row">3</th><td>0.000123</td><td>−0.008</td></tr>
+  </tbody>
+</table>
+
+Both sequences eventually reach practically zero. Only one respects the smooth physical decay. A stable numerical result can still give you the wrong story about the water.
+
+## Find the boundary on the slider
+
+Leave the rate at 20. Try 95, 100 and 105 ms in turn. The Tustin numerator crosses zero exactly at the middle setting. Now try 20 ms. The exact multiplier is about 0.6703 and the approximate one is 0.6667.
+
+<details className="reasoning">
+  <summary>At 100 ms the Tustin trace reaches zero in a single tick. Did the tank finish draining?</summary>
+
+At that tick $q=1$, so the approximate multiplier is zero. The actual extra height is still $e^{-2}\approx0.1353$ of the starting gap. Also, zero gap means the water is at its balance level. The tank can still contain plenty of water.
+
+</details>

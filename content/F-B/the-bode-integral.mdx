@@ -8,8 +8,8 @@ formula: "∫ ln abs(S) dω = 0"
 problem: "You make a machine much better at ignoring slow bumps. Will it now feel faster bumps more strongly?"
 intuition: "Under the usual stable open-loop and relative-degree conditions, suppression in one region costs amplification elsewhere."
 objectives: ["Calculate required mean ln abs(S) from attenuated bandwidth (rad/s) and positive lobe width (rad/s).","Use the model to answer “What does more low-frequency suppression often demand?”"]
-note: "Unstable open-loop poles and insufficient roll-off change the integral."
-field: "Plot sensitivity over a wide frequency span and include the resonant peak in your comparison."
+note: "The two areas balance under the assumptions in this lesson. A machine that grows unstable on its own can obey a different area rule."
+field: "Include the raised peak as well as the quiet band. Use the actual frequency intervals when you add areas."
 prompt: "Double attenuated bandwidth (rad/s) and hold positive lobe width (rad/s) fixed. Predict the new required mean ln abs(S) before moving the slider."
 tex: "\\int_0^\\infty \\ln |S(j\\omega)|\\,d\\omega=0"
 bridges: "limits.5 bandwidth.1"
@@ -17,24 +17,63 @@ challenge: {"q":"A sketch has log sensitivity −1 from 0 to 6 rad/s and a singl
 cards: [{"q":"What does more low-frequency suppression often demand?","answer":"More sensitivity at other frequencies","distractor":"Zero noise response at all frequencies","why":"Approximate the negative lobe by mean log sensitivity minus one. Balance its area with a rectangular positive lobe."},{"q":"The Bode integral — what would you look for in a test?","answer":"Plot sensitivity over a wide frequency span and include the resonant peak in your comparison.","distractor":"Measure only the frequency band where the disturbance rejection improved.","why":"Unstable open-loop poles and insufficient roll-off change the integral."}]
 ---
 
-## Push down on a waterbed
+## Where did the vibration go?
 
-Push one part of a waterbed down and another part rises. A similar trade happens in many feedback systems. Reducing the effect of disturbances at slow rhythms can make some faster disturbances worse.
+A student steadies a telescope on a shaky platform. Slow swaying almost disappears from the image. Then someone starts a small fan and a faster vibration becomes surprisingly visible. Has the controller made one kind of shake worse while curing another?
 
-Plot sensitivity against frequency. Below a size of one, disturbances shrink. Above one, they grow. The natural logarithm turns a size of one into zero, so you can see the good and bad regions on opposite sides of a line.
+Think of pressing down on a waterbed. Water moves and a different part rises. Under certain conditions a feedback loop has a similar tradeoff. To see what balances, we need to choose the right height and the right width for our graph.
 
-## Count squares on a straight frequency axis
+## Measure how much shake gets through
 
-Imagine cutting out the shaded parts of the graph. Under the usual assumptions the area below zero balances the area above. This version assumes a stable closed loop, a stable rational open loop and at least two more poles than zeros. Unstable open-loop poles change the balance.
+Give the platform a repeating disturbance at angular frequency $\omega$. Compare the remaining image motion with the motion the disturbance would produce without correction. The ratio is the magnitude of sensitivity, written $|S(j\omega)|$. Vertical bars ask for size regardless of phase. A ratio of 0.5 means the remaining shake has half the original amplitude.
 
-Measure width in radians per second. The familiar scale that spaces frequencies by factors of ten would give the widths the wrong weight.
+Now take the natural logarithm, written $\ln$. It asks which power of $e\approx2.718$ gives a number. The logarithm of one is zero. Fractions give negative answers. Numbers above one give positive answers.
 
-## Squeeze the raised section
+$$
+\ln(1/2)\approx-0.693,\qquad \ln(2)\approx0.693
+$$
 
-Use rectangular regions to make the counting easy. Hold $\ln
+Halving and doubling now give equal heights on opposite sides of the axis. That is useful because sensitivity describes multiplication. Without the logarithm, a drop from one to a half and a rise from one to two would look quite unequal.
 
-S
+## Count rectangles on a straight frequency axis
 
-$ at −1 over a width of 4. That gives an area of −4. If the only raised region has width 2, its average height must be $4/2=2$.
+A strip of area is height times width. Use $\ln |S(j\omega)|$ as the height and a small frequency interval $\Delta\omega$ as the width. Add the strips, including their signs. The integral sign means carrying this addition out with thinner and thinner strips over the whole positive frequency range.
 
-Give the raised part twice as much room. Its required average height halves. A real curve is rounded, so the balance limits the total area but cannot tell you exactly where a peak will land.
+$$
+A_{\rm strip}\approx\ln|S(j\omega)|\,\Delta\omega
+$$
+
+Use a **linear** frequency scale here. A band from 1 to 10 has width 9. A band from 10 to 100 has width 90. They look equally wide on an ordinary logarithmic Bode chart, but the second counts ten times as much for equal height.
+
+For the zero-area version below, assume a stable closed loop, a stable open loop described by a ratio of polynomials and at least two more poles than zeros after simplification. A polynomial is a sum of powers like $s^2+3s+2$. The last condition means loop gain falls quickly enough at very high frequencies. Unstable open-loop poles or slower decay change the result. The equation tells you the total. You still need the graph to locate the peak.
+
+## Estimate the price of a quiet low-frequency band
+
+Use the lab's rectangular approximation. From 0 to 4 rad/s the log sensitivity is −1. Multiply to get $-1\times4=-4$. Assume there is only one raised band and the rest of the graph sits at zero. The raised area must be +4.
+
+For a raised width of 2 rad/s, solve $2h=4$ to get $h=2$. Undo the logarithm. A height of two means $|S|=e^2\approx7.39$. Confusing height with amplification would badly underestimate the motion.
+
+<table className="worked-values">
+  <caption>Spreading the same positive area over more frequencies</caption>
+  <thead>
+    <tr><th scope="col">Raised width (rad/s)</th><th scope="col">Log height</th><th scope="col">Shake multiplier</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">2</th><td>2</td><td>7.39</td></tr>
+    <tr><th scope="row">4</th><td>1</td><td>2.72</td></tr>
+    <tr><th scope="row">8</th><td>0.5</td><td>1.65</td></tr>
+  </tbody>
+</table>
+
+At a frequency in the first raised band, an uncorrected image shake of 0.2 pixel becomes roughly $0.2\times7.39=1.48$ pixels. That helps explain the fan observation. A real curve has rounded peaks, so its maximum can exceed the mean height used here.
+
+## Choose what to protect
+
+Keep dip width at four and rise width at two. Reduce dip depth to 0.5. Predict both signed areas first. Then ask whether a slightly shakier view at low rates is worth less amplification near the fan frequency.
+
+<details className="reasoning">
+  <summary>Could a single test at the fan frequency prove the integral is zero?</summary>
+
+No. A single reading gives a height and no width. Measure many frequencies, multiply each log height by its actual interval and check how much unmeasured area could remain. The rectangles illustrate the arithmetic. They do not show that every outline can be built with a physical controller.
+
+</details>

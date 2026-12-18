@@ -8,8 +8,8 @@ formula: "u = Kp e + Ki ∫e dt + Kd ė"
 problem: "A cart is heading for a line. When should you push harder, keep pushing or start braking?"
 intuition: "Proportional action responds now, integral action remembers and derivative action anticipates a trend."
 objectives: ["Calculate p contribution from proportional gain and error.","Use the model to answer “Which term removes persistent offset in a stable unsaturated loop?”"]
-note: "Integrating an unreachable request can delay recovery."
-field: "Plot proportional and integral contributions during a long limited command and its release."
+note: "A long wait at maximum effort can store more integral action than the cart needs."
+field: "Draw the motor limit on the command graph. Check whether the integral continues to grow after the command reaches that limit."
 prompt: "Double proportional gain and hold error fixed. Predict the new p contribution before moving the slider."
 tex: "u=K_p e+K_i\\int e\\,dt+K_d\\frac{de}{dt}"
 bridges: "limits.1 implementation.3"
@@ -17,20 +17,67 @@ challenge: {"q":"The error stays at +2 for three seconds. Which part keeps growi
 cards: [{"q":"Which term removes persistent offset in a stable unsaturated loop?","answer":"Integral","distractor":"Derivative","why":"Hold error fixed so the derivative vanishes. The proportional contribution stays fixed while the integral grows in proportion to elapsed time."},{"q":"PID fundamentals — what would you look for in a test?","answer":"Plot proportional and integral contributions during a long limited command and its release.","distractor":"Infer the integral state from a single instantaneous error.","why":"Integrating an unreachable request can delay recovery."}]
 ---
 
-## Stop a cart on a chalk mark
+## Three carts, one photograph
 
-Push a cart toward a line. Far away, you push hard. After struggling against a slope for several seconds, you add a steady shove. As the cart races toward the mark, you start braking. These are three different clues to the same decision.
+A photograph shows a cart two metres short of a chalk line. Should the motor push harder? Imagine three stories behind the same photograph. The first cart has just started. The second has been stuck on a slope for five seconds. The third is racing toward the line.
 
-A PID controller combines the present gap, the history of the gap and how fast the gap is changing. Each gain sets the strength of one clue.
+Their current position errors are identical. Their histories and speeds are very different. A **PID controller** reads three clues from the error graph and adds three contributions to the motor command. You can understand all three with a ruler and squared paper.
 
-## Read the shape of the error
+## Read height, area and slope
 
-**P** looks at height on the error graph. **I** looks at signed area. Count squares above zero as positive and squares below as negative. **D** looks at slope, the change in height divided by time.
+Let error $e$ be desired position minus actual position. Positive error means the line is ahead. Plot seconds across the page and metres up the page.
 
-During a flat positive error, P stays fixed, I grows and D is zero. When the error falls quickly, D becomes negative. Real sensors can make a jagged line, so the slope usually needs smoothing.
+**P means proportional.** Measure the height now. A bigger gap asks for a stronger push. If the cart stops short on a hill, the steady push may be too small.
 
-## Add three instructions
+**I means integral.** Shade the area between the graph and zero. Count area below the line as negative. A small positive gap that lasts a long time builds a large command. At zero error the accumulated area can still hold a cart against gravity.
 
-Let error be 2 and proportional gain be 3. That gives 6. Suppose the stored area is 4 with gain 0.5. Add 2. If the error is shrinking by 3 per second and derivative gain is one, subtract 3. The motor gets $6+2-3=5$.
+**D means derivative.** Measure rise divided by run. A rapidly shrinking positive gap gives a negative slope. This contribution can start braking while the line is still ahead. A noisy position measurement can also produce a large, misleading slope.
 
-Hide one contribution at a time. Find a moment when the error reaches zero but the motor is still pushing. The integral can remember the effort needed on the slope.
+## Give each contribution the right units
+
+Suppose the controller requests force in newtons. Error has units of metres. Integrated error has units of metre-seconds. Slope has units of metres per second. You cannot add those directly. The gains convert each into force.
+
+$$
+P=K_p e,\qquad I=K_i A,\qquad D=K_d v_e
+$$
+
+Here $A$ is signed area and $v_e$ is error slope. For example a derivative gain of 1 N·s/m multiplied by a slope of −1 m/s produces −1 N. The integral gain needs units of N per metre-second.
+
+In the full formula, the integral sign says to add thin strips of height $e$ and width $dt$. The fraction $de/dt$ means the slope at this moment. Add the three forces with their signs.
+
+## Rebuild the lab trace at two seconds
+
+Draw a gap of 2 m from zero to one second. Then draw a line down to zero at three seconds. After that it stays flat. The lab uses this recorded error for every setting so you can compare controllers on identical evidence.
+
+At two seconds the gap is 1 m. Its slope during the fall is $(0-2)/(3-1)=-1$ m/s. The first second contributes a rectangle of area 2. The next contributes a trapezoid with average height $(2+1)/2=1.5$. Total area so far is 3.5 metre-seconds.
+
+With gains 3, 0.5 and 1, add the three contributions.
+
+$$
+u=3(1)+0.5(3.5)+1(-1)=3.75\,\mathrm{N}
+$$
+
+<table className="worked-values">
+  <caption>Checking other moments on the same recording</caption>
+  <thead>
+    <tr><th scope="col">Time (s)</th><th scope="col">P, I, D in newtons</th><th scope="col">Total force</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0.5</th><td>6, 0.5, 0</td><td>6.5 N</td></tr>
+    <tr><th scope="row">2</th><td>3, 1.75, −1</td><td>3.75 N</td></tr>
+    <tr><th scope="row">3.5</th><td>0, 2, 0</td><td>2 N</td></tr>
+  </tbody>
+</table>
+
+At the end the full triangle adds another two metre-seconds to the first rectangle. The integral keeps a memory of four, even after the gap has disappeared.
+
+## When memory becomes a problem
+
+Set integral gain to zero. Which part of the graph vanishes after three seconds? Restore it and imagine the motor is already at maximum force while the cart is stuck. The area keeps increasing. When the cart is freed, stored effort can push it past the line. This is called **integral windup**.
+
+<details className="reasoning">
+  <summary>What if the chalk line jumps forward while the cart is still?</summary>
+
+Error suddenly increases. Dividing that jump by a short time can give a huge derivative command, called derivative kick. A common fix uses the negative slope of measured position for braking, so moving the target alone causes no kick. Practical controllers also filter noisy measurements and limit integral growth when the motor saturates.
+
+</details>

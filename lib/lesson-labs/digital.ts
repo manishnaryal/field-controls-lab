@@ -113,6 +113,36 @@ export const digitalLessons: Record<string, Experiment> = {
       );
     },
   ),
+  "f-c-6": lab(
+    "Compare three clocks on the same motor",
+    "Start at gain 1. Look for growing swings as you approach 2.2. Hide the 10 Hz trace to compare the two faster runs.",
+    [["Feedback gain", 0.5, 4, 0.1, 1]],
+    (k) => {
+      const rates = [10, 100, 1000];
+      const runs = rates.map((hz) => {
+        const a = Math.exp(-10 / hz);
+        const multiplier = a - (1 - a) * k;
+        let x = 0;
+        const y = series(1001, (i) => {
+          if (i > 0 && i % (1000 / hz) === 0) x = a * x + (1 - a) * k * (1 - x);
+          return x;
+        });
+        return { multiplier, y };
+      });
+      return trial(
+        time(1, {
+          "10 Hz": runs[0].y,
+          "100 Hz": runs[1].y,
+          "1000 Hz": runs[2].y,
+          Target: level(1),
+        }),
+        Object.fromEntries(
+          runs.map((r, i) => [rates[i] + " Hz multiplier", r.multiplier]),
+        ),
+        "The stairs show the latest sampled output of a 0.1 s lag. The size of the error multiplier must stay below one for errors to fade.",
+      );
+    },
+  ),
   "f-c-7": lab(
     "Compare steady delay and jitter",
     "At each 5 ms update the input reading has an age that varies around the base delay. Compare against a fixed delay of the same average age.",
@@ -219,6 +249,8 @@ export const digitalLessons: Record<string, Experiment> = {
         },
       ),
   ),
+  "f-d-4": trackingExperiment(false),
+  "f-d-5": trackingExperiment(true),
   "f-d-7": lab(
     "Combine two uncertain readings",
     "The wheel says 10 m and GPS says 15 m. Narrow a source by lowering its variance and watch the fused peak move toward it.",
@@ -333,3 +365,90 @@ export const digitalLessons: Record<string, Experiment> = {
     },
   ),
 };
+
+// Use a repeatable observation record. Moving a tuning slider changes the
+// filter's assumptions without changing the observations being compared.
+function trackingExperiment(tuning: boolean): Experiment {
+  return lab(
+    tuning
+      ? "Measure smoothness and response to a jump"
+      : "Watch the first correction and the next prediction",
+    tuning
+      ? "Change Q and R one at a time. Compare the average absolute error over samples 15–34 with the error right at the jump at sample 35."
+      : "Start with a prediction of 10 m and a reading of 15 m. Change the two variances. Follow the gain and the uncertainty as more readings arrive.",
+    tuning
+      ? [
+          ["Process variance Q", 0.01, 2, 0.01, 2],
+          ["Sensor variance R", 0.1, 10, 0.1, 4],
+        ]
+      : [
+          ["First prediction variance", 0.1, 10, 0.1, 4],
+          ["Sensor variance R", 0.1, 10, 0.1, 1],
+          ["Process variance Q", 0.01, 2, 0.01, 0.4],
+        ],
+    (initial, r, q = initial) => {
+      let x = tuning ? 0 : 10;
+      let p = tuning ? 1 + q : initial;
+      const truth = series(
+        101,
+        (i) => (tuning ? 2 : 14) + (i < 35 ? 0 : i < 70 ? 5 : 2),
+      );
+      const z = truth.map((v, i) =>
+        i === 0 && !tuning
+          ? 15
+          : v + 1.6 * Math.sin(2.33 * i) + 0.5 * Math.cos(i),
+      );
+      const gains: number[] = [],
+        posterior: number[] = [];
+      const estimate = z.map((v) => {
+        const gain = p / (p + r);
+        x += gain * (v - x);
+        p *= 1 - gain;
+        gains.push(gain);
+        posterior.push(p);
+        p += q;
+        return x;
+      });
+      const error = estimate.map((x, i) => x - truth[i]);
+      const quiet =
+        error.slice(15, 35).reduce((sum, e) => sum + Math.abs(e), 0) / 20;
+      const motion = plot("Sample · position (m)", 100, {
+        "Kalman estimate": estimate,
+        Observation: z,
+        Truth: truth,
+      });
+      if (tuning)
+        return trial(
+          [
+            motion,
+            plot("Sample · error (m)", 100, {
+              "Estimate minus truth": error,
+              Zero: level(0),
+            }),
+          ],
+          {
+            "First gain": gains[0],
+            "Mean absolute error before jump (m)": quiet,
+            "Absolute error at jump (m)": Math.abs(error[35]),
+          },
+          "The first prediction starts with variance 1 + Q. The same simulated sensor record is used for every run.",
+        );
+      return trial(
+        [
+          motion,
+          plot("Sample · Kalman gain", 100, {
+            "Weight on reading": gains,
+            "Weight on prediction": gains.map((g) => 1 - g),
+          }),
+        ],
+        {
+          "First gain": gains[0],
+          "First estimate (m)": estimate[0],
+          "First updated variance (m²)": posterior[0],
+          "Next predicted variance (m²)": posterior[0] + q,
+        },
+        "The first prediction variance is set directly. Q enters between readings, so changing Q leaves the first correction alone.",
+      );
+    },
+  );
+}

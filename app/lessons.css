@@ -284,3 +284,63 @@
     white-space: normal;
   }
 }
+
+.course-reader.tone0 .display-math {
+  overflow-y: hidden;
+}
+.course-reader.tone0 .math-row .display-math {
+  padding-block: 5px;
+}
+.course-reader .worked-values {
+  margin: 22px 0;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(13px, 2vw, 15px);
+  line-height: 1.48;
+  color: #16384b;
+}
+.course-reader .worked-values caption {
+  text-align: left;
+  color: #195349;
+  font-weight: 620;
+  padding-bottom: 9px;
+}
+.course-reader .worked-values :is(th, td) {
+  border-color: #d5e6e5;
+  padding: clamp(7px, 1.6vw, 13px);
+  width: auto;
+}
+.course-reader .worked-values thead th {
+  background: #d0ebe5;
+}
+.course-reader .worked-values tbody th {
+  background: #f4faf9;
+  font-weight: 580;
+}
+.course-reader.tone0 :is(.lesson-section, .reasoning) > .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 10px 0;
+  margin: 10px 0 18px;
+  scrollbar-width: thin;
+}
+.course-reader.tone0
+  :is(.lesson-section, .reasoning)
+  > .katex-display
+  > .katex {
+  min-width: max-content;
+}
+.course-reader details.reasoning {
+  background: #eff5ff;
+  border: 1px solid #d9e5f9;
+  padding: 16px 18px;
+  border-radius: 12px;
+  margin: 18px 0;
+}
+.course-reader .reasoning summary {
+  color: #174985;
+  line-height: 1.6;
+}
+.course-reader .reasoning p {
+  margin-top: 14px;
+  line-height: 1.75;
+}

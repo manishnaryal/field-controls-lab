@@ -8,8 +8,8 @@ formula: "abs(Δω) = τload/(b + K)"
 problem: "A conveyor slows when a bag lands on it. How much slower will it run once the speed settles?"
 intuition: "Proportional speed feedback behaves like extra viscous damping in a simple motor model."
 objectives: ["Calculate speed drop (rad/s) from load torque (N·m) and closed-loop damping (N·m·s/rad).","Use the model to answer “Where should an unmeasured load step enter the model?”"]
-note: "A disturbance at the plant input has a different transfer path from output noise."
-field: "Apply a load step and compare droop before and after the drive reaches its current limit."
+note: "A load on the shaft and a false speed reading affect the drive in different places."
+field: "Compare the lasting speed drop with and without a limit on the motor torque. Mark when the controller first asks for more than the motor can give."
 prompt: "Double load torque (N·m) and hold closed-loop damping (N·m·s/rad) fixed. Predict the new speed drop (rad/s) before moving the slider."
 tex: "J\\dot{\\Delta\\omega}=-(b+K)\\Delta\\omega-\\tau_{\\rm load},\\qquad |\\Delta\\omega_\\infty|=\\frac{\\tau_{\\rm load}}{b+K}"
 bridges: "feedback.4 motor.2"
@@ -17,20 +17,63 @@ challenge: {"q":"What changes when the flywheel inertia doubles with the same lo
 cards: [{"q":"Where should an unmeasured load step enter the model?","answer":"At the physical disturbance input","distractor":"As a change in desired speed","why":"Set acceleration to zero and balance the added load with the changes in drag and feedback torque."},{"q":"Disturbance rejection — what would you look for in a test?","answer":"Apply a load step and compare droop before and after the drive reaches its current limit.","distractor":"Compute droop from the command while ignoring the applied torque.","why":"A disturbance at the plant input has a different transfer path from output noise."}]
 ---
 
-## Someone puts a bag on the belt
+## A suitcase lands on a conveyor
 
-A conveyor is moving steadily when a heavy bag lands on it. The target speed stays the same. The new load tries to slow the belt. A change coming from outside the command is a **disturbance**.
+A conveyor carries empty trays at a steady speed. A suitcase lands on one tray. The speed dips even though nobody touched the speed knob. The extra demand on the motor is a **disturbance**. Rejecting it means keeping the motion close to the original target.
 
-Watch for three events. The bag arrives, speed falls, and the controller pushes harder. A speed controller that only measures speed has to see some drop before it can respond.
+Picture a line painted across the motor shaft. Before the suitcase arrives, it goes round at 20 radians per second. The motor torque is already busy overcoming friction. We will measure only what changes after the new load arrives. This removes the old balance from the calculation.
 
-## What pushes back?
+## Follow the first instant and the final minute
 
-If the motor slows, friction takes a little less torque. Call the saving per unit of lost speed $b$. The controller adds another $K$ units of torque per unit lost. Together they recover $(b+K)$ units for every unit of speed drop.
+A moving roller stores rotational energy. Its speed cannot jump when a finite opposing torque appears. At the very first instant the speed sensor still reads 20. The controller has no error to react to. All the extra load goes into slowing the roller.
 
-Once the speed stops changing, the recovered torque must balance the added load. The inertia $J$ affects how quickly the speed changes on the way there.
+A little later, two things help. Drag falls as the roller slows. Also, the proportional controller sees lost speed and adds motor torque. If the roller settles below 20, the saved drag and the extra motor torque together must equal the new load.
 
-## Read the flat part after the bag arrives
+We model the added load as a lasting step in torque. A brief impact alone would be a different experiment. A lasting load can come from extra belt friction or from carrying baggage uphill.
 
-Suppose the extra load is 6 newton metres and the combined response is 3 newton metres for each radian per second of lost speed. The drop is $6/3=2$ radians per second. From 20 the belt settles at 18.
+## Keep track of the minus sign
 
-Add inertia in the model. The drop starts more gently but ends at the same level. Now increase the feedback gain. That changes the final level too, provided the motor has enough torque left.
+Let $\Delta\omega$ mean actual shaft speed minus 20. A speed of 18 gives a change of −2. The controller adds $-K\Delta\omega$ torque. Drag changes its contribution by $-b\Delta\omega$. Both help when the change is negative. The new load $\tau_{\rm load}$ acts backwards.
+
+$$
+J\frac{d(\Delta\omega)}{dt}=-K\Delta\omega-b\Delta\omega-\tau_{\rm load}
+$$
+
+Here $J$ is rotational inertia. The long fraction on the left means how fast the speed change is growing or shrinking. At a settled speed this slope is zero. Group the two terms containing speed, then solve.
+
+$$
+(b+K)\Delta\omega_\infty=-\tau_{\rm load}
+$$
+
+The signed result is negative. A speed **drop** usually means the positive amount lost. The two vertical bars in the formula below ask for that size. Notice that inertia disappears once acceleration is zero.
+
+## Account for every newton metre
+
+The load adds 6 N·m at one second. Set inertia to 1 kg·m², drag coefficient to 1 and gain to 2. Right when the load arrives the slope is $-6/1=-6$ rad/s². That slope starts changing almost immediately.
+
+The eventual drop is $6/(1+2)=2$ rad/s. Check where the extra torque comes from. Drag saves $1\times2=2$ N·m. Feedback adds $2\times2=4$ N·m. Together they cover all six.
+
+<table className="worked-values">
+  <caption>Three ways to carry the same suitcase</caption>
+  <thead>
+    <tr><th scope="col">Inertia and gain</th><th scope="col">Initial slowdown (rad/s²)</th><th scope="col">Final speed (rad/s)</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">1 and 0</th><td>6</td><td>14</td></tr>
+    <tr><th scope="row">1 and 2</th><td>6</td><td>18</td></tr>
+    <tr><th scope="row">4 and 2</th><td>1.5</td><td>18</td></tr>
+  </tbody>
+</table>
+
+The last run is a useful surprise. A heavier wheel softens the early dip and also takes longer to reach the new balance. The time constant is $J/(b+K)$, which rises from one third of a second to four thirds.
+
+## Decide what to change on the conveyor
+
+Keep the load at six. If the allowed lasting drop is just 1 rad/s, the combined coefficient must reach six. With drag already providing one, set controller gain to five. Check the new final speed, then double inertia.
+
+<details className="reasoning">
+  <summary>The motor can add at most 3 N·m. Can a gain of five still hold 19 rad/s?</summary>
+
+At 19 the saved drag is only 1 N·m. Adding three gives four, leaving two missing. The shaft must slow until drag saves three. That happens at 17 rad/s. The lab has no motor limit, so use this separate torque check before trusting its prediction for a real drive.
+
+</details>

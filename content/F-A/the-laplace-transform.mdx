@@ -5,11 +5,11 @@ minutes: 15
 model: "f-a-2"
 reading: "F1 Ch. 9"
 formula: "L{exp(−αt)} = 1/(s + α)"
-problem: "A bell rings and fades away. How could one fraction describe the shape of that fading sound?"
+problem: "A sensor cools quickly at first and then more slowly. How could one fraction describe its whole cooling curve?"
 intuition: "A weighted area turns a decaying time trace into a number for each transform variable."
 objectives: ["Calculate transform (s) from decay rate α (1/s) and real s (1/s).","Use the model to answer “Where is the pole of this decay?”"]
-note: "Derivatives introduce initial-condition terms. Only discard them for a zero-state calculation."
-field: "Compare a cooldown from two starting temperatures after normalizing the temperature rise above ambient."
+note: "The starting value matters. A signal starting twice as high gives twice the area if it fades at the same rate."
+field: "Compare two cooling curves. Subtract room temperature, then divide each curve by its own starting gap. Do their shapes match?"
 prompt: "Double decay rate α (1/s) and hold real s (1/s) fixed. Predict the new transform (s) before moving the slider."
 tex: "\\mathcal L\\{e^{-\\alpha t}\\}=\\int_0^\\infty e^{-(s+\\alpha)t}\\,dt=\\frac{1}{s+\\alpha}"
 bridges: "transforms.1 transforms.2"
@@ -17,22 +17,93 @@ challenge: {"q":"With decay rate 4 and real s equal to zero, what area does the 
 cards: [{"q":"Where is the pole of this decay?","answer":"At −α","distractor":"At +α","why":"Multiply the decay by the exponential kernel and integrate from zero to infinity. The two decay rates add in the exponent."},{"q":"The Laplace transform — what would you look for in a test?","answer":"Compare a cooldown from two starting temperatures after normalizing the temperature rise above ambient.","distractor":"Compare unscaled temperatures from different ambient conditions.","why":"Derivatives introduce initial-condition terms. Only discard them for a zero-state calculation."}]
 ---
 
-## How much of a fading sound is left?
+## How can one number describe a whole cooldown?
 
-Tap a bell. Imagine tracing the shrinking height of its sound wave. Each second the height falls by the same fraction. That curve is an exponential decay. A larger decay rate $\alpha$ makes it fall faster.
+Set a hot drink on a table. The room stays at 20 °C. The drink starts at 60 °C. What should we plot if we want the curve to approach zero? Subtract room temperature. That leaves a 40-degree gap.
 
-Imagine painting a thin vertical stripe under the curve at each instant. The sum of the painted areas measures both how strong the signal is and how long it lasts.
+A big gap usually drives faster heat loss. As the gap shrinks, cooling slows. In a simple model each minute removes the same **fraction of what remains**. If half the gap disappears each minute, the readings go 60, 40, 30, 25 °C. Check the gaps yourself.
 
-## Give early stripes more weight
+Divide each gap by the starting gap. Now the graph starts at 1. A cooling cup and the fading vibration of a bell can have the same shape even though their instruments measure different things.
 
-The Laplace transform makes a family of these sums. Here we use a real number $s$. Multiply every height by $e^{-st}$ before adding. At zero, every stripe keeps its original height. At positive values, late stripes shrink much more than early ones.
+## Count the area under the fading curve
 
-The long S symbol means adding very thin stripes. Multiplying two exponentials adds their rates. An exponential starting at one with positive decay rate $r$ has total area $1/r$. That is where the fraction comes from.
+Suppose the normalized gap is $x(t)=e^{-\alpha t}$. The number $e$ is about 2.718. A negative power means divide. After a time $1/\alpha$ the gap is $1/e$, about 37% of its starting value. The rate $\alpha$ has units of one over time, so $\alpha t$ is a plain number.
 
-## Compare two views of the same bell
+Shade the strip under the curve over a short time $h$. Its area is roughly height times width, $x(t)h$. Add the strips. A signal that lasts longer leaves more shaded area.
 
-Take $\alpha=2$. The unweighted area is $1/2$. Set $s=3$ and the new area becomes $1/(2+3)=0.2$. The bell itself never changed. Look for the gap between the two traces.
+The **Laplace transform** makes many such totals. Pick a number $s$ and multiply every height by $e^{-st}$ before adding. At $s=0$ every weight equals one. Positive $s$ gives later measurements less influence. The same recording now answers a different question about how much happens early.
 
-Why bother? With zero starting values, transforming a rate of change gives multiplication by $s$. We can solve many motion problems with ordinary algebra, then turn the answer back into a time curve.
+## Where the fraction comes from
 
-The denominator becomes zero at $s=-\alpha$. This special value is called a pole, a clue to how fast the original signal fades.
+Multiplying powers of the same base adds their exponents. Write $r=s+\alpha$. Then the weighted curve is $e^{-rt}$. For now take $r$ positive so it fades.
+
+Imagine strips starting at times $0,h,2h,\ldots$. Each height equals the previous height times $q=e^{-rh}$. Call our estimated area $A$. Multiply the first line by $q$ and watch the matching terms cancel when we subtract.
+
+$$
+A=h(1+q+q^2+\cdots)
+$$
+
+$$
+qA=h(q+q^2+q^3+\cdots)
+$$
+
+$$
+A(1-q)=h,\qquad A=\frac{h}{1-e^{-rh}}
+$$
+
+Try $r=5$ with thinner strips. The estimates close in on 0.2. Why? Near zero the curve $e^{-u}$ begins at 1 with slope −1, so for tiny $u$ its height is very close to $1-u$. The denominator approaches $rh$ in proportion. Dividing $h$ by $rh$ leaves $1/r$.
+
+<details className="reasoning">
+  <summary>Why is the starting slope of this curve close to −1?</summary>
+
+Start with $e^0=1$. Take a step of 0.1 along the horizontal axis. The height becomes $e^{-0.1}=0.90484$, giving a slope of $(0.90484-1)/0.1=-0.9516$. Try a step of 0.01 and the slope is −0.9950. The instantaneous slope at zero is exactly −1. The same shrinking-step idea gave us angular acceleration in the wheel lesson.
+
+</details>
+
+The long integral sign means add strips as their widths shrink to zero. The infinity symbol means include the whole fading tail. The letter $\mathcal L$ names this operation.
+
+## Recover a cooling rate from two readings
+
+A tiny temperature sensor cools much faster than the drink. A test shows that its normalized gap drops from 1 to 0.1353 in one second. Use the calculator's **ln** key, which asks what power of $e$ produced a number.
+
+$$
+e^{-\alpha(1)}=0.1353,\qquad \alpha=-\ln(0.1353)\approx2\,\mathrm{s}^{-1}
+$$
+
+Choose $s=3$ per second. The combined rate is 5 per second. The weighted area is about 0.2 seconds, compared with 0.5 seconds without weighting.
+
+<table className="worked-values">
+  <caption>Approaching the weighted area from above</caption>
+  <thead>
+    <tr><th scope="col">Strip width (s)</th><th scope="col">Next height ratio</th><th scope="col">Area estimate (s)</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0.2</th><td>0.3679</td><td>0.3164</td></tr>
+    <tr><th scope="row">0.1</th><td>0.6065</td><td>0.2541</td></tr>
+    <tr><th scope="row">0.01</th><td>0.9512</td><td>0.2050</td></tr>
+  </tbody>
+</table>
+
+In control work there is a second payoff. The transform turns a time slope into $sX(s)-x(0)$, where $X$ is the transformed signal.
+
+<details className="reasoning">
+  <summary>Why does a slope become multiplication by s?</summary>
+
+Approximate a slope over one short strip by $(x_{k+1}-x_k)/h$. The strip width $h$ cancels when computing area. Multiply by the weight $w_k=e^{-skh}$ and add the strips. Each interior height $x_k$ appears twice, once with the previous weight and once subtracted with the current weight. That leaves $x_k(w_{k-1}-w_k)$.
+
+Since $w_{k-1}=w_k e^{sh}$, the difference for a tiny step is about $w_k sh$. Adding gives $s$ times the original weighted area. The starting height appeared only as a subtraction. For this fading curve the last weighted height tends to zero. That leaves $sX-x(0)$.
+
+</details>
+
+For cooling, $\dot x=-2x$ with $x(0)=1$ becomes $sX-1=-2X$. Move the $X$ terms together. Dividing $(s+2)X=1$ by $s+2$ gives the very same fraction. Reading the formula backwards recovers $e^{-2t}$.
+
+## Decide what changed in the experiment
+
+Keep the decay rate at 2 and slide the weight from 0 to 3. Watch both the height and accumulated area. Only the weighted curves should change. The lab draws four seconds of a signal whose exact area includes all later time.
+
+<details className="reasoning">
+  <summary>What happens if the sensor starts twice as far above room temperature?</summary>
+
+The unscaled excess temperature doubles at every time, so its area doubles too. Once you divide each run by its own starting gap, the two normalized curves agree. In the algebra the starting term changes from 1 to 2, giving $2/(s+2)$. The decay rate stays at 2.
+
+</details>

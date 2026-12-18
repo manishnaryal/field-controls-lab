@@ -8,8 +8,8 @@ formula: "ρ = f_inner / f_outer"
 problem: "A lift asks for a new speed while the motor is still reaching the old one. How much faster should the inner controller be?"
 intuition: "The inner loop should settle substantially faster than the outer demand changes."
 objectives: ["Calculate bandwidth ratio from inner bandwidth (Hz) and outer bandwidth (Hz).","Use the model to answer “Which loop is characterized first?”"]
-note: "A fixed ratio alone cannot guarantee stability."
-field: "Measure the inner response with outer feedback open in simulation, then close the slower loop."
+note: "A large ratio gives the inner loop more time to respond. Delays and motor limits can still cause trouble."
+field: "In a simulation, test the speed loop by itself. Then let the position controller choose the speed and check how far the cabin passes its target."
 prompt: "Double inner bandwidth (Hz) and hold outer bandwidth (Hz) fixed. Predict the new bandwidth ratio before moving the slider."
 tex: "\\rho=\\frac{f_{\\rm inner}}{f_{\\rm outer}}"
 bridges: "architecture.1 motor.2"
@@ -17,20 +17,67 @@ challenge: {"q":"A current loop has bandwidth 60 Hz. Its outer speed loop change
 cards: [{"q":"Which loop is characterized first?","answer":"The inner loop","distractor":"The outer loop","why":"Divide measured bandwidths to gauge separation, then check the phase of the closed inner loop at outer crossover."},{"q":"Cascade control — what would you look for in a test?","answer":"Measure the inner response with outer feedback open in simulation, then close the slower loop.","distractor":"Retune the outer loop before measuring the inner response.","why":"A fixed ratio alone cannot guarantee stability."}]
 ---
 
-## Give the quick job to a helper
+## Who should decide how fast the lift moves?
 
-Imagine a lift. One controller decides how quickly to travel to the next floor. Another tries to hold the requested speed as people step in or out. Position changes relatively slowly. Motor speed can change much faster.
+Think of a model lift built for a school exhibition. A button asks for the next floor. A position sensor tells how far the cabin still has to travel. A second sensor reports how fast the motor shaft is turning.
 
-In **cascade control**, the output of the outer controller becomes the target for the inner one. Two measurements let the inner controller tackle a motor problem before the lift falls far behind.
+You could let the position error control motor torque directly. But imagine a load change halfway up. Speed falls before much position error has accumulated. The speed sensor can spot that change early. **Cascade control** uses a fast loop inside a slower one so each measurement has a clear job.
 
-## Read the two clocks
+## Give each controller one question
 
-Bandwidth is a guide to how quickly a loop can follow changing instructions. A larger bandwidth in hertz means it can follow faster changes. Divide the inner bandwidth by the outer one to see how much faster the helper is.
+The outer loop asks how quickly the cabin should move. A large distance to go gives a high speed request. As the cabin approaches the floor the requested speed drops. Call position $x$, desired position $r$ and requested speed $v_r$.
 
-A large ratio lets the outer controller treat the helper as nearly instant over the frequencies it uses. A small ratio means the helper’s own delay and overshoot matter.
+The inner loop asks how closely the motor follows that speed request. It changes motor effort using the difference between $v_r$ and measured speed $v$. The speed request is the output of one controller and the target of the other.
 
-## Give the helper time to finish
+If the inner loop is sluggish, it may still be accelerating while the outer loop is asking it to slow down. The cabin carries speed past the floor. The outer loop then requests a reversal. Sketch the two speeds before looking at the lab.
 
-An inner speed loop with bandwidth 50 Hz and an outer loop at 5 Hz have a ratio of $50/5=10$. Drop the inner bandwidth to 5. The ratio is now one. Watch how far actual speed falls behind the request.
+## Compare the two clocks in seconds
 
-In a simulation, close and test the inner loop first. Then add the position controller. A ratio is a starting clue. Check both traces, especially if the motor reaches its limit.
+Bandwidth describes how quickly a loop can follow a changing command. For a simple first order speed loop, the response at its bandwidth is about 71% of its slow response. A bandwidth $f_i$ in hertz corresponds to $2\pi f_i$ radians per second. Its time constant is the reciprocal.
+
+$$
+\tau_i=\frac{1}{2\pi f_i}
+$$
+
+Let $f_o$ set the intended pace of position correction. The lab uses these two rules. The first makes a speed request from distance. The second says the speed changes fastest when the speed error is biggest.
+
+$$
+v_r=2\pi f_o(r-x)
+$$
+
+$$
+\dot v=2\pi f_i(v_r-v)
+$$
+
+For a perfect speed follower the position gap would shrink with time constant $1/(2\pi f_o)$. Divide that time by the inner time constant. The factors of $2\pi$ cancel. The result $\rho$ tells how many inner time constants fit into one intended outer time constant.
+
+## Compare two motors for the model lift
+
+Suppose the outer design rate is 5 Hz. Its time scale is $1/(2\pi\times5)=0.0318$ s, or 31.8 milliseconds. A speed loop at 50 Hz takes 3.18 ms per time constant. The ratio is ten.
+
+<table className="worked-values">
+  <caption>Same position request with three speed loops</caption>
+  <thead>
+    <tr><th scope="col">Inner rate</th><th scope="col">Inner time constant</th><th scope="col">Ratio</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">50 Hz</th><td>3.18 ms</td><td>10</td></tr>
+    <tr><th scope="row">10 Hz</th><td>15.9 ms</td><td>2</td></tr>
+    <tr><th scope="row">5 Hz</th><td>31.8 ms</td><td>1</td></tr>
+  </tbody>
+</table>
+
+Imagine holding the speed request fixed for 31.8 ms. At 5 Hz the inner loop covers only $1-e^{-1}=63.2\%$ of the change. At 50 Hz it covers $1-e^{-10}$, over 99.99%.
+
+In the actual lab the request changes throughout the move. Watch where the requested speed reaches zero. Any remaining upward speed there explains the position overshoot. The plotted step uses a distance of one unit so you can compare the timing of both controllers on the same scale.
+
+## Give the slower motor a fair trial
+
+Set both rates to 5 Hz. Watch how far position passes one. Now leave the inner loop alone and lower the outer rate to 1 Hz. The ratio improves from one to five. Look at both the peak and the total travel time.
+
+<details className="reasoning">
+  <summary>Does a ratio of ten guarantee a smooth ride?</summary>
+
+No. Delay, flexible cables and torque limits all change the motion. Even a very fast motor can follow an uncomfortable speed request. Test the inner speed response first, then check the complete move including acceleration and braking. The ratio is a useful starting comparison, never a guarantee of stability.
+
+</details>

@@ -5,11 +5,11 @@ minutes: 20
 model: "f-a-1"
 reading: "F1 Ch. 3"
 formula: "Jω̇ = τₘ − τload − bω = τnet"
-problem: "Why does the same push spin up a light wheel faster than a heavy one?"
+problem: "Two wheels weigh the same. Why does moving more of the metal to the rim make a wheel harder to start?"
 intuition: "Inertia resists a change in speed, while friction consumes part of the motor torque."
 objectives: ["Calculate acceleration (rad/s²) from net torque (N·m) and inertia (kg·m²).","Use the model to answer “What changes when inertia doubles at fixed net torque?”"]
-note: "Motor current estimates motor torque. Subtract drag and load torque before predicting acceleration."
-field: "Record current and speed together during a ramp. Compare the initial speed slope for two known loads."
+note: "Motor current can help estimate the motor torque. Subtract the load and drag torques to find the net torque."
+field: "Compare two recordings of the same roller starting with different loads. Measure the rise in speed over the first half second of each run."
 prompt: "Double the roller inertia from 2 to 4 kg·m². How does the speed reached after 5 seconds change? Adjust the torque to restore the original slope."
 tex: "J\\dot\\omega=\\tau_m-\\tau_{\\rm load}-b\\omega=\\tau_{\\rm net}"
 bridges: "motor.1 feedback.3"
@@ -17,20 +17,84 @@ challenge: {"q":"A moving wheel has 9 N·m from the motor and 9 N·m of resistan
 cards: [{"q":"What changes when inertia doubles at fixed net torque?","answer":"Acceleration halves","distractor":"Final speed always halves","why":"Sum torques about the shaft and divide the remaining torque by inertia to find the instantaneous slope of speed."},{"q":"Modeling with ODEs — what would you look for in a test?","answer":"Record current and speed together during a ramp. Compare the initial speed slope for two known loads.","distractor":"Estimate acceleration from the final speed alone, ignoring spin-up time.","why":"Motor current estimates motor torque. Subtract drag and load torque before predicting acceleration."}]
 ---
 
-## Why a loaded wheel starts slowly
+## A wheel remembers the last push
 
-Turn a bicycle upside down and give the pedal a push. The wheel speeds up while your hand is pushing. Let go and it keeps spinning. A model has to remember the speed the wheel already has.
+Imagine two bicycle wheels of the same size and mass. On one, most of the metal sits near the axle. On the other, most sits in the rim. Give each rim the same push for one second. Which one will spin faster?
 
-A turning push is called **torque**. Imagine a second hand rubbing the tire. It takes away some of your push. The difference is the net torque, the part that can actually change the speed.
+Make a prediction before reading on. The tempting answer is a tie. But each bit of metal at the rim has a much longer trip to make in one turn. Bringing it up to speed takes more work. **Where the mass sits matters.**
 
-## Read a dot as a change
+A motor designer faces this puzzle when replacing an empty roller with a full roll of paper. The motor must get the paper moving without tearing it. We need a rule for the next moment of motion.
 
-The letter $\omega$ is speed in radians per second. One full turn is about 6.28 radians. A dot over the letter means how much that speed changes each second. An equation containing a rate of change is called a differential equation, or ODE when there is one independent variable, here time.
+## From a door handle to a spinning shaft
 
-Inertia $J$ measures how hard it is to change the spin. Moving weight out toward the rim increases it. The term $b\omega$ is drag that grows with speed.
+Push a door near the hinge, then near the handle. A force applied farther out has more turning effect. We call that effect **torque**, written $\tau$ (tau). For a push at right angles to an arm of length $r$, multiply force by distance.
 
-## Follow the first two seconds
+$$
+\tau=Fr=20\,\mathrm{N}\times0.4\,\mathrm{m}=8\,\mathrm{N\,m}
+$$
 
-Start at rest. Suppose the motor supplies 8 units of torque and a load takes 2. Ignore drag for a moment. With $J=2$, acceleration is $(8-2)/2=3$. Speed reaches 3 after one second and 6 after two.
+A push directed straight toward the hinge has no turning effect. Only the sideways part counts. Pick one way of turning as positive and give opposing torques a minus sign.
 
-Turn up drag. Look for the straight line bending over. Where it levels out, the motor is still pushing, but all of that push goes into fighting resistance.
+For straight motion, Newton's law says net force equals mass times acceleration. For rotation, torque plays the part of force. **Rotational inertia** $J$ plays the part of mass. A small mass $m$ at distance $r$ contributes $mr^2$. Doubling that distance multiplies its contribution by four. That explains the slow start of the rim-heavy wheel.
+
+## Read a dot as the slope of a graph
+
+Measure the angle in radians. Imagine cutting a piece of string as long as a wheel’s radius. Lay it along the rim. The angle between the two ends, measured at the axle, is one radian. The whole rim is $2\pi r$ long, so one turn covers $2\pi$ radians, about 6.28. Angular speed $\omega$ (omega) tells us how many radians pass each second. Suppose it climbs from 2 to 3.2 rad/s in 0.5 s. The average acceleration is the rise divided by the time across. The triangle $\Delta$ (delta) means final value minus starting value.
+
+$$
+\frac{\Delta\omega}{\Delta t}=\frac{3.2-2}{0.5}=2.4\,\mathrm{rad/s^2}
+$$
+
+Shrink the time interval toward a single instant. The slope there is $\dot\omega$, pronounced “omega dot.” A steep upward line means strong acceleration. A high, flat line means fast motion at constant speed.
+
+Now count the torques. A motor supplies $\tau_m$. Pulling the paper costs $\tau_{\rm load}$. We approximate bearing drag by $b\omega$, so twice the speed costs twice the drag torque. Subtract both costs and divide by inertia.
+
+$$
+\dot\omega=\frac{\tau_m-\tau_{\rm load}-b\omega}{J}
+$$
+
+This is an **ordinary differential equation** (ODE). It links a quantity to its rate of change with respect to one variable, time. Give it the starting speed and the applied torques and it tells you how the speed evolves.
+
+## Predict the first second of the paper roll
+
+The motor supplies 8 N·m. Paper tension takes 2 N·m. Enter their difference, 6, in the lab. Use $J=2$ kg·m² and drag of 1 N·m per rad/s. Start from rest.
+
+**First half second.** The drag starts at zero. Acceleration starts at $6/2=3$ rad/s². Pretend this lasts half a second. Add slope times time to the old speed to get $0+3(0.5)=1.5$ rad/s.
+
+**Next half second.** Now drag takes 1.5 N·m. Recalculate the slope before moving on. This repeated short-step estimate is called Euler's method.
+
+<table className="worked-values">
+  <caption>Half-second estimates with drag</caption>
+  <thead>
+    <tr><th scope="col">Start time (s)</th><th scope="col">Speed (rad/s)</th><th scope="col">Slope (rad/s²)</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>0</td><td>3</td></tr>
+    <tr><th scope="row">0.5</th><td>1.5</td><td>2.25</td></tr>
+    <tr><th scope="row">1.0</th><td>2.625</td><td>1.688</td></tr>
+  </tbody>
+</table>
+
+The actual curve reaches about 2.36 rad/s at one second.
+
+<details className="reasoning">
+  <summary>How can I get 2.36 on a calculator?</summary>
+
+For this roller the final speed is 6 and the remaining gap shrinks by the same fraction each second. The exact speed at time $t$ is $6(1-e^{-t/2})$. At one second, use the exponential key to calculate $e^{-0.5}=0.6065$. Subtract that from one, then multiply by six. The next lesson explores why a shrinking gap follows this kind of curve.
+
+</details>
+
+Our estimate runs high because drag was growing even within each half second. Smaller steps reduce that error.
+
+**Long after starting**, the slope reaches practically zero. Solve $6-1\omega=0$. The limiting speed is 6 rad/s. The motor still does work pulling paper and overcoming friction.
+
+## Change the roll without changing the motor
+
+Set inertia to 4. Predict which number will halve before moving the slider. Compare the initial acceleration, speed at six seconds and final speed. The first tells you about inertia. The last tells you where torques balance.
+
+<details className="reasoning">
+  <summary>Can a wheel moving at 8 rad/s slow down while the motor is still pulling?</summary>
+
+Yes. With the original inertia, drag takes 8 N·m and only 6 N·m is available. The slope is $(6-8)/2=-1$ rad/s². The speed stays positive as it falls toward 6. The wheel is still turning forward. Look at the sign of the speed itself to decide which way it turns.
+
+</details>

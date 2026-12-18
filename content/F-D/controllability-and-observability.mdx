@@ -8,8 +8,8 @@ formula: "O = [C ; CA],   det O = c² Δt"
 problem: "A camera tells us where the cart is. Can two pictures tell us how fast it moves?"
 intuition: "A moving state leaves a signature in successive readings."
 objectives: ["Calculate observability determinant from sample interval (s) and sensor gain.","Use the model to answer “Can an observable mode be uncontrollable?”"]
-note: "A full-rank matrix may still be poorly conditioned in noise."
-field: "Compare the rank test with noisy finite differences as the sample spacing shrinks."
+note: "Two independent equations can still give a poor estimate if tiny reading errors grow during division."
+field: "Keep the sensor error fixed and shorten the time between pictures. Compare the estimated speed with the true 5 m/s."
 prompt: "Double sample interval (s) and hold sensor gain fixed. Predict the new observability determinant before moving the slider."
 tex: "\\mathcal O=\\begin{bmatrix}c&0\\\\c&c\\Delta t\\end{bmatrix},\\qquad \\det\\mathcal O=c^2\\Delta t"
 bridges: "states.1 states.4"
@@ -17,20 +17,74 @@ challenge: {"q":"Two cameras with the same scale see position at exactly the sam
 cards: [{"q":"Can an observable mode be uncontrollable?","answer":"Yes, sensing and actuation are different maps","distractor":"No, observability guarantees actuation","why":"For constant velocity the first observation row is [c, 0] and the second is [c, cΔt]. Full column rank distinguishes both states, while controllability asks whether inputs can move them."},{"q":"Controllability and observability — what would you look for in a test?","answer":"Compare the rank test with noisy finite differences as the sample spacing shrinks.","distractor":"Treat a full-rank result as proof that velocity is accurately estimated in noise.","why":"A full-rank matrix may still be poorly conditioned in noise."}]
 ---
 
-## Can you steer it and can you see it?
+## A working camera and a broken motor
 
-Picture a toy train behind a curtain. A remote changes its speed and a camera reports its position through a slot. Cover the lens and the remote can still move it. Remove the battery and you might still see it rolling.
+A cart rolls on a straight track. Its motor cable falls out but the camera keeps recording. You can still work out where the cart is going. Can you bring it to a chosen mark using the disconnected motor?
 
-**Controllability** asks whether chosen inputs can take the model from any starting state to any desired state in finite time. **Observability** asks whether a history of measurements and known inputs can reveal the starting state.
+Now reconnect the motor and cover the lens. The motor can still change the motion. From the camera alone you can no longer tell whether the cart has reached the mark. These two failures separate **controllability**, what the inputs can make happen, from **observability**, what measurements can reveal about the starting state.
 
-## Use two pictures as two clues
+## Can two pushes set two quantities?
 
-A camera with scale factor $c$ measures $cp$. A short time later, with constant velocity, it measures $cp+cv\Delta t$. Subtract the first reading to cancel position. Now only the velocity term remains.
+Consider an ideal cart that accepts a chosen constant acceleration each second. Ignore drag and start at rest. Give it acceleration $a$ for one second, then $b$ for one second. Look at the areas under the velocity graph.
 
-The two rows below hold those clues about position and velocity. The determinant tests whether they are independent. A zero means the two clues cannot solve for both unknowns.
+In the first second, speed grows from zero to $a$ in numerical value. Distance is the triangle $a/2$. In the second, the cart travels the rectangle $a$ plus the signed triangle $b/2$. Using seconds, metres and metres per second, the final numbers obey
 
-## Try two identical timestamps
+$$
+p_2=1.5a+0.5b,\qquad v_2=a+b
+$$
 
-At scale 2 and spacing 0.1 second the determinant is $2^2\times0.1=0.4$. If readings are 6 and 7, speed is $(7-6)/(2\times0.1)=5$.
+Want to reach 2 m and stop? Zero final velocity requires $b=-a$. Substitution leaves $p_2=a$. Choose +2 m/s² followed by −2 m/s². More generally, the two independent pushes let you set both final numbers in this ideal model. Real motors impose limits on how quickly you can do it.
 
-Imagine taking both pictures at once. The determinant becomes zero and even perfect readings give no speed information. Very small spacing also makes a tiny measurement error matter a great deal.
+## Can two pictures reveal two quantities?
+
+Return to coasting. Let $c$ be camera units per metre, $p$ the starting position and $v$ constant velocity. A reading now and another after $\Delta t$ give two equations.
+
+$$
+y_0=cp,\qquad y_1=cp+c\Delta t\,v
+$$
+
+Subtract the first from the second. The unknown position drops out. Divide by the scale and time interval to reveal velocity.
+
+$$
+p=\frac{y_0}{c},\qquad v=\frac{y_1-y_0}{c\Delta t}
+$$
+
+The **observability matrix** below lists the coefficients of position and velocity in those two equations. For a two-by-two table the determinant is the product down the main diagonal minus the product on the other diagonal. Here that is $c(c\Delta t)-0(c)$. A nonzero result tells us the two clues are independent. Zero means some starting states look identical.
+
+## A tiny reading error becomes a big speed mistake
+
+The cart starts at 3 m and rolls at 5 m/s. Set scale to 2 and spacing to 0.1 second. The first reading is 6. At 3.5 m the second should be 7. The determinant is $2^2(0.1)=0.4$, so the perfect readings reveal both unknowns.
+
+Now let the second reading be 0.05 unit too high. Calculate $(7.05-6)/(2\times0.1)=5.25$ m/s. Keep the same fault and take the pictures closer together.
+
+<table className="worked-values">
+  <caption>One fixed error added to the second picture</caption>
+  <thead>
+    <tr><th scope="col">Spacing (s)</th><th scope="col">Second reading</th><th scope="col">Inferred speed (m/s)</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0.5</th><td>11.05</td><td>5.05</td></tr>
+    <tr><th scope="row">0.1</th><td>7.05</td><td>5.25</td></tr>
+    <tr><th scope="row">0.01</th><td>6.15</td><td>7.5</td></tr>
+  </tbody>
+</table>
+
+Every row passes the determinant test. But dividing by a tiny time interval magnifies measurement error. The last row overestimates speed by half. This is what engineers mean when they say a calculation is poorly conditioned.
+
+<details className="reasoning">
+  <summary>How would the two-push test look as a matrix?</summary>
+
+For the trip from rest, put the distance coefficients 1.5 and 0.5 in the top row and the velocity coefficients 1 and 1 in the bottom row. Its determinant is $1.5(1)-0.5(1)=1$. Because this is nonzero, you can solve for the two pushes from any desired pair of final numbers if the motor has no limits. A disconnected motor makes every coefficient zero.
+
+</details>
+
+## Make the clues fail deliberately
+
+Set spacing to zero, then try setting scale to zero instead. Both make the determinant vanish. Explain the two cases separately. One repeats the same moment. The other gives a camera whose reading does not depend on position.
+
+<details className="reasoning">
+  <summary>Would a very long wait between pictures give the best estimate?</summary>
+
+A longer interval reduces the effect of a fixed reading error, but the cart may accelerate between pictures. Then distance divided by time gives the average velocity over that interval. It may be quite different from the velocity right now. Pick the interval with both noise and motion in mind.
+
+</details>

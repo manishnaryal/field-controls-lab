@@ -8,8 +8,8 @@ formula: "K = P⁻/(P⁻ + R)"
 problem: "A height sensor jumps between samples while the platform moves smoothly. How much should a new reading change the estimate?"
 intuition: "Combine an uncertain prediction with an independently noisy measurement."
 objectives: ["Calculate kalman gain from prior variance and measurement variance.","Use the model to answer “What increases the weight of a new reading?”"]
-note: "Variance uses squared units. A standard deviation must be squared before entering R."
-field: "Plot estimates, observations and innovations over the same interval."
+note: "A variance uses squared units. Square a sensor’s standard deviation before using it as the measurement variance."
+field: "On the same time axis plot the predicted position, the actual reading and their difference. Watch how the gain changes after each update."
 prompt: "Increase sensor variance R and watch the estimate during a sudden jump. Then lower R and compare how much noise gets through."
 tex: "K=\\frac{P^-}{P^-+R},\\qquad \\hat x^+=\\hat x^-+K(z-\\hat x^-)"
 bridges: "belief.4 tracking.2"
@@ -17,20 +17,83 @@ challenge: {"q":"A prediction of 20 and a reading of 12 are combined with gain 0
 cards: [{"q":"What increases the weight of a new reading?","answer":"A less certain prior","distractor":"More sensor noise","why":"Minimize the sum of prior variance times the squared prediction weight and measurement variance times the squared correction weight. The minimum gives the scalar gain."},{"q":"The Kalman filter — what would you look for in a test?","answer":"Plot estimates, observations and innovations over the same interval.","distractor":"Tune exclusively for a smooth trace, ignoring innovations.","why":"Variance uses squared units. A standard deviation must be squared before entering R."}]
 ---
 
-## Two guesses for one position
+## Stand between two height marks
 
-A map predicts your bicycle is at the 10 metre mark. A sensor says 15. Splitting the difference sounds fair until you learn that one source is usually far more accurate.
+A lifting platform has a height sensor. Based on the last command, your model predicts the platform is at 10 m. A fresh reading says 15 m. Draw a number line and put a finger on each of those marks. Where would you put your best estimate?
 
-A Kalman filter keeps both an estimate and a measure of how uncertain it is. For one position that measure is **variance**, an average squared distance from the expected value. A wider cloud of guesses has a larger variance.
+Halfway sounds fair until someone tells you that the sensor usually misses by much less than the motion model. Now a point closer to 15 makes sense. A **Kalman filter** keeps track of how uncertain its prediction is and uses that information to decide how far to move toward each reading.
 
-## Move partway toward the reading
+## Measure scatter without letting mistakes cancel
 
-The minus superscript means before the new reading. The plus means after. The gap between reading $z$ and prediction is the surprise. The Kalman gain $K$ tells how much of that gap to travel.
+Suppose a ruler gives errors of −2 m and +2 m equally often. The average error is zero, yet every single reading misses. Square each error before averaging. Both squares are four. For errors centred on zero, that average is the **variance**, here 4 m².
 
-For independent unbiased errors and a direct position reading, divide prediction variance $P^-$ by the sum of that variance and sensor variance $R$. A poor prediction makes the gain larger. A noisy sensor makes it smaller.
+Take the square root to return to ordinary metres. This gives a **standard deviation** of 2 m, a typical scale for the scatter. A sensor with a standard deviation of 1 m has variance 1 m². Always compare like units.
 
-## Put the answer on a number line
+Use $P^-$ for prediction variance and $R$ for measurement variance. The little minus means before the reading. The plus in $P^+$ means after the correction. Both variances are nonnegative.
 
-With prediction variance 4 and sensor variance 1, the gain is $4/5=0.8$. The gap is 5 metres. Move 4 metres from 10 to 14. Check that the answer sits nearer the more reliable source.
+## Why this particular weight wins
 
-Watch the estimate when the true position jumps. A gain that smooths a long flat section beautifully may take more readings to catch the jump.
+Let $K$ be the fraction of the gap we travel. The new estimate takes weight $1-K$ from the prediction and $K$ from the reading. If the two errors are independent and centred on zero, the mean of their product is zero. Squaring their weighted sum and averaging leaves
+
+$$
+P^+=(1-K)^2P^-+K^2R
+$$
+
+Try prediction variance 4 and sensor variance 1. Expand the brackets, then complete the square. You can check the last line by multiplying it out.
+
+$$
+P^+=4-8K+5K^2
+$$
+
+$$
+P^+=5(K-0.8)^2+0.8
+$$
+
+A square cannot be negative. The smallest possible variance comes when the square is zero, at $K=0.8$. With general variances, the same expansion gives a squared term centred at $P^-/(P^-+R)$. That is the scalar Kalman gain for a direct measurement.
+
+<details className="reasoning">
+  <summary>Can I see the algebra for any pair of variances?</summary>
+
+Write $p$ for prediction variance and $r$ for sensor variance. Expand the weighted error variance to get $p-2pK+(p+r)K^2$. Completing the square gives the same expression in a more useful form.
+
+$$
+(p+r)\left(K-\frac{p}{p+r}\right)^2+\frac{pr}{p+r}
+$$
+
+The last part stays fixed as you move the weight. Make the first part zero by choosing $K=p/(p+r)$. That gives the smallest possible variance for this weighted average.
+
+</details>
+
+In the update below, the hat means estimate, $z$ is the reading and the bracket is the surprise. A large prediction variance gives the reading more influence.
+
+## Correct the height and predict once more
+
+The surprise is $15-10=5$ m. Travel 80% of that gap. The correction is four metres, so the new estimate is **14 m**. It lies between the two marks and closer to the more precise sensor.
+
+<table className="worked-values">
+  <caption>Different choices for the same two readings</caption>
+  <thead>
+    <tr><th scope="col">Sensor weight</th><th scope="col">Height estimate</th><th scope="col">Expected error variance</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>10 m</td><td>4 m²</td></tr>
+    <tr><th scope="row">0.5</th><td>12.5 m</td><td>1.25 m²</td></tr>
+    <tr><th scope="row">0.8</th><td>14 m</td><td>0.8 m²</td></tr>
+    <tr><th scope="row">1</th><td>15 m</td><td>1 m²</td></tr>
+  </tbody>
+</table>
+
+The new variance can also be found from $(1-K)P^-=0.2(4)=0.8$ m² at the optimal gain. It is smaller than either starting variance. This describes performance across many comparable trials. A single unlucky reading can still move the estimate the wrong way.
+
+In the lab, the next prediction keeps the same estimated height but adds 0.4 m² of uncertainty for unknown motion. The next prediction variance is $0.8+0.4=1.2$ m². We repeat the process with each new reading.
+
+## Make the model the more reliable source
+
+Swap the first variances to 1 for the prediction and 4 for the sensor. Before touching the sliders, mark the new answer on your number line. The gain should be 0.2 and the estimate should move just one metre. Then try equal variances.
+
+<details className="reasoning">
+  <summary>Why does changing process variance leave the first estimate unchanged here?</summary>
+
+The first prediction already has a stated variance. The lab adds process uncertainty only as time passes between readings. Changing it affects the next prediction and later gains. In the lower plot the two weights always sum to one. Follow their changes after the first sample.
+
+</details>

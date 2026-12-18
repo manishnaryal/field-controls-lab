@@ -8,8 +8,8 @@ formula: "φlag = 180 f Ts"
 problem: "A computer sends one number and holds it until the next update. How far behind a smooth wave does that put us?"
 intuition: "A held staircase trails a smooth command by about half a sample at low frequency."
 objectives: ["Calculate phase lag (deg) from frequency (Hz) and hold time (ms).","Use the model to answer “How much effective delay does a short hold add?”"]
-note: "Compute delay and transport delay add separately to the hold."
-field: "Log command publication and actuator update timestamps as separate signals."
+note: "Time spent computing and sending a command adds to the wait caused by holding it."
+field: "Record when each reading was taken, when the calculation ended and when the motor received the result."
 prompt: "Double frequency (Hz) and hold hold time (ms) fixed. Predict the new phase lag (deg) before moving the slider."
 tex: "T_{\\rm avg}=\\frac{T_s}{2},\\qquad \\phi_{\\rm lag}=180^\\circ fT_s"
 bridges: "sampling.3 precision.3"
@@ -17,20 +17,62 @@ challenge: {"q":"What average age does a 20 ms hold contribute before extra proc
 cards: [{"q":"How much effective delay does a short hold add?","answer":"Half a sample","distractor":"Two samples","why":"Multiply that time by angular frequency and convert radians to degrees with the hold time in seconds."},{"q":"Zero-order hold — what would you look for in a test?","answer":"Log command publication and actuator update timestamps as separate signals.","distractor":"Use task start as the timestamp for both command and actuator response.","why":"Compute delay and transport delay add separately to the hold."}]
 ---
 
-## Draw a staircase on a wave
+## Listen to the last instruction
 
-A computer sends a motor command and then goes away to do another job. The motor drive has to do something until the next number arrives. The simplest choice is to keep the last value. That rule is a **zero-order hold**.
+Imagine a friend calling out a new target speed every ten seconds. You keep following the last instruction until the next one arrives. Even if your friend has a perfectly smooth plan on paper, you receive a sequence of flat commands separated by jumps.
 
-Put a dot on a smooth wave at each clock tick. Draw a horizontal line from each dot to the next tick, then jump vertically. The staircase you drew is the command the drive actually receives.
+A digital controller often behaves like this. A converter remembers the latest value and keeps producing it between clock ticks. This is a **zero-order hold**. The word zero refers to the flat slope of each piece. It does not mean the output falls to zero between updates.
 
-## Estimate the age of the command
+## Draw one stair on a moving wave
 
-Right after a tick the number is fresh. Just before the next one it is nearly a full interval old. The average age is half the period $T_s$. In the first frequency band the fundamental wave picks up that much delay.
+On squared paper draw time across and requested voltage up. Mark the true voltage every 10 ms. Starting at each mark, draw a horizontal line to the next tick, then jump to the new value. Keep the left-end height for the whole interval.
 
-A wave at $f$ cycles per second travels through $360f$ degrees each second. Multiply by the average age in seconds. The result is the size of the phase lag. A phase graph shows lag below zero.
+On a rising part the held value is too low. On a falling part it is too high. On a level part it can be exactly right. The motor still moves smoothly because its inertia prevents sudden speed jumps even when the voltage changes abruptly.
 
-## How late is a ten-millisecond hold?
+Compare this with sampling. Sampling decides which numbers you keep from a continuous signal. Holding decides what physical command you produce between those numbers. A real system often does both.
 
-Convert 10 milliseconds to 0.010 second. Half that is 0.005. At 5 Hz the wave moves $360\times5\times0.005=9$ degrees in that time.
+## Find the average age of the command
 
-Widen the steps in the picture. Watch the flat pieces miss the falling edge. The hold can also reduce the strength of fast waves. Any time spent actually computing and delivering a new command adds further delay.
+Right after an update the command is fresh. Halfway to the next update it is half a tick old. Just before the next one its age is nearly a whole tick $T_s$. Draw age against time. Each tick produces a triangle of base $T_s$ and height $T_s$.
+
+$$
+\text{average age}=\frac{\tfrac12 T_s^2}{T_s}=\frac{T_s}{2}
+$$
+
+A wave of frequency $f$ completes $f$ turns per second. Multiply the time shift by $360f$ degrees per second. For the main sine component below the Nyquist frequency the hold gives a phase lag of this size.
+
+$$
+360^\circ f(T_s/2)=180^\circ fT_s
+$$
+
+The plotted phase would be negative because the command arrives late. A shifted sine explains the timing of the main component. The staircase also contains other frequencies and slightly reduces the main amplitude, so it cannot be reproduced by shifting the original wave alone.
+
+## Compare a fast clock with a slow one
+
+Use a 5 Hz sine command. A complete cycle lasts $1/5=0.2$ s. Convert a 10 ms update period by dividing by 1000. The average age is $0.010/2=0.005$ s. The lag is $360(5)(0.005)=9$ degrees.
+
+<table className="worked-values">
+  <caption>Same 200 ms cycle, different clocks</caption>
+  <thead>
+    <tr><th scope="col">Hold time</th><th scope="col">Updates per cycle</th><th scope="col">Phase lag</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">5 ms</th><td>40</td><td>4.5°</td></tr>
+    <tr><th scope="row">10 ms</th><td>20</td><td>9°</td></tr>
+    <tr><th scope="row">20 ms</th><td>10</td><td>18°</td></tr>
+    <tr><th scope="row">40 ms</th><td>5</td><td>36°</td></tr>
+  </tbody>
+</table>
+
+For a closer look at height, the main amplitude fraction is $\sin(a)/a$ with $a=\pi fT_s$ in radians. At 40 ms, $a=0.628$ and the fraction is about 0.935. A two-volt sine therefore has a main component of about 1.87 V after holding. Look for the larger steps near the steepest part of the wave.
+
+## Account for the rest of the wait
+
+Set hold to 20 ms and frequency to 5 Hz. Compare the staircase with the half-tick shift. Now increase frequency to 10 Hz. Each command has the same age in milliseconds, yet the wave covers twice as much angle while waiting.
+
+<details className="reasoning">
+  <summary>The processor also waits 4 ms before publishing each value. What is the total lag at 5 Hz with a 20 ms hold?</summary>
+
+Add the 4 ms fixed wait to the 10 ms average age. Convert 14 ms to 0.014 s. The total is $360(5)(0.014)=25.2$ degrees. Halving the hold would save nine degrees. The fixed wait would still be there.
+
+</details>

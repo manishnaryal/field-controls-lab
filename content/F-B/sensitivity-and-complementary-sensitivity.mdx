@@ -8,8 +8,8 @@ formula: "S = 1/(1 + L),   T = L/(1 + L)"
 problem: "A camera moves when the wind blows and when its sensor gives a false reading. Why can stronger correction help one problem and worsen the other?"
 intuition: "Feedback acts on the sum of measured motion and measurement error."
 objectives: ["Calculate residual disturbance from real loop gain and output disturbance.","Use the model to answer “When S is near zero, what is T near?”"]
-note: "At frequency, S and T are complex. Their magnitudes need not add to one."
-field: "Inject a load and sensor noise separately. Compare true output with measured output."
+note: "For a repeating disturbance, direction and timing matter when adding the two responses."
+field: "Test a real push and a false sensor reading separately. Compare the position shown by an independent camera with the reported position."
 prompt: "Double real loop gain and hold output disturbance fixed. Predict the new residual disturbance before moving the slider."
 tex: "S=\\frac1{1+L},\\qquad T=\\frac L{1+L},\\qquad S+T=1"
 bridges: "feedback.2 limits.3"
@@ -17,20 +17,66 @@ challenge: {"q":"With real loop gain 9, how much of a steady 20-unit output dist
 cards: [{"q":"When S is near zero, what is T near?","answer":"One","distractor":"Zero","why":"Solving the loop for an output disturbance gives sensitivity. Solving for sensor noise gives negative complementary sensitivity. Their unsigned transfer definitions sum to one."},{"q":"Sensitivity and complementary sensitivity — what would you look for in a test?","answer":"Inject a load and sensor noise separately. Compare true output with measured output.","distractor":"Inject both sources together and interpret the measured value as ground truth.","why":"At frequency, S and T are complex. Their magnitudes need not add to one."}]
 ---
 
-## Two ways to spoil a photograph
+## An honest camera and a lying sensor
 
-A gust moves a camera. A shaky position sensor can also report motion when the camera is still. The controller sees a changing reading in both cases. Following that reading helps with the gust and can hurt with the faulty measurement.
+A camera follows a star. The target is the middle pixel. One evening a gust moves the image five pixels right. Another evening the camera is perfectly still, but a bad sensor reports the star five pixels right.
 
-To see why, draw the gust after the motor and the sensor error on the way back. The gust really moves the camera. The sensor error tricks the motor into moving it.
+The controller sees exactly the same first reading in both cases. It orders a move to the left. Sketch what a second, independent camera would see after that correction. On one evening the move helps. On the other it creates an error that was never there.
 
-## Split a disturbance into two shares
+## Label the place where each error enters
 
-Loop gain $L$ measures how strongly a correction returns. **Sensitivity** $S$ tells what fraction of an added output disturbance leaks through. **Complementary sensitivity** $T$ tells how strongly a reference reaches the output. Sensor noise reaches the output with the opposite sign, $-T$.
+Use rightward motion as positive. Write $r$ for the requested image position and $y$ for the true position. A sensor error $n$ changes the reading to $y+n$. The controller compares that reading with the request.
 
-Put both fractions over the same bottom. Their tops add to $1+L$. That explains the sum of one. For waves the sum includes their phases, so their separate sizes need not add to one.
+For this calculation, $L$ is the correction delivered at the image for each pixel of measured error. Think of it as the combined gain of controller and motor. A gust $d$ adds a real displacement directly to the image. Trace the two routes to the output.
 
-## Follow a five-pixel shift
+$$
+y=L[r-(y+n)]+d
+$$
 
-Take a steady real gain of 4. A gust worth 5 pixels leaves $5/(1+4)=1$ pixel. A false sensor reading of +5 makes the camera move −4 pixels instead.
+Keep the brackets until you are sure about signs. The false reading goes through the subtraction and the motor. The real displacement arrives after that motor. This difference determines what a stronger motor correction will do.
 
-Increase gain and watch the two traces separate. A practical camera might correct slow drift strongly while ignoring rapid measurement flicker. Ask which frequency contains the trouble before changing the gain.
+## Find the three paths to the output
+
+Open the brackets. Add $Ly$ to both sides, then divide each term by $1+L$.
+
+$$
+(1+L)y=Lr-Ln+d
+$$
+
+$$
+y=\frac{L}{1+L}r-\frac{L}{1+L}n+\frac{1}{1+L}d
+$$
+
+Call the last fraction **sensitivity** $S$. It gives the part of a real output disturbance that remains. Call the first fraction **complementary sensitivity** $T$. It measures how strongly a target change gets through. Noise produces the same amount of motion in the opposite direction.
+
+Add the fractions. The top becomes $1+L$, equal to the bottom. For steady positive gains you can picture a whole bar split in two. For repeating waves the quantities are arrows with directions. The arrows still add to one, although their individual lengths can add to more than one.
+
+## Check the picture against the display
+
+Set $r=0$, $L=4$ and use a five-pixel shift. Then $S=1/5$ and $T=4/5$. Run one fault at a time. Wait for the camera to finish moving.
+
+<table className="worked-values">
+  <caption>Two tests with identical final sensor readings</caption>
+  <thead>
+    <tr><th scope="col">Fault</th><th scope="col">True position</th><th scope="col">Reported position</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Gust of +5</th><td>+1 px</td><td>+1 px</td></tr>
+    <tr><th scope="row">Sensor adds +5</th><td>−4 px</td><td>+1 px</td></tr>
+  </tbody>
+</table>
+
+The gust leaves $5/5=1$ pixel. The faulty sensor causes $-4(5)/5=-4$ pixels of motion. Add its false five pixels to the true position and the display reads $-4+5=1$. Both readings demand the same four-pixel left correction.
+
+Repeat with gain 9. Only half a pixel of gust remains, but the sensor fault moves the real camera 4.5 pixels. A tidy display can hide a poor photograph.
+
+## Separate wind from sensor trouble
+
+Set the gain to zero. The gust now causes a full five-pixel shift and the false reading produces no real motion. Raise the gain slowly. Explain the opposite movement of the traces to someone who can see only the sensor display.
+
+<details className="reasoning">
+  <summary>What measurement could distinguish the two faults?</summary>
+
+Use a second reference that does not share the faulty sensor, such as a fixed camera looking at the mount. In practice, slow wind and rapid sensor noise often occupy different frequency ranges. Strong low-frequency correction and gentler high-frequency correction can help when those ranges are well separated.
+
+</details>

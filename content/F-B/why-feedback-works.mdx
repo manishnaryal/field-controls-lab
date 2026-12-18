@@ -8,8 +8,8 @@ formula: "y/r = KP/(1 + KP)"
 problem: "A cyclist slows down on a hill. Can using the speedometer to decide how hard to pedal bring the bike back to the target?"
 intuition: "A speed sensor lets the drive respond to the difference between target and measured speed."
 objectives: ["Calculate tracking fraction from controller gain and plant gain.","Use the model to answer “Why does high loop gain improve tracking here?”"]
-note: "Increasing static gain can destabilize a dynamic plant with delay."
-field: "Compare closed-loop speeds at two loads and log control effort alongside error."
+note: "Stronger correction can reduce the lasting gap. A delayed reaction can also make the bike speed up and slow down repeatedly."
+field: "Compare flat and uphill runs with the same target. Record pedal effort beside speed to see the cost of correcting the error."
 prompt: "Double controller gain and hold plant gain fixed. Predict the new tracking fraction before moving the slider."
 tex: "e=r-y,\\quad u=Ke,\\quad \\frac yr=\\frac{KP}{1+KP}"
 bridges: "feedback.1 feedback.4"
@@ -17,20 +17,69 @@ challenge: {"q":"A simple proportional loop has product KP equal to 3 and target
 cards: [{"q":"Why does high loop gain improve tracking here?","answer":"Less error is needed to generate the command","distractor":"The load disappears","why":"Substitute the proportional error command into the static plant equation and collect output terms on the left."},{"q":"Why feedback works — what would you look for in a test?","answer":"Compare closed-loop speeds at two loads and log control effort alongside error.","distractor":"Log only the requested speed while changing load.","why":"Increasing static gain can destabilize a dynamic plant with delay."}]
 ---
 
-## How a cyclist stays near a target
+## Ride the same route two ways
 
-Aim for 15 km/h. On a hill you glance at the speedometer, see 12 and pedal harder. At 17 you ease off. Using a measurement to change the next action closes a **feedback loop**.
+Imagine an exercise bike that can simulate a hill. On the first run cover the speedometer. Choose an effort that gives 18 km/h on level ground and keep that effort fixed. When the resistance increases, what tells your legs to push harder?
 
-The target is $r$ and actual speed is $y$. Subtract in that order. A positive error asks for more effort. Reversing the subtraction without changing the controller could send you farther away.
+This is **open-loop control**. You choose the input without using the result. On a second run uncover the display. Every time speed falls below target, increase effort. Ease off when speed climbs. Now the result influences the next action. You have closed a feedback loop.
 
-## Follow one trip around the loop
+## Trace a single correction around the bike
 
-Suppose the controller supplies $K$ units of effort per unit of error and the bike delivers $P$ units of speed per unit of effort at steady speed. Then $y=PK(r-y)$. Move the term containing $y$ to the left and factor it out.
+Write the desired speed $r$ at the top of a page. This is the reference. Write the actual speed $y$ beside it. Subtract actual from desired to get error $e$. A speed of 15 with a target of 18 gives $e=+3$ km/h.
 
-That gives $(1+PK)y=PKr$. Divide to find the fraction of the target you reach. The product $PK$ tells how strongly a small error travels around the loop.
+Our imaginary rider is a **proportional controller**. For every km/h of error the rider supplies $K$ units of effort. The command is $u=Ke$. The bike and road form the **plant**, the physical thing being controlled. At steady speed each effort unit gives $P$ km/h in this simplified model.
 
-## Why a small gap remains
+Check the sign. A fall in speed makes the error bigger. Effort rises and pushes speed back up. This is why we call it negative feedback. Reversing the speedometer sign would encourage the original mistake.
 
-With $K=4$ and $P=2$, the fraction is $8/9$. A target of 18 gives 16. Check the answer backwards. A gap of 2 produces effort 8 and speed 16.
+## Solve the circle by substitution
 
-At exactly 18 the controller would stop pedalling. This simple rule needs a gap to keep doing work. Try a larger gain and watch how close the bike gets. Delays can limit how far you can push that trick.
+When the bike settles, its speed is $y=Pu$. Replace effort with the rider's rule. The unknown speed now appears on both sides. That is fine. It is the same number in both places.
+
+$$
+y=PK(r-y)=PKr-PKy
+$$
+
+Add $PKy$ to both sides and collect the terms containing $y$.
+
+$$
+(1+PK)y=PKr
+$$
+
+Divide by $1+PK$ to get speed. To get the remaining error subtract that speed from the target. Put both pieces over the same denominator.
+
+$$
+e=r-\frac{PKr}{1+PK}=\frac{r}{1+PK}
+$$
+
+The product $PK$ is the loop gain. Its units cancel. Watch what happens if the speed ever equals the target exactly. Zero error would give zero effort. On a road with resistance, the bike would slow down again. This controller needs some error to keep pedalling.
+
+## How much speed does the hill cost?
+
+Set the rider's gain to 4 and the bike's gain to 2. The loop gain is 8. For a target of 18 the remaining gap is $18/9=2$ km/h. Speed is 16. Check the full trip. Two units of error give eight units of effort, which give 16 km/h.
+
+Now model the hill by reducing bike gain to 1. Keep the same target. Compare leaving effort fixed at eight with watching the speedometer.
+
+<table className="worked-values">
+  <caption>Settled readings on the exercise bike</caption>
+  <thead>
+    <tr><th scope="col">Run</th><th scope="col">Effort</th><th scope="col">Speed (km/h)</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Flat with feedback</th><td>8</td><td>16</td></tr>
+    <tr><th scope="row">Hill at fixed effort</th><td>8</td><td>8</td></tr>
+    <tr><th scope="row">Hill with feedback</th><td>14.4</td><td>14.4</td></tr>
+  </tbody>
+</table>
+
+On the hill, feedback gives $e=18/(1+4)=3.6$. Effort rises to $4(3.6)=14.4$. This recovers 6.4 km/h compared with fixed effort. The rider pays for the improvement with extra work.
+
+## Try to close the last kilometre per hour
+
+Return the bike gain to 2. Move the effort gain from 4 to 8. The bike takes time to gather speed, so look at the flat part of each trace. The new error is $18/17\approx1.06$ km/h. Doubling the effort gain has almost halved the gap.
+
+<details className="reasoning">
+  <summary>Why can a stronger rider still miss the target on a steep hill?</summary>
+
+At bike gain 1, holding 18 km/h requires 18 effort units. If the rider can supply only 12, the speed cannot exceed 12 in this model. The lab assumes unlimited effort and a simple lag. A real rider also reacts late, which can turn overcorrection into repeated surges.
+
+</details>

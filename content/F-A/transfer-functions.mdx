@@ -8,8 +8,8 @@ formula: "G(0) = Δy∞ / Δu"
 problem: "Two fans reach the same final speed. How can one get there much sooner?"
 intuition: "A stable linear plant has a repeatable ratio between settled changes."
 objectives: ["Calculate dC gain from output step and input step.","Use the model to answer “Which samples determine the DC gain?”"]
-note: "A static gain says little about delay or overshoot."
-field: "Repeat small steps both ways around the same operating point and compare the settled gain."
+note: "Two fans can give the same final change and still take different times to get there."
+field: "Make small equal changes up and down around one dial setting. Compare the speed change per click in both directions."
 prompt: "Double output step and hold input step fixed. Predict the new dC gain before moving the slider."
 tex: "G(s)=\\frac{Y(s)}{U(s)},\\qquad G(0)=\\frac{\\Delta y_\\infty}{\\Delta u}"
 bridges: "frequency.1 transforms.2"
@@ -17,20 +17,91 @@ challenge: {"q":"A pump goes from 7 to 16 L/min after its command rises from 2 t
 cards: [{"q":"Which samples determine the DC gain?","answer":"Settled changes from the baseline","distractor":"The first peak divided by the final output","why":"With zero initial conditions divide the transformed output by the transformed input, then take the zero-frequency limit for the static gain."},{"q":"Transfer functions — what would you look for in a test?","answer":"Repeat small steps both ways around the same operating point and compare the settled gain.","distractor":"Measure peak flow while the valve is still moving and divide by the absolute voltage.","why":"A static gain says little about delay or overshoot."}]
 ---
 
-## A change at the knob, a change at the fan
+## The fan that is already running
 
-Turn a desk fan up one click. The switch moves instantly. The blades take a while to catch up. There are two questions here. How much extra speed will one click buy, and how long will the change take?
+A greenhouse fan is running at 14 revolutions per second with the dial at 3. Turn the dial to 5. The fan takes a few seconds to settle at 22 revolutions per second. Your classmate divides 22 by 5 and predicts 4.4 extra revolutions per second for each new click. How would you test that prediction?
 
-A **transfer function** describes how a linear machine changes an input into an output. It assumes we start from rest or measure small changes from a settled condition.
+The fan has a minimum running speed. We need to measure the effect of **changing** the dial. Draw a new zero at the old setting and another at the old speed. The two-click input produces an eight-unit output change. That gives four per click.
 
-## Find the part that survives
+## Separate how far from how fast
 
-Capital $U$ and $Y$ are the transformed input and output. Their ratio depends on $s$, so it can describe fast changes as well as slow ones. At $s=0$ we ask about a constant input after a stable machine has settled. This is the DC gain.
+Call the change in dial setting $u$ and the change in fan speed $y$. Around our starting point assume each extra click adds the same torque. Each extra unit of speed also increases opposing drag. If the blades are still accelerating, some torque goes into changing their speed.
 
-A triangle $\Delta$ means final value minus starting value. A small infinity sign means we let the machine finish settling. Read the height difference between the two flat parts of the curve.
+Write $J$ for inertia, $b$ for drag per unit speed and $a$ for motor torque per click. Use consistent rotation units. The steady torques at the old setting already balance, leaving this rule for the changes.
 
-## Measure from the old speed
+$$
+J\dot y=au-by
+$$
 
-Suppose the dial goes from 3 to 5 and speed rises from 12 to 20. Divide the changes to get $(20-12)/(5-3)=4$ speed units per click. A permanent three-click increase should then give 12 extra units if the gain stays constant.
+Move the drag term to the left and divide everything by $b$. Call $J/b$ the time constant $\tau$, in seconds, and $a/b$ the gain $K$. A heavy blade increases the waiting time. The final balance depends on motor strength and drag.
 
-Stretch the lag in the graph. You can get two fans with the same final speed and very different waiting times. An early reading would underestimate the gain.
+$$
+\tau\dot y+y=Ku
+$$
+
+## Turn a motion rule into an input-output rule
+
+A **transfer function** is a rule for how an input produces an output. Here we assume a linear machine whose properties stay the same over time. Linear means doubling a small input doubles the response and responses to separate inputs add together.
+
+The Laplace transform writes $U(s)$ and $Y(s)$ for the two time signals. We start at the old steady speed, so the initial change is zero. That lets us replace $\dot y$ with $sY$. Factor out $Y$ and divide.
+
+$$
+\tau sY+Y=KU
+$$
+
+$$
+(1+\tau s)Y=KU
+$$
+
+$$
+G(s)=\frac{Y}{U}=\frac{K}{1+\tau s}
+$$
+
+<details className="reasoning">
+  <summary>Why does the time constant set the speed of the response?</summary>
+
+Hold the dial fixed and call the remaining gap $g=Ku-y$. From the motion rule $\dot y=g/\tau$. As the speed rises the gap drops by exactly the same amount, so $\dot g=-g/\tau$. This is the cooling rule again, with a decay rate of $1/\tau$. A larger time constant means a smaller fraction of the gap closes each second.
+
+</details>
+
+The denominator vanishes at $s=-1/\tau$. This is a **pole**. It tells us that the remaining gap fades like $e^{-t/\tau}$. For a stable system, setting $s=0$ gives the settled response per unit of constant input, called the DC gain.
+
+## When will the fan reach 20 revolutions per second?
+
+Use $K=4$ and $\tau=2$ seconds. A sudden two-click change is a **step**. It stays at its new value. The eventual speed change is $4\times2=8$. At first all eight units are missing. After two seconds only $8/e$ are missing.
+
+$$
+y(t)=8-8e^{-t/2}
+$$
+
+<table className="worked-values">
+  <caption>Two fans with the same eight-unit increase</caption>
+  <thead>
+    <tr><th scope="col">Time (s)</th><th scope="col">Change with 1 s lag</th><th scope="col">Change with 2 s lag</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>0</td><td>0</td></tr>
+    <tr><th scope="row">1</th><td>5.06</td><td>3.15</td></tr>
+    <tr><th scope="row">2</th><td>6.92</td><td>5.06</td></tr>
+    <tr><th scope="row">4</th><td>7.85</td><td>6.92</td></tr>
+  </tbody>
+</table>
+
+To reach 20 from 14 we need six extra units. This leaves two of the eight missing. Divide by eight to get the fraction left, then use the natural logarithm to undo the power.
+
+$$
+e^{-t/2}=\frac{2}{8},\qquad t=-2\ln(0.25)\approx2.77\,\mathrm{s}
+$$
+
+That fits the table. The slow fan crosses a change of six between two and four seconds. Add 14 back to any plotted change to get the actual reading.
+
+## Test the limit of the prediction
+
+In the lab keep the input step at 2 and the gain at 4. Increase lag from 1 to 3 seconds. The 63% time should triple while the final height stays at eight. Explain why by imagining the blades made thicker.
+
+<details className="reasoning">
+  <summary>A third click takes the actual fan from 22 to only 23. Did the calculator fail?</summary>
+
+Check for a speed limit or a change in drag. The new local gain is $(23-22)/(6-5)=1$ per click. A single linear model may be accurate only near the original operating speed. Repeat a small downward change too. A different result each way can reveal friction or looseness.
+
+</details>

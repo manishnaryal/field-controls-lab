@@ -8,8 +8,8 @@ formula: "T ≈ PM · π/(180ωc)"
 problem: "A steering correction arrives late. How much delay can turn a helpful push into one that makes the swing worse?"
 intuition: "A delay rotates the frequency response without changing its magnitude."
 objectives: ["Calculate delay margin (s) from phase margin (deg) and crossover (rad/s).","Use the model to answer “What does a pure delay change at a fixed frequency?”"]
-note: "Multiple crossovers can give a smaller margin than the one inspected."
-field: "Add delay in the Master Lab and compare the measured onset of oscillation with the estimate."
+note: "If the curve crosses the unit circle several times, another crossing may leave less room for delay."
+field: "Compare your estimate with a simulation that adds a fixed delay. Keep the gain unchanged while you investigate the effect of waiting."
 prompt: "Double phase margin (deg) and hold crossover (rad/s) fixed. Predict the new delay margin (s) before moving the slider."
 tex: "T_{\\rm margin}\\approx\\frac{\\mathrm{PM}\\,\\pi}{180\\,\\omega_c}"
 bridges: "frequency.3 frequency.4"
@@ -17,22 +17,73 @@ challenge: {"q":"Keep 45 degrees of phase margin and double the single crossover
 cards: [{"q":"What does a pure delay change at a fixed frequency?","answer":"Phase only","distractor":"Magnitude only","why":"At a single gain crossover, equate delay phase loss to the available phase margin in radians. A full Nyquist test also accounts for unstable open-loop poles and encirclements of minus one."},{"q":"Nyquist and stability margins — what would you look for in a test?","answer":"Add delay in the Master Lab and compare the measured onset of oscillation with the estimate.","distractor":"Compare the network average with the loop period and ignore phase at crossover.","why":"Multiple crossovers can give a smaller margin than the one inspected."}]
 ---
 
-## Can a correction arrive backwards?
+## A correction that keeps the wobble going
 
-Picture trying to steady a swing. If you push against its motion, you slow it. Wait half a swing and the same push now helps it go faster. A controller with enough delay can make this mistake over and over.
+Imagine balancing a broom upright by moving your hand under it. If you react too late, you may move left when the broom has already swung right. One bad correction can create an even larger mistake on the next swing.
 
-A **Nyquist plot** turns each test frequency into a point. Distance from the origin gives the loop gain. The angle gives the phase. As frequency changes, the point traces a path.
+Engineers imagine sending a tiny repeating wiggle once around the controller, motor and sensor. The combined response before the subtraction at the input is called the **loop response** $L$. Its size tells us how large the wiggle returns. Its angle tells us how far through a cycle it has shifted.
 
-## Find the dangerous point
+## Draw the danger point
 
-The mark at −1 means a gain of one and a half turn of phase. A correction can return as large as before with its effect reversed. For a loop with no unstable open-loop poles and no poles on the tracing contour, stability requires no net turns around −1 and no contact with it.
+Draw an arrow from the origin. Use the magnitude from a frequency test as its length and the phase as its angle. Turn through −180 degrees and an arrow of length one ends one step left of zero. This point is written $-1+0j$.
 
-On the unit circle the gain is one. The frequency there is the crossover $\omega_c$. How much extra rotation would take the point to −1? That angle is the phase margin. Gain margin asks instead how much we can scale the loop at a −180° crossing.
+Why does it matter? Negative feedback subtracts the returning signal. If the trip has already flipped a wave upside down, subtracting it flips it back. With exactly the original size it can repeat even after the command disappears.
 
-## Turn spare angle into spare time
+$$
+y=L(r-y),\qquad (1+L)y=Lr
+$$
 
-Suppose the crossover is 10 radians per second and the spare angle is 45°. Convert it into radians by multiplying by $\pi/180$. You have 0.785 radian, so an extra delay of $0.785/10=0.0785$ second uses it up.
+At $L=-1$ the factor multiplying the output vanishes. Trace the arrow tip as frequency changes. This is the Nyquist curve. For systems with real coefficients the negative-frequency side mirrors the positive side. It completes the path that we use for counting turns.
 
-Try tracing the lab’s curve in both halves of the plane. A close approach and a full turn are different observations. For several gain crossings, check every candidate before accepting a delay budget.
+## Count the turns, then measure room for delay
 
-The lab adds a twist. Its open loop already has one growing pole, so it needs one counterclockwise turn around −1 to cancel that count. Check the sign of the displayed closed-loop pole as the curve crosses the mark.
+Count unstable open-loop poles as $P$. Count clockwise trips around −1 as positive and counterclockwise trips as negative, giving $N$. With the usual Nyquist path the number of unstable closed-loop poles is $Z=P+N$. For stability we want zero and no poles on the boundary. A curve going through −1 needs separate attention.
+
+For a stable loop with a single ordinary gain crossover, find where the length is one. At that rate $\omega_c$ the angle left before reaching −180 degrees is the **phase margin**. At a phase of −135 degrees we have 45 degrees left.
+
+The **gain margin** asks a different question. At a −180 degree crossing suppose the length is 0.4. It takes a factor of $1/0.4=2.5$ to reach −1. Inspect all crossings if there are several.
+
+A pure delay $T$ adds $\omega_c T$ radians of lag. Convert degrees to radians before dividing. Half a turn is 180 degrees or $\pi$ radians. At a phase margin (PM) of 45 degrees and a crossover of 10 rad/s, set the added angle equal to the spare angle.
+
+$$
+10T=45\times\frac{\pi}{180}\approx0.785
+$$
+
+Divide both sides by 10. The wait is about 0.0785 seconds, or 79 milliseconds. That is a boundary estimate, so leave room for uncertainty.
+
+## Stabilize a machine that starts out unstable
+
+The lab uses a different example, $L=K/(s-1)$. Its pole at +1 means a small displacement grows on its own, like the leaning broom. We start with $P=1$. Check the turn count with ordinary algebra.
+
+$$
+1+\frac{K}{s-1}=0
+$$
+
+$$
+s-1+K=0,\qquad s=1-K
+$$
+
+<table className="worked-values">
+  <caption>Comparing a picture with the algebra</caption>
+  <thead>
+    <tr><th scope="col">Gain</th><th scope="col">Path around −1</th><th scope="col">Closed pole</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0.5</th><td>No turn</td><td>+0.5 grows</td></tr>
+    <tr><th scope="row">1</th><td>Touches −1</td><td>0 on boundary</td></tr>
+    <tr><th scope="row">1.5</th><td>One counterclockwise</td><td>−0.5 fades</td></tr>
+  </tbody>
+</table>
+
+At $K=1.5$ the count is $1+(-1)=0$. You can check three points. At zero frequency the arrow ends at −1.5. At rates of −1 and +1 rad/s it ends at $-0.75+0.75j$ and $-0.75-0.75j$. Following them in order takes you down the left side of the circle.
+
+## Test an easy rule that sometimes fails
+
+Move gain from 0.5 to 1.5. Watch the distance to −1 shrink to zero and grow again. Both end settings are equally close to the danger point. Compare the sign of the closed pole at each end.
+
+<details className="reasoning">
+  <summary>Why would simply avoiding every turn around −1 fail here?</summary>
+
+One open-loop pole already grows. With no turn, $Z=1+0=1$ and the closed loop still grows. It takes a counterclockwise turn to give $Z=0$. Always record the number of unstable starting poles before interpreting a Nyquist picture.
+
+</details>

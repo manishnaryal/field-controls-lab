@@ -8,8 +8,8 @@ formula: "eₖ₊₁ = (A − LC)eₖ"
 problem: "A speed estimate starts with the wrong value. How fast does an observer forget it?"
 intuition: "An observer simulates the plant then uses the mismatch between measured and predicted output."
 objectives: ["Calculate estimator error pole from scalar plant pole and observer gain.","Use the model to answer “When does the sampled error converge?”"]
-note: "Large gains can inject measurement noise."
-field: "Start two estimators at different speeds and compare their difference over time."
+note: "Fast correction also passes more of the sensor noise into the estimate."
+field: "Start two copies of the observer with different speed guesses. Feed them identical readings and measure how quickly their guesses come together."
 prompt: "Double scalar plant pole and hold observer gain fixed. Predict the new estimator error pole before moving the slider."
 tex: "\\hat x_{k+1}=A\\hat x_k+Bu_k+L(y_k-C\\hat x_k),\\qquad e_{k+1}=(A-LC)e_k"
 bridges: "states.4 digital-feedback.2"
@@ -17,20 +17,72 @@ challenge: {"q":"With an error multiplier of −0.25, what happens to a starting
 cards: [{"q":"When does the sampled error converge?","answer":"When the error pole has magnitude below one","distractor":"When the pole exceeds one","why":"Subtract its update from the plant update. With unit measurement gain the scalar error multiplies by the plant pole minus the observer gain."},{"q":"Luenberger observers — what would you look for in a test?","answer":"Start two estimators at different speeds and compare their difference over time.","distractor":"Only test a perfectly initialized observer at rest.","why":"Large gains can inject measurement noise."}]
 ---
 
-## Guess, compare, correct
+## Teach a speed estimate to correct itself
 
-A friend walks behind a fence. You see them only through gaps. Between gaps you predict where they should be. At the next gap, the difference between your guess and what you see helps you correct the next prediction.
+A small motor drives a conveyor. The speed sensor reports a value every tenth of a second. Between readings a computer predicts speed from motor effort and drag. Somebody starts the prediction at 12 rad/s when the shaft is actually turning at 20. Must that eight-unit mistake stay forever?
 
-An **observer** is a second copy of the machine inside a computer. It receives the same commands. A hat marks its guess. A model alone would keep any mistakes that the motion fails to erase.
+An **observer** is a model that also listens to measurements. It predicts what the instrument should read, compares that with what arrived and uses the mismatch to improve its next prediction. A Luenberger observer uses a chosen correction gain for that job.
 
-## How strongly should the guess change?
+## Follow a single tick in the right order
 
-The table $C$ turns a guessed state into a predicted sensor reading. Subtract that from the actual reading $y$. The gain $L$ turns the surprise into a correction.
+Use $x_k$ for actual speed and $\hat x_k$ for estimated speed. The hat marks a guess. Our simple machine keeps a fraction $A$ of its old speed each tick. The command $u_k$ adds $Bu_k$ speed. A sensor with scale $C$ reports $y_k=Cx_k$ in the ideal case.
 
-Subtract the observer equation from the machine equation. Both received the same input, so those terms cancel. With an exact model and no noise, the remaining error gets multiplied by $A-LC$ at each tick.
+First predict the reading $C\hat x_k$ from the **current** guess. The surprise, also called the innovation, is what arrived minus what you predicted.
 
-## Watch an eight-unit mistake shrink
+$$
+d_k=y_k-C\hat x_k
+$$
 
-In one dimension let $A=0.9$, $C=1$ and $L=0.4$. The multiplier is 0.5. An error of 8 becomes 4, then 2, then 1.
+Next form the model's prediction $A\hat x_k+Bu_k$ and add $Ld_k$. The gain $L$ converts sensor units into the needed correction. We are using the current reading to correct the prediction for the next tick. Keeping those two times straight prevents a common programming error.
 
-Raise the gain past 0.9. Now the multiplier is negative and the estimate switches sides. It can still settle if the multiplier’s size is below one. A large correction also passes more measurement noise into the guess.
+## Find the rule for the mistake itself
+
+Define estimation error as $e_k=x_k-\hat x_k$. With a perfect sensor and matching model, the surprise is $C(x_k-\hat x_k)=Ce_k$. Write down both next values.
+
+$$
+x_{k+1}=Ax_k+Bu_k
+$$
+
+$$
+\hat x_{k+1}=A\hat x_k+Bu_k+LCe_k
+$$
+
+Subtract the second equation from the first. Both use the same command, so those two contributions disappear. The first terms give $Ae_k$. The correction is subtracted because it has already helped the estimate.
+
+$$
+e_{k+1}=Ae_k-LCe_k
+$$
+
+Factor out the old error. In this one-number example $A-LC$ is the **error pole**. If its size is below one the mistake fades. For a cart with several states, the same letters can stand for tables of numbers. We need each independent error pattern to fade.
+
+## Catch up with a moving shaft
+
+Choose $A=0.9$, $C=1$, $L=0.4$ and no added drive during this short test. Actual speed starts at 20. Estimated speed starts at 12. The first predicted sensor reading is 12, so the surprise is $20-12=8$.
+
+The uncorrected next guess is $0.9(12)=10.8$. Add $0.4(8)=3.2$ to get 14. Meanwhile actual speed has dropped to $0.9(20)=18$. The error is now four.
+
+<table className="worked-values">
+  <caption>Coasting motor with correction on each tick</caption>
+  <thead>
+    <tr><th scope="col">Tick</th><th scope="col">Actual speed</th><th scope="col">Estimated speed</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>20</td><td>12</td></tr>
+    <tr><th scope="row">1</th><td>18</td><td>14</td></tr>
+    <tr><th scope="row">2</th><td>16.2</td><td>14.2</td></tr>
+    <tr><th scope="row">3</th><td>14.58</td><td>13.58</td></tr>
+  </tbody>
+</table>
+
+Subtract the last two columns. The errors 8, 4, 2 and 1 match repeated multiplication by $0.9-0.4=0.5$. Without correction the initial mistake would still be $8(0.9)^3=5.832$ after three ticks.
+
+## Make the estimate cross the truth
+
+In the lab keep the plant multiplier at 0.9. Set correction gain to 0.9, then 1.2. At 1.2 the error multiplier is −0.3. The first two errors after starting should be −2.4 and +0.72. Alternating signs can go along with shrinking size.
+
+<details className="reasoning">
+  <summary>Is a gain of 0.9 always perfect because it removes the first error in this model?</summary>
+
+Suppose the estimate is already right but the sensor reads two units too high. The observer adds $0.9(2)=1.8$ units to an otherwise correct prediction. Larger gains pass more sensor noise into the estimate. A realistic design balances recovery from mistakes against this extra motion.
+
+</details>

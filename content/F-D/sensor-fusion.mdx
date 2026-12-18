@@ -8,8 +8,8 @@ formula: "P = (1/Pw + 1/Pg)⁻¹"
 problem: "The wheels say 10 metres and GPS says 15. Which reading deserves more weight?"
 intuition: "Independent measurements of the same quantity add information."
 objectives: ["Calculate fused variance from wheel variance and gPS variance.","Use the model to answer “Why can correlated measurements make a fused estimate overconfident?”"]
-note: "Align coordinate frames and timestamps before combining observations."
-field: "Inject wheel slip and inspect innovation bias during the next good GPS fix."
+note: "Check the starting mark, direction and times before combining two positions."
+field: "Simulate a slipping wheel. At the next GPS reading, check whether the position estimates still agree as closely as their stated uncertainties suggest."
 prompt: "Double wheel variance and hold gPS variance fixed. Predict the new fused variance before moving the slider."
 tex: "P=\\left(\\frac1{P_w}+\\frac1{P_g}\\right)^{-1},\\qquad \\hat x=P\\left(\\frac{x_w}{P_w}+\\frac{x_g}{P_g}\\right)"
 bridges: "belief.3 tracking.4"
@@ -17,20 +17,70 @@ challenge: {"q":"Two independent unbiased sensors each have variance 8. What is 
 cards: [{"q":"Why can correlated measurements make a fused estimate overconfident?","answer":"Shared information can be counted twice","distractor":"Correlation removes all information","why":"Express information as inverse variance, sum the two contributions and invert the result."},{"q":"Sensor fusion — what would you look for in a test?","answer":"Inject wheel slip and inspect innovation bias during the next good GPS fix.","distractor":"Treat time-shifted estimates from one sensor as independent simultaneous measurements.","why":"Align coordinate frames and timestamps before combining observations."}]
 ---
 
-## One path, two measuring tools
+## Two measuring tools disagree by five metres
 
-A robot counts wheel turns to estimate distance. It also gets a position from satellites. Wheels can slip. Satellite readings can wander near buildings. Both measurements can be useful even when neither lands exactly on the path.
+A robot rolls down a straight path. Counting wheel turns puts it 10 m from the start. A GPS fix puts it at 15 m. You have to decide whether it has reached a marker at 13 m. Taking an ordinary average gives 12.5 m. Is each instrument equally reliable?
 
-First put both readings in the same units, coordinate system and time. Averaging an old location with the current one can make a moving robot look slow.
+A wheel encoder counts rotation. Multiply the number of turns by the wheel circumference to estimate travel. If the wheel spins on loose gravel, some turns produce little travel. GPS measures a position independently of wheel rotation, but nearby buildings can reflect its signals. The better source can change along the route.
 
-## Give sharper readings more votes
+## Check whether the two numbers belong together
 
-Imagine each source voting for a position. Its vote is stronger when its variance is small. The reciprocal of variance is called precision. For independent unbiased measurements of one quantity, add their precisions, then take the reciprocal to get the fused variance.
+Make the two estimates describe the same thing. Use the same starting mark, direction and units. Convert a GPS location to position along the path. Compare the time stamps. A robot travelling at 5 m/s moves five metres in one second. A one-second time mismatch could explain the entire disagreement.
 
-Multiply each reading by its precision, add the results and divide by the total precision. This puts the estimate between the readings, closer to the more precise one.
+Suppose the times and coordinates agree. Repeated tests give wheel error variance $P_w=4$ m² and GPS error variance $P_g=6$ m². Assume for this exercise that both sources are unbiased and their errors are independent.
 
-## Check the result two ways
+A small variance means readings cluster tightly. Its reciprocal, called **precision**, is large. If one source has twice the precision of another, give it twice the weight in the combined estimate.
 
-Let the wheel estimate be 10 with variance 4 and satellite estimate 15 with variance 6. The wheel gets $6/10$ of the weight. Position becomes $0.6\times10+0.4\times15=12$. Variance becomes $24/10=2.4$.
+## Turn precision into shares that add to one
 
-Notice that the variance is smaller than either original one. Copying the same reading twice would appear to do that too, but the copies share every mistake. The independence assumption matters.
+Call the wheel reading $x_w$ and GPS reading $x_g$. Start with precision scores $1/P_w$ and $1/P_g$. Divide each score by their total. This keeps their ratio and makes the weights add to one.
+
+$$
+w_w=\frac{1/P_w}{1/P_w+1/P_g}
+$$
+
+Multiply top and bottom by $P_wP_g$ to clear the small fractions. The other source's variance appears on top, which can look backwards until you check a limiting case.
+
+$$
+w_w=\frac{P_g}{P_w+P_g},\qquad w_g=\frac{P_w}{P_w+P_g}
+$$
+
+If GPS becomes very noisy, the first fraction approaches one and the wheel gets almost all the weight. With independent errors the combined variance is $w_w^2P_w+w_g^2P_g$. Substituting these weights simplifies it to the reciprocal of total precision. This is the same calculation as a scalar Kalman correction with the wheel as the prediction.
+
+## Decide where the robot probably is
+
+The wheel gets $6/(4+6)=0.6$ of the weight. GPS gets $4/10=0.4$. Calculate the fused position and then check it by starting at 10 and travelling 40% of the five-metre gap.
+
+$$
+\hat x=0.6(10)+0.4(15)=12\,\mathrm m
+$$
+
+$$
+P=0.6^2(4)+0.4^2(6)=2.4\,\mathrm{m^2}
+$$
+
+<table className="worked-values">
+  <caption>Keep GPS variance at 6 and change wheel confidence</caption>
+  <thead>
+    <tr><th scope="col">Wheel variance (m²)</th><th scope="col">Wheel weight</th><th scope="col">Fused position</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">2</th><td>0.75</td><td>11.25 m</td></tr>
+    <tr><th scope="row">4</th><td>0.60</td><td>12 m</td></tr>
+    <tr><th scope="row">6</th><td>0.50</td><td>12.5 m</td></tr>
+    <tr><th scope="row">12</th><td>0.33</td><td>13.33 m</td></tr>
+  </tbody>
+</table>
+
+The original estimate sits one metre short of the marker. Its standard deviation is $\sqrt{2.4}=1.55$ m. A one-metre difference is small compared with that uncertainty. Get another observation before claiming the robot has definitely crossed.
+
+## Try to fool the fusion rule
+
+In the lab lower wheel variance and watch the combined peak move left and narrow. The area under each bell curve stays one. A narrower curve must be taller. Now imagine the wheel starts slipping but the program continues reporting a tiny variance. The confident estimate can be wrong.
+
+<details className="reasoning">
+  <summary>Would copying the GPS reading into a second channel give twice the information?</summary>
+
+No. Both copies have the very same error. Treating them as independent would falsely halve the reported variance. Check whether instruments share data, timing errors or calibration. When errors move together, their correlation belongs in the uncertainty calculation.
+
+</details>

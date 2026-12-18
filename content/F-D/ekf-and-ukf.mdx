@@ -8,8 +8,8 @@ formula: "E[x²] = μ² + σ²"
 problem: "A sensor squares a distance. Does squaring the average distance give the average reading?"
 intuition: "A curved transformation bends the uncertainty cloud as well as moving its center."
 objectives: ["Calculate mean squared range (m²) from mean range (m) and variance (m²).","Use the model to answer “Which method propagates weighted sigma points?”"]
-note: "Sigma points approximate a distribution. They do not guarantee accuracy for arbitrary nonlinearities."
-field: "Compare both estimators at increasing uncertainty and measure bias after the transform."
+note: "A few well-chosen test points can capture a bend in a curve. Check the result when the uncertainty grows."
+field: "Keep the mean fixed and widen the spread. Compare the reading predicted by the tangent with the weighted average of the three points."
 prompt: "Double mean range (m) and hold variance (m²) fixed. Predict the new mean squared range (m²) before moving the slider."
 tex: "\\mathbb E[x^2]=\\mu^2+\\sigma^2"
 bridges: "nonlinear.2 nonlinear.3"
@@ -17,20 +17,65 @@ challenge: {"q":"A quantity has mean 5 and variance 4. What is the mean of its s
 cards: [{"q":"Which method propagates weighted sigma points?","answer":"UKF","distractor":"First-order EKF","why":"Expand the square about the mean. The cross term averages to zero but the variance remains, which a first-order linearization can miss."},{"q":"EKF and UKF — what would you look for in a test?","answer":"Compare both estimators at increasing uncertainty and measure bias after the transform.","distractor":"Compare the mean values only at zero uncertainty.","why":"Sigma points approximate a distribution. They do not guarantee accuracy for arbitrary nonlinearities."}]
 ---
 
-## A curved rule can move the average
+## Two guesses go through a curved rule
 
-Two equally likely distances are 2 and 4 metres. Their average is 3. Now imagine a sensor whose output is the square of distance. If you square the average you get 9. If you average the two possible outputs you get $(4+16)/2=10$.
+A rover uses a beacon to help locate itself on a straight test track. Imagine the instrument reports the square of the distance to the beacon. Two equally likely locations are 2 m and 4 m away. Their average distance is 3 m.
 
-Draw the curve and join the two points with a straight line. Halfway across, the line sits above the curve. The vertical gap is our missing unit.
+Square the average and you get 9 m². Instead work out the two readings and then average them. You get $(4+16)/2=10$ m². Both calculations are correct. They answer different questions. To predict the average sensor reading we need the second one.
 
-## Two ways to handle a bend
+The difference matters whenever a filter takes an uncertain position through a curved relationship. Examples include estimating distance from two coordinates or turning an angle into a horizontal position.
 
-The extended Kalman filter, or **EKF**, draws a tangent near the current guess. It uses the slope to estimate how small changes pass through the sensor. This is handy when uncertainty covers a nearly straight patch.
+## Locate the missing square
 
-The unscented Kalman filter, or **UKF**, picks a few carefully spaced guesses called sigma points. It sends them through the actual curve and combines their outputs with weights. This can capture a bend that a single tangent misses.
+Let $\mu$ (mu) be the average position and $d$ be the deviation of one possible position from that average. Then $x=\mu+d$. Expand the square just as you would in algebra class.
 
-## Find the missing piece
+$$
+x^2=(\mu+d)^2=\mu^2+2\mu d+d^2
+$$
 
-For squaring, the mean output equals the square of the mean plus the variance. Here $\mu=3$ and the two distances each sit one metre from the mean. Their variance is one. The answer is $9+1=10$.
+Average each term. The first is constant. Deviations average to zero, so the middle term vanishes. The final term is the average squared deviation, which is the variance $\sigma^2$. It survives.
 
-Increase the spread and compare the predicted means. A UKF can match this quadratic mean exactly with suitable points, but a few points cannot represent every possible distribution.
+For positions 2 and 4 the deviations from 3 are −1 and +1. Both squared deviations are one. The missing square is exactly $1$ m². The symbol $\mathbb E$ stands for the average you expect across repeated trials.
+
+## Compare a straight line with a few carefully chosen points
+
+An **extended Kalman filter** (EKF) uses a straight-line approximation near the current estimate. On the curve $x^2$ the slope at $\mu$ is $2\mu$. You can see this in the expansion above. Keep the constant and the term proportional to $d$. Drop $d^2$.
+
+$$
+h_{\rm line}(x)=\mu^2+2\mu(x-\mu)
+$$
+
+This tangent touches the curve at the centre. Farther away the missing square grows. The predicted mean is $\mu^2$ and the predicted variance is $(2\mu)^2\sigma^2$ because the line scales deviations by $2\mu$.
+
+An **unscented Kalman filter** (UKF) sends selected positions, called sigma points, through the actual curve and combines their outputs with weights. The lab uses one three-point rule for a bell-shaped, or Gaussian, starting distribution. This demonstrates the prediction of a reading, one step within these filters.
+
+## Pass three points through the sensor
+
+Set mean to 1 and standard deviation to 1. The centre point gets weight $4/6$. The outer points sit $\sqrt3$ standard deviations either side and get $1/6$ each. Their weights add to one. Their weighted squared distances from the centre add to one too, matching the input variance.
+
+<table className="worked-values">
+  <caption>Squaring the three positions before averaging</caption>
+  <thead>
+    <tr><th scope="col">Position (m)</th><th scope="col">Weight</th><th scope="col">Reading (m²)</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">1</th><td>4/6</td><td>1</td></tr>
+    <tr><th scope="row">1 − √3</th><td>1/6</td><td>0.536</td></tr>
+    <tr><th scope="row">1 + √3</th><td>1/6</td><td>7.464</td></tr>
+  </tbody>
+</table>
+
+Multiply each reading by its weight. The total is $(4+0.536+7.464)/6=2$ m². The tangent predicts only 1 m². The exact mean rule agrees with the three points because $1^2+1^2=2$.
+
+For variance, subtract two from each reading, square the results and take the same weighted average. You get 6 in squared reading units. The tangent predicts $4(1)^2(1)^2=4$. The particular three-point rule is exact for these two quantities with this Gaussian input and square law. Other curved rules can still cause errors.
+
+## Move the centre to the bottom of the curve
+
+Set the prior mean to zero and keep the spread at one. The tangent is horizontal. Its predicted mean and variance both vanish, even though many possible positions give positive readings. Watch the horizontal mean line stay above the bottom of the curve.
+
+<details className="reasoning">
+  <summary>If a perfect sensor reports four square metres, can either filter tell which side of the beacon the rover is on?</summary>
+
+Both +2 m and −2 m give four. With equal evidence for either side the sensor alone cannot choose. A second beacon, a direction measurement or a reliable previous position can help. Getting the average right does not remove this ambiguity.
+
+</details>

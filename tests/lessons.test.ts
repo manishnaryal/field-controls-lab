@@ -22,16 +22,13 @@ test("Each lesson teaches a specific example, has distinct checks and links to t
     "f-a-5",
     "f-a-6",
     "f-a-7",
-    "f-c-6",
-    "f-d-4",
-    "f-d-5",
     "at-a-6",
     "at-b-2",
     "at-d-2",
   ]);
   for (const l of all) {
     const parts = lessonParts(l.body);
-    assert.equal(parts.length, 3, l.id);
+    assert.equal(parts.length, l.module.startsWith("F-") ? 5 : 3, l.id);
     assert.ok(
       parts.every((p) => p.source.split(/\s+/).length >= 38 && p.title),
       l.id,
@@ -65,7 +62,10 @@ test("Each lesson teaches a specific example, has distinct checks and links to t
       l.tex,
       equation(m, m.av, m.bv),
       equation(m, m.av * 2, m.bv),
-      ...Array.from(l.body.matchAll(/\$([^$]+)\$/g), (match) => match[1]),
+      ...Array.from(
+        l.body.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$\n]+)\$/g),
+        (match) => match[1] || match[2],
+      ),
     ]) {
       assert.match(
         katex.renderToString(tex, { throwOnError: true, strict: "error" }),
@@ -154,4 +154,100 @@ test("Bode magnitude and phase at the corner, resonance, gain and pure delay", (
       assert.equal(changed.ratio, base.ratio * 2);
       assert.ok(Math.abs(changed.phase - base.phase + 0.01 * w) < 1e-9);
     }
+});
+
+test("Foundations teaches a worked calculation, a labelled table and a new question with reasoning in each lesson", () => {
+  const prompts = new Set<string>();
+  const track = lessons().filter((l) => l.module.startsWith("F-"));
+  assert.equal(track.length, 31);
+  for (const l of track) {
+    const [, , math, example, reflection] = lessonParts(l.body);
+    assert.match(math.source, /\$\$\n[^$]+\n\$\$/, l.id);
+    assert.match(example.source, /<caption>.+<\/caption>/, l.id);
+    assert.ok((example.source.match(/scope="row"/g) ?? []).length >= 2, l.id);
+    const question = reflection.source.match(
+      /<summary>(.+\?)<\/summary>\s+([\s\S]+)<\/details>/,
+    );
+    assert.ok(question && question[2].trim().split(/\s+/).length >= 25, l.id);
+    prompts.add(question[1]);
+  }
+  assert.equal(prompts.size, track.length);
+});
+
+test("The roller, fan, camera, cart and PID worked values agree with the plotted machines", () => {
+  const run = (name: string, ...args: number[]) =>
+    lessonLabs[name].run(...args).plots[0].lines;
+  const roller = run("f-a-1", 6, 2, 1)[0];
+  assert.equal(roller[(roller.length - 1) / 6].toFixed(2), "2.36");
+  const fans = run("f-a-3", 2, 4, 2);
+  assert.deepEqual(
+    fans.slice(0, 2).map((y) => y[(y.length - 1) / 6].toFixed(2)),
+    ["5.06", "6.92"],
+  );
+  const camera = run("f-b-2", 4, 5);
+  assert.deepEqual(
+    camera.map((y) => Math.round(y.at(-1)!)),
+    [1, -4],
+  );
+  const cart = run("f-b-5", 3, 0.5, 1);
+  assert.deepEqual(
+    cart.map((y) => y[(y.length - 1) / 2]),
+    [3, 1.75, -1, 3.75],
+  );
+  const hold = run("f-c-4", 20, 150);
+  assert.equal(hold[0][1].toFixed(4), "0.0498");
+  assert.deepEqual(
+    hold[1].slice(1, 4).map((v) => v.toFixed(3)),
+    ["-0.200", "0.040", "-0.008"],
+  );
+  assert.deepEqual(
+    run("f-d-1", 2, 3, 0.5).map((y) => y.at(-1)),
+    [3.5, 0.5],
+  );
+});
+test("Sampled control crosses the slow clock stability limit between gain 2.1 and 2.2", () => {
+  const lab = lessonLabs["f-c-6"];
+  for (const k of [2.1, 2.2, 4]) {
+    const out = lab.run(k);
+    const first = out.plots[0].lines[0];
+    assert.equal(first[99], 0);
+    assert.equal(first[100], k * (1 - Math.exp(-1)));
+    assert.equal(Math.abs(+out.metrics[0][1]) < 1, k === 2.1);
+    assert.ok(out.metrics.slice(1).every(([, v]) => Math.abs(+v) < 1));
+    assert.ok(Math.abs(out.plots[0].lines[1].at(-1)! - k / (1 + k)) < 1e-9);
+  }
+});
+test("Kalman variance and weight examples use a consistent first sample and fixed observations", () => {
+  const track = lessonLabs["f-d-4"];
+  const run = track.run(4, 1, 0.4);
+  assert.deepEqual(
+    run.metrics.map(([, s]) => +s),
+    [0.8, 14, 0.8, 1.2],
+  );
+  assert.deepEqual(
+    track
+      .run(1, 4, 0.4)
+      .metrics.slice(0, 2)
+      .map(([, s]) => +s),
+    [0.2, 11],
+  );
+  assert.equal(track.run(4, 1, 1).plots[0].lines[0][0], 14);
+  const [a, b] = run.plots[1].lines;
+  assert.ok(a.every((w, i) => w + b[i] === 1));
+  const tune = lessonLabs["f-d-5"];
+  const low = tune.run(2, 4),
+    high = tune.run(2, 9);
+  assert.deepEqual(low.plots[0].lines.slice(1), high.plots[0].lines.slice(1));
+  assert.deepEqual(
+    low.metrics.map(([, s]) => +s),
+    [0.429, 0.386, 3.017],
+  );
+  assert.deepEqual(
+    high.metrics.map(([, s]) => +s),
+    [0.25, 0.262, 3.518],
+  );
+  assert.deepEqual(
+    lessonLabs["f-d-7"].run(4, 6).metrics.map(([, s]) => +s),
+    [0.6, 12, 2.4],
+  );
 });

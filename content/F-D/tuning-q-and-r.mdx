@@ -8,8 +8,8 @@ formula: "P⁻ = 1 + Q,   K = P⁻/(P⁻ + R)"
 problem: "A tracker smooths away tiny shakes but misses a real turn. How can we help it tell the difference?"
 intuition: "Process uncertainty lets a model admit unpredicted movement, while sensor uncertainty discounts measurements."
 objectives: ["Calculate gain after one prediction from process variance Q and sensor variance R.","Use the model to answer “What tends to make this estimate follow measurements faster?”"]
-note: "A smooth result can still be biased or late."
-field: "Compare innovation variance and residual autocorrelation on both steady and accelerating segments."
+note: "Even a smooth estimate can be late or consistently off to one side."
+field: "Compare the surprises when parked and when accelerating. Runs of errors in the same direction can reveal a weakness in the prediction."
 prompt: "Start with small Q and large R, then increase Q. Compare the lag after each jump against the ripple on the flat segments."
 tex: "P^-=P^++Q,\\qquad K=\\frac{P^-}{P^-+R}"
 bridges: "tracking.3 regulator.1"
@@ -17,20 +17,62 @@ challenge: {"q":"A tracker barely follows real turns. The sensor quality is unch
 cards: [{"q":"What tends to make this estimate follow measurements faster?","answer":"Increasing Q relative to R","distractor":"Increasing R alone","why":"Starting from unit variance in a random walk, add process variance before computing the measurement weight."},{"q":"Tuning Q and R — what would you look for in a test?","answer":"Compare innovation variance and residual autocorrelation on both steady and accelerating segments.","distractor":"Adjust both covariances until the estimate visually matches one noisy sample.","why":"A smooth result can still be biased or late."}]
 ---
 
-## Is the cart turning or is the camera shaking?
+## Is the camera shaking or did the cart move?
 
-A dot jumps sideways in a video. It could be a real turn or a shaky camera. A tracker needs a way to say how often each kind of surprise is expected.
+A camera watches a cart parked at the two-metre mark. Its readings wander slightly. A smooth estimate looks good. At sample 35 someone moves the cart to seven metres. Now the same smooth tracker takes several frames to catch up.
 
-The letter $Q$ describes uncertainty added by motion the model misses. The letter $R$ describes scatter in the measurement. Both use squared units in this one-position model.
+Both parts of the recording matter. If you judge only the parked section, a tracker that ignores every new reading could win. If you judge only the jump, a tracker that accepts every noisy reading might look brilliant. We need a way to check both behaviours on the same test.
 
-## Watch the guess get wider and narrower
+## Separate two reasons for uncertainty
 
-Imagine drawing a fuzzy band around the prediction. Between readings, unknown motion widens the band. A useful observation narrows it again. For a position that would otherwise stay still, prediction adds $Q$ to the previous variance.
+Our simple tracker predicts that the next position equals the current one. Any unmodelled motion makes that prediction less certain. **Process variance** $Q$ is the uncertainty added per tick by the motion we did not predict. A cart that turns or accelerates unexpectedly can need a larger allowance.
 
-A larger $Q$ invites a stronger response to the next reading. A larger $R$ asks the tracker to rely more on its prediction. Neither one corrects a sensor that always reads two metres high.
+**Measurement variance** $R$ describes the scatter of a single sensor reading around the true position. To estimate it, hold the cart still at a known mark. Record many readings under similar conditions and check the average error first.
 
-## Try both changes separately
+For example, equally likely errors of −2 m and +2 m have mean zero and average square $(4+4)/2=4$ m². If every reading is two metres high, the sensor has a bias. Making $R$ larger can soften its effect, but calibration or a model of the bias is needed to remove it.
 
-Begin with variance 1. Add process variance 2 to get 3. With sensor variance 4, the gain is $3/(3+4)\approx0.43$. Change only the sensor variance to 9 and the gain drops to $3/12=0.25$.
+## Watch the uncertainty grow and shrink
 
-Look at a flat part and a sudden change on the plot. Count unwanted wiggles during the flat part and the ticks spent catching up after the change. Both observations matter when tuning.
+Call the variance after the previous correction $P^+$. Suppose the new motion error is independent of the old estimation error. With a model that carries position forward unchanged, their variances add. Before the next reading we have $P^-=P^++Q$.
+
+Take the new gain, correct the predicted position and reduce the uncertainty. The superscripts label before and after a reading, so the new $P^+$ belongs to the next round.
+
+$$
+\hat x^+=\hat x^-+K(z-\hat x^-)
+$$
+
+$$
+P^+=(1-K)P^-
+$$
+
+Increasing $Q$ raises the prediction variance. That raises the fraction of the surprise used for correction. Increasing $R$ makes the denominator of the gain larger while the numerator stays fixed for that prediction. Less of the surprise gets through.
+
+## Compare two tunings on identical readings
+
+Start with previous variance 1 m² and add $Q=2$ m². The first prediction has variance three. With $R=4$ m² the first gain is $3/(3+4)=0.429$. With $R=9$ m² the first gain falls to $3/12=0.25$.
+
+Suppose the prediction were two metres and the next reading seven. The two settings would accept about $0.429(5)=2.14$ m and $0.25(5)=1.25$ m of the same surprise. This is a single-step illustration. In the repeated lab run the gain updates each time.
+
+<table className="worked-values">
+  <caption>Measured errors on the lab recording with Q set to 2</caption>
+  <thead>
+    <tr><th scope="col">Assumed R (m²)</th><th scope="col">Mean absolute error before jump</th><th scope="col">Error size at jump</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">4</th><td>0.386 m</td><td>3.017 m</td></tr>
+    <tr><th scope="row">9</th><td>0.262 m</td><td>3.518 m</td></tr>
+  </tbody>
+</table>
+
+The first score averages the size of the errors from samples 15 through 34. The second uses sample 35 alone. Raising $R$ improves the parked score while increasing the miss at the move. You could also count the frames until the estimate returns within half a metre.
+
+## Look for a pattern in the surprises
+
+Leave $R$ at 4 and move $Q$ from 2 down to 0.02. Compare the quiet part and both jumps. The sensor recording stays fixed. Only the tracker's assumptions change. For a moving cart also inspect the surprise, measured position minus predicted position.
+
+<details className="reasoning">
+  <summary>What does a long run of positive surprises during every acceleration suggest?</summary>
+
+The prediction may be falling behind in a systematic way. Check the time stamps and sensor calibration. Try modelling velocity as well as position. Increasing Q can make the tracker react sooner, but a model that predicts the motion can reduce the repeated error at its source.
+
+</details>

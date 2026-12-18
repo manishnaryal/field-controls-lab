@@ -228,79 +228,6 @@ function Extra({ id }: { id: string }) {
       </>
     );
   }
-  if (id === "f-d-4" || id === "f-d-5") {
-    let x = 0,
-      p = 1;
-    const truth = Array.from({ length: 101 }, (_, i) =>
-        i < 35 ? 2 : i < 70 ? 7 : 4,
-      ),
-      z = truth.map((v, i) => v + 1.6 * Math.sin(2.33 * i) + 0.5 * Math.cos(i));
-    const estimate = z.map((v) => {
-      p += a / 10;
-      const k = p / (p + b);
-      x += k * (v - x);
-      p *= 1 - k;
-      return x;
-    });
-    return (
-      <>
-        <Plot
-          lines={[estimate, z, truth]}
-          names={["Kalman estimate", "Observation", "Truth"]}
-          axis="Sample"
-          end={100}
-        />
-        <div className="controls">
-          <Slider
-            name="Process variance Q"
-            min={0.01}
-            step={0.01}
-            max={2}
-            v={a / 10}
-            set={(n) => A(n * 10)}
-          />
-          <Slider
-            name="Sensor variance R"
-            min={0.1}
-            max={10}
-            step={0.1}
-            v={b}
-            set={B}
-          />
-        </div>
-      </>
-    );
-  }
-  if (id === "f-c-6") {
-    return (
-      <>
-        <Plot
-          lines={[10, 100, 1000].map((n) => {
-            let x = 0;
-            return Array.from({ length: 1001 }, (_, i) => {
-              if (i > 0 && i % (1000 / n) === 0)
-                x =
-                  Math.exp(-10 / n) * x + (1 - Math.exp(-10 / n)) * a * (1 - x);
-              return x;
-            });
-          })}
-          names={["10 Hz", "100 Hz", "1000 Hz"]}
-        />
-        <Slider
-          name="Feedback gain"
-          min={0.5}
-          max={4}
-          v={a}
-          step={0.1}
-          set={A}
-        />
-        <p>
-          Held P command on a 0.1 s lag. The staircase shows the sampled output.
-          At high gain the 10 Hz loop can diverge.
-        </p>
-      </>
-    );
-  }
   if (id === "at-a-6") {
     const line = plan(rate / 10, b);
     return (
@@ -334,12 +261,6 @@ const prompts: Record<string, string> = {
     "Predict the first direction of travel. Change the starting point and trace the path back to the origin.",
   "at-d-2":
     "Compare the measured points with a fitted lag. Add noise and see how much the time constant estimate moves.",
-  "f-c-6":
-    "Compare three clocks at the same feedback gain. Turn up the gain until the slowest loop begins to swing.",
-  "f-d-4":
-    "Follow the estimate through two jumps in the true position. Raise the measurement variance to make the blue line rely more on prediction.",
-  "f-d-5":
-    "Compare noise before the jump with delay after the jump. Change Q first and then change R.",
   "at-a-6":
     "The target jumps at sample 15. Count how many moves the planner uses to reach it. Shorten the preview and check again.",
 };

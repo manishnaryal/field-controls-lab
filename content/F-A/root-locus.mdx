@@ -8,8 +8,8 @@ formula: "s² + ps + K = 0,  ωₙ = √K"
 problem: "A camera motor swings past its mark as we turn up the gain. Where do the two poles meet, and when does the bouncing begin?"
 intuition: "Gain moves the roots of the closed-loop characteristic polynomial."
 objectives: ["Calculate natural frequency (rad/s) from loop gain K and plant pole rate p.","Use the model to answer “What happens above the breakaway gain?”"]
-note: "The pole rate changes the damping even though it drops out of the natural frequency."
-field: "Sweep gain in simulation and compare the onset of ringing with the predicted breakaway."
+note: "The gain controls the natural rate here. Drag controls where the poles meet."
+field: "Change the pole rate and work out the new meeting gain. Use the simulated step to check when overshoot first appears."
 prompt: "Double loop gain K and hold plant pole rate p fixed. Predict the new natural frequency (rad/s) before moving the slider."
 tex: "s^2+ps+K=0,\\qquad s=-\\frac p2\\pm\\sqrt{\\frac{p^2}{4}-K},\\qquad\\omega_n=\\sqrt K"
 bridges: "limits.4 frequency.1"
@@ -17,20 +17,74 @@ challenge: {"q":"With a pole at zero and another at −4, at what gain do the br
 cards: [{"q":"What happens above the breakaway gain?","answer":"Two real roots become a complex pair","distractor":"One root stays at zero","why":"For a plant with an integrator and one lag, multiply the unity-feedback equation by the denominator. The discriminant changes sign at K equal to p squared over four."},{"q":"Root locus — what would you look for in a test?","answer":"Sweep gain in simulation and compare the onset of ringing with the predicted breakaway.","distractor":"Use the open-loop poles as the closed-loop poles for every gain.","why":"The pole rate changes the damping even though it drops out of the natural frequency."}]
 ---
 
-## Why a stronger motor correction can overshoot
+## How hard should the camera turn?
 
-Imagine moving a camera to the centre of a screen. The farther it is from the centre, the harder its motor pulls. The strength of that correction is the **gain** $K$. A large gain gets the camera moving quickly. Its momentum may carry it straight past the mark.
+You are programming a camera to follow a football. If the ball is ten degrees to the right of centre, the motor should turn right. If the ball is one degree away, a gentler correction makes sense. Multiply the angle error by a number $K$ called the **gain**.
 
-There are two ways to watch this happen. The time graph shows the camera’s position. The **root locus** shows the paths of the two poles as we turn up the gain. A pole describes one part of the motion.
+A very small gain makes the camera trail the action. Turn it up and the camera starts faster. Now picture the instant the ball reaches the middle of the screen. Error has fallen to zero, so the motor stops pushing. What happens to the speed the camera already has?
 
-## Follow each branch with a finger
+## Put the error into the motor equation
 
-The drive has a pole at zero because speed builds up into position. Its other pole is at $-p$ because drag slows it down. With position fed back, the two roots obey the quadratic below. Completing the square gives $(s+p/2)^2=p^2/4-K$.
+Call the desired angle $r$ and actual angle $y$. Subtract them in that order. If the camera goes too far, $r-y$ becomes negative and the torque reverses. This is negative feedback.
 
-At first the square root is real. One branch moves left and the other right. At $K=p^2/4$ the square root becomes zero. This meeting place is the **breakaway point**. Above that gain the square root contains a negative number. Write $j=\sqrt{-1}$ and draw the two answers above and below the meeting point.
+Divide the torque equation by the camera's inertia. Let $p$ describe how strongly drag slows rotation and let $K$ include the division by inertia. The first term on the left is angular acceleration. The second is proportional to angular speed.
 
-## Try three gains with p equal to two
+$$
+\ddot y+p\dot y=K(r-y)
+$$
 
-Start with $K=0$. The crosses are at 0 and −2. Choose **Meet**. Now $K=1$ and both poles sit at −1. The camera approaches the mark without crossing it. Choose **After meeting**. At $K=5$ the poles are $-1\pm2j$. The camera passes the mark and swings back.
+Suppose the camera starts still at angle zero. In Laplace language a time derivative multiplies by $s$ and a second derivative multiplies by $s^2$. Move the term containing $-Ky$ to the left and factor out $Y$.
 
-Watch what happens if you increase the gain again. The vertical distance grows, so the ripples come closer together. The real part stays at −1, so their decay rate stays fixed. Ringing can still die away. The poles are on the left.
+$$
+(s^2+ps+K)Y=KR
+$$
+
+The roots of the bracket are the closed-loop poles. Plot their positions as you change just the gain. Each path is a branch of the **root locus**.
+
+## Follow the roots without guessing
+
+Put the bracket equal to zero. Move $K$ to the right. To turn $s^2+ps$ into a perfect square, add $(p/2)^2$ to both sides. You can check the middle term by expanding the brackets.
+
+$$
+s^2+ps+\frac{p^2}{4}=\frac{p^2}{4}-K
+$$
+
+$$
+\left(s+\frac p2\right)^2=\frac{p^2}{4}-K
+$$
+
+Take both square roots, then subtract $p/2$. If the square equals 9, for example, both +3 and −3 work because each number times itself gives 9. The symbol $\pm$ saves us writing the same equation twice. When the right side is positive there are two real answers. At zero they meet. This is the **breakaway**. Beyond that gain, a negative number under the square root gives two imaginary parts with opposite signs.
+
+Compare the denominator with the mass and spring equation. Gain acts like stiffness, so $\omega_n^2=K$. Keeping drag fixed while increasing this stiffness makes damping weaker in proportion.
+
+## Choose a gain for a ten-degree pan
+
+Use $p=2$. The square becomes $(s+1)^2=1-K$. Start at $K=0$. The motor gives no correction. The zero pole means that a position error can simply remain.
+
+<table className="worked-values">
+  <caption>Four stops along the same two branches</caption>
+  <thead>
+    <tr><th scope="col">Gain</th><th scope="col">Poles</th><th scope="col">Camera motion</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>0 and −2</td><td>No correction</td></tr>
+    <tr><th scope="row">0.5</th><td>−0.293 and −1.707</td><td>Slow finish</td></tr>
+    <tr><th scope="row">1</th><td>Both −1</td><td>No overshoot</td></tr>
+    <tr><th scope="row">5</th><td>−1 ± 2j</td><td>Rings</td></tr>
+  </tbody>
+</table>
+
+At $K=5$, take the square root of $-4$ to get $\pm2j$. The first peak comes after half a swing, $\pi/2=1.57$ s. For this model the fraction beyond the target at that peak is $e^{-1.57}\approx0.208$. A ten-degree request reaches about **12.08 degrees** before coming back.
+
+If the frame allows only one extra degree, this gain fails. Try the meeting point. It gives the fastest approach without crossing for this particular drive.
+
+## Move the meeting point
+
+Choose **Meet** with pole rate 2. Then set the pole rate to 4 and choose **Meet** again. Watch the marked gain and location. More speed-dependent braking allows stronger correction before ringing begins.
+
+<details className="reasoning">
+  <summary>At a pole rate of 4, which gain gives the same two-radian-per-second ringing as before?</summary>
+
+Now $(s+2)^2=4-K$. To get imaginary parts of size 2 the right side must be −4. Solve $4-K=-4$ to get $K=8$. The poles are $-2\pm2j$. The rhythm is unchanged, but the peaks fade twice as quickly in time.
+
+</details>

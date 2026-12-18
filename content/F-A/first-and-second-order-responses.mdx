@@ -5,11 +5,11 @@ minutes: 20
 model: "f-a-4"
 reading: "F1 Ch. 5–6"
 formula: "tₛ ≈ 4/(ζωₙ)"
-problem: "A suspension bounces twice after a bump. How long until the motion nearly disappears?"
+problem: "A camera mount bounces past the target. When will the camera stay close enough to its target for a clear picture?"
 intuition: "A first-order lag approaches its target smoothly, while a pair of complex poles can ring."
 objectives: ["Calculate 2% settling estimate (s) from damping ratio ζ and natural frequency ωₙ (rad/s).","Use the model to answer “Which quantity sets the envelope decay rate?”"]
-note: "Four time constants is a rule of thumb. Inspect the last boundary crossing for an exact settling time."
-field: "Plot the last excursion outside the two-percent band. Sensor noise can create false late crossings."
+note: "Four fade times gives an estimate for a ringing response. Read the last crossing to measure the actual wait."
+field: "Draw both limits on the position graph. Start at the right edge and trace backwards to find the last time the mount strayed outside."
 prompt: "Double damping ratio ζ and hold natural frequency ωₙ (rad/s) fixed. Predict the new 2% settling estimate (s) before moving the slider."
 tex: "t_s\\approx\\frac{4}{\\zeta\\omega_n}\\quad\\text{(2 percent band)}"
 bridges: "frequency.1 response.4"
@@ -17,20 +17,72 @@ challenge: {"q":"A trace enters the 2 percent strip at 1 s, leaves at 1.2 s and 
 cards: [{"q":"Which quantity sets the envelope decay rate?","answer":"The product ζωₙ","distractor":"Natural frequency alone","why":"For moderate underdamping the oscillation envelope decays exponentially. Four decay times reduce it to roughly two percent of its starting envelope."},{"q":"First and second order responses — what would you look for in a test?","answer":"Plot the last excursion outside the two-percent band. Sensor noise can create false late crossings.","distractor":"Stop the timer the first time the trace enters the tolerance band.","why":"Four time constants is a rule of thumb. Inspect the last boundary crossing for an exact settling time."}]
 ---
 
-## Watch the last crossing
+## Does crossing the finish line count?
 
-Press a doorbell button and let go. A gently closing door might glide straight to rest. A springy button might pass its resting point several times. Both can finish in the same place.
+A camera on a springy mount moves 10 mm to line up with a barcode. The shutter can open when the camera stays within 0.2 mm of its target. Your stopwatch says it first hits 10 mm at 0.4 seconds. Would you take the picture?
 
-A sudden change of target is a **step**. A common first order model has one memory, like the temperature of a cup. It closes about 63 percent of the remaining gap in each time constant. A spring also remembers speed. Its second order model can coast past the target.
+Imagine the camera still moving quickly as it crosses. A moment later it may be at 13 mm. The first arrival tells you little about blur. **Settling time** asks when the trace enters the allowed strip and stays there. Try tracing the graph backwards from the right until you find the last excursion.
 
-## Separate the bounce from the brake
+## Why a spring can cross the target
 
-The natural frequency $\omega_n$ sets the pace of the spring. The damping ratio $\zeta$ tells how strong the brake is compared with just enough braking to prevent oscillation. Below one, a simple spring can ring.
+A simple fan speed model needs one starting number, its speed. For a sudden change, the gap left after time $t$ is the original gap times $e^{-t/\tau}$. After one time constant $\tau$, about 37% remains. The fan has covered 63% of the change. This **first order** model approaches smoothly.
 
-For a target of 100, draw lines at 98 and 102. Settling time ends when the trace enters that strip **and stays there**. Touching the target once can happen much earlier.
+A camera on a spring needs two starting numbers. Even if you know where it is, it could be moving left or right. Call its displacement $x$, its velocity $\dot x$ and its acceleration $\ddot x$. Two dots mean the rate of change of velocity. The highest derivative here has order two.
 
-## Estimate the wait
+Stretch a spring twice as far and its restoring pull doubles in our model. A damper pushes against motion and turns mechanical energy into heat. The mass carries momentum across the target while the spring trades stored energy with motion.
 
-With $\zeta=0.3$ and $\omega_n=5$, the fading rate is $0.3\times5=1.5$. Four fade times take about $4/1.5=2.67$ seconds. Each fade time leaves about 37 percent of the previous envelope, so four leave about 2 percent.
+## Build the equation one force at a time
 
-Compare the estimate to the last crossing on the plot. The rule describes a shrinking envelope and is approximate, especially near critical damping. The actual peak might fall between crossings.
+Suppose a constant force $F$ pulls right. The spring pulls back with stiffness $k$ times displacement. The damper resists with coefficient $c$ times velocity. The net force accelerates mass $m$.
+
+$$
+m\ddot x=F-c\dot x-kx
+$$
+
+Divide by mass. The coefficient of position is $k/m$, with units of one over seconds squared. Its square root is the angular rate of free vibration without a damper. The coefficient of speed tells us how fast the swings shrink.
+
+$$
+\omega_n=\sqrt{k/m},\qquad 2\zeta\omega_n=c/m
+$$
+
+<details className="reasoning">
+  <summary>How can I check the units of the spring formula?</summary>
+
+A newton is the force that accelerates one kilogram by one metre per second each second. Write it as $\mathrm{kg\,m/s^2}$. Stiffness divides that by metres, giving $\mathrm{kg/s^2}$. Divide by mass and the kilograms cancel. The square root leaves one over seconds, the unit we need for a rate.
+
+</details>
+
+The **damping ratio** $\zeta$ (zeta) compares actual damping with the critical amount $2\sqrt{km}$. Below one, a positive damping ratio gives fading swings. At one the simple step response returns as fast as possible without crossing. Above one, heavy braking can slow the final approach.
+
+For a ringing response the size of the swings follows a shrinking boundary proportional to $e^{-\zeta\omega_n t}$. Four equal fade times leave $e^{-4}\approx0.0183$ of that boundary. That is the origin of the familiar estimate.
+
+## Decide when to open the shutter
+
+Use a 1 kg mount with $k=25$ N/m and $c=3$ N·s/m. At rest velocity and acceleration vanish, so $F=kx$. Moving 0.010 m takes $25(0.010)=0.25$ N of steady force.
+
+The natural rate is $\sqrt{25/1}=5$ rad/s. Critical damping is $2\sqrt{25}=10$ N·s/m. Our ratio is $3/10=0.3$. The fade rate is $0.3\times5=1.5$ per second.
+
+<table className="worked-values">
+  <caption>Read the lab scale as a fraction of 10 mm</caption>
+  <thead>
+    <tr><th scope="col">Graph value</th><th scope="col">Position</th><th scope="col">Within 2%?</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0.98</th><td>9.8 mm</td><td>Yes</td></tr>
+    <tr><th scope="row">1.37</th><td>13.7 mm</td><td>No</td></tr>
+    <tr><th scope="row">1.02</th><td>10.2 mm</td><td>Yes</td></tr>
+  </tbody>
+</table>
+
+Four fade times give $4/1.5\approx2.67$ seconds. Compare that with the last crossing measured in the lab. The shrinking boundary can still be outside the strip while the actual curve has already made its last large swing.
+
+## Try a much stronger damper
+
+Leave the natural rate at 5 and change the ratio from 0.3 to 1, then 1.4. Compare overshoot and measured settling time. Check the two boundary lines near the very end. The estimate based on a ringing wave loses its meaning once the response stops ringing.
+
+<details className="reasoning">
+  <summary>Would doubling the mass double the natural period with the same spring?</summary>
+
+A period is the time for one cycle. Without damping it is $2\pi/\omega_n=2\pi\sqrt{m/k}$. Twice the mass multiplies the period by $\sqrt{2}$, about 1.41. The heavier mount also has a smaller damping ratio if the damper stays unchanged.
+
+</details>

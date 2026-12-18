@@ -8,8 +8,8 @@ formula: "ωm = √(ωz ωp)"
 problem: "A steering correction arrives at the wrong time. Which range of rhythms should we change?"
 intuition: "A lead network places its zero below its pole, lifting phase between the two corners."
 objectives: ["Calculate center frequency (rad/s) from zero rate (rad/s) and pole rate (rad/s).","Use the model to answer “Which ordering produces phase lead?”"]
-note: "Lead can amplify encoder noise. Lag adds low-frequency gain relative to high frequency but costs phase."
-field: "Measure the new crossover after compensation and inspect the noise spectrum of the motor command."
+note: "Lead can strengthen unwanted high-frequency noise. Lag gives more weight to slow changes and adds a timing cost."
+field: "After changing the controller, find the frequency where the loop gain is one again. Also check the motor command for rapid chatter."
 prompt: "Double zero rate (rad/s) and hold pole rate (rad/s) fixed. Predict the new center frequency (rad/s) before moving the slider."
 tex: "C(s)=\\frac{1+s/\\omega_z}{1+s/\\omega_p},\\qquad\\omega_m=\\sqrt{\\omega_z\\omega_p}"
 bridges: "frequency.2 limits.3"
@@ -17,20 +17,69 @@ challenge: {"q":"A lead window begins at 4 and ends at 100 rad/s. Where is its p
 cards: [{"q":"Which ordering produces phase lead?","answer":"Zero below the pole","distractor":"Pole below the zero","why":"The phase difference peaks halfway between the corners on a log scale. Exponentiating that midpoint gives their geometric mean."},{"q":"Lead and lag compensation — what would you look for in a test?","answer":"Measure the new crossover after compensation and inspect the noise spectrum of the motor command.","distractor":"Keep the old gain crossover in the calculation after inserting the compensator.","why":"Lead can amplify encoder noise. Lag adds low-frequency gain relative to high frequency but costs phase."}]
 ---
 
-## Help a slow steering wheel
+## Give a steering motor a head start
 
-A student steering a model car waits until it crosses the line before turning. The car swings across again. A more experienced driver notices how quickly the gap is shrinking and starts earlier. A **lead** circuit can provide a similar advantage over a band of rhythms.
+A small delivery robot follows a painted line. On straight sections it holds the centre. In a series of bends the steering peaks just after each bend. Increasing gain everywhere makes the wheels chatter on tiny errors from the camera.
 
-Its partner, **lag**, can give slow corrections more weight compared with fast ones. Choosing between them starts with deciding whether the problem is timing or a persistent slow error.
+Can we change the timing mostly around the rhythm of the bends? A **compensator** is a rule placed in the controller that changes the size and timing of signals differently at different frequencies. Before designing one, mark the range where the robot has trouble.
 
-## Two bends make a window
+## Let a zero and a pole act in turn
 
-The top of the fraction has a zero and the bottom has a pole. With the zero at the lower frequency, its phase advance arrives first. The pole takes the advance away again at higher frequencies. Swap their order and the phase dips below zero.
+A useful clue for steering is the rate at which the line is sliding across the image. If two images show the same error but one is moving away quickly, you may want a stronger response in that case. Combining the present error with some of its slope produces a **zero** in the rule.
 
-A frequency graph uses equal spacing for equal ratios. The centre of the window must be the same factor above the lower bend as it is below the upper one.
+A slope alone responds strongly to tiny, rapid noise. Add a smoothing stage, a **pole**, to limit the boost. The zero and pole each have a corner rate, $\omega_z$ and $\omega_p$. These are positive numbers. The actual zero and pole sit at $-\omega_z$ and $-\omega_p$.
 
-## Place the window over the problem
+When the zero acts first, the controller adds phase over a band. This is **lead**. Reversing their order gives **lag**, with relatively stronger slow response than fast response. Both use current and past signals. Neither can see a future camera frame.
 
-Put the zero at 2 and the pole at 18 radians per second. The centre is $\sqrt{2\times18}=6$. You multiply by three to go from 2 to 6, then by three again to reach 18.
+## Find the middle on a scale of ratios
 
-Reverse the two settings and watch the phase change sign. A lead also raises the fast gain in this example. Check the new gain crossover and the effect of sensor noise before assuming the angle improvement is enough.
+At test frequency $\omega$ the numerator arrow is $1+j\omega/\omega_z$ and the denominator arrow is $1+j\omega/\omega_p$. Division subtracts angles, so the added phase is
+
+$$
+\phi=\tan^{-1}(\omega/\omega_z)-\tan^{-1}(\omega/\omega_p)
+$$
+
+Far below both corners each angle is near zero. Far above both they approach 90 degrees and their difference shrinks again. Between the corners their separation reaches its largest size.
+
+On a Bode frequency scale, equal distances mean equal ratios. Let the middle be $\omega_m$. To get there from the lower corner, multiply by the same factor that takes you from the middle to the upper corner.
+
+$$
+\frac{\omega_m}{\omega_z}=\frac{\omega_p}{\omega_m}
+$$
+
+Multiply both sides by $\omega_m\omega_z$. The result is $\omega_m^2=\omega_z\omega_p$. Take the positive square root. This middle is called the geometric mean.
+
+## Put the most help at 6 radians per second
+
+Try a zero rate of 2 and a pole rate of 18. The middle is $\sqrt{36}=6$ rad/s. Count the equal jumps, $2\times3=6$ and $6\times3=18$. The ordinary average, 10, would miss the middle of the frequency band.
+
+At 6 rad/s the two angles are $\tan^{-1}(3)=71.6^\circ$ and $\tan^{-1}(1/3)=18.4^\circ$. Their difference is about 53.1 degrees using unrounded values. The ratio of the arrow lengths also changes.
+
+$$
+|C|=\frac{\sqrt{1+3^2}}{\sqrt{1+(1/3)^2}}=3
+$$
+
+<table className="worked-values">
+  <caption>Comparing compensators at 6 rad/s</caption>
+  <thead>
+    <tr><th scope="col">Zero then pole rates</th><th scope="col">Phase added</th><th scope="col">Amplitude ratio</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">2 then 18</th><td>+53.1°</td><td>3</td></tr>
+    <tr><th scope="row">6 then 6</th><td>0°</td><td>1</td></tr>
+    <tr><th scope="row">18 then 2</th><td>−53.1°</td><td>0.333</td></tr>
+  </tbody>
+</table>
+
+At very high rates the first choice multiplies noise by nearly $18/2=9$. Check motor effort as well as tracking. The new gain can move the loop's crossover, so the phase margin may change by less than 53 degrees.
+
+## Design a second test for the robot
+
+The horizontal axis in the lab shows the logarithm of frequency. The 6 rad/s point lies near $\log_{10}(6)=0.78$. Swap the two rates. Check where the largest phase change occurs and how its sign changes.
+
+<details className="reasoning">
+  <summary>The trouble moves to 12 rad/s. How can you shift the lead while keeping the same peak angle?</summary>
+
+Double both rates to 4 and 36 rad/s. The middle becomes $\sqrt{4\times36}=12$. Both frequency ratios there still equal 3 and one third. The lab sliders stop at 30, so test the same scaling idea in the other direction with 1 and 9. The peak moves to 3 rad/s.
+
+</details>

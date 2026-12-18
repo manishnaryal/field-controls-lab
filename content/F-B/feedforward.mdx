@@ -8,8 +8,8 @@ formula: "u_ff = r / K̂"
 problem: "You see the hill before the bike slows. How can a controller make use of an early clue like that?"
 intuition: "A measured demand can drive a nominal inverse model while feedback removes the leftover error."
 objectives: ["Calculate nominal command from desired output and estimated gain.","Use the model to answer “What corrects a biased feedforward model?”"]
-note: "Inverting a delayed or nonminimum-phase plant exactly can require future data."
-field: "Compare the first second of a ramp with feedforward enabled and disabled."
+note: "A plan can account for a known request. An unexpected change still needs a measurement and a correction."
+field: "Compare the first second of motion with the planned command turned on and off. Keep the target and correction gain the same."
 prompt: "Double desired output and hold estimated gain fixed. Predict the new nominal command before moving the slider."
 tex: "u_{\\rm ff}=\\frac{r}{\\widehat K},\\qquad u=u_{\\rm ff}+u_{\\rm correction}"
 bridges: "limits.4 implementation.2"
@@ -17,20 +17,71 @@ challenge: {"q":"Your estimate says 5 speed units per volt and the target is 20.
 cards: [{"q":"What corrects a biased feedforward model?","answer":"Feedback from measured error","distractor":"A larger reference step","why":"Set nominal output equal to reference and divide by the model gain to find the anticipatory input."},{"q":"Feedforward — what would you look for in a test?","answer":"Compare the first second of a ramp with feedforward enabled and disabled.","distractor":"Wait until the run settles before checking for anticipatory action.","why":"Inverting a delayed or nonminimum-phase plant exactly can require future data."}]
 ---
 
-## Pedal before the hill slows you
+## Pedal before the hill slows the bike
 
-You can see a hill coming, so you change your effort before the speedometer drops. This is **feedforward**. You use a known request or a measured disturbance to plan a useful action.
+Two cyclists approach the same hill. One watches only the speedometer and pushes harder once speed falls. The other can see the slope ahead and changes effort as the climb starts. The second rider has an extra source of information.
 
-Feedback still has a job. If the hill is steeper than expected, the speed reading tells you to add more. The two ideas use different information and can work together.
+Using a known request or a measured disturbance to plan an action before error builds up is called **feedforward**. A rider can estimate the extra effort from the slope and still use the speedometer to correct mistakes. The two actions can work together.
 
-## Run a simple model backwards
+## Find a plan by running the model backwards
 
-Suppose one unit of motor command usually produces three units of speed. Forward prediction multiplies command by three. Planning a command goes the other way, so divide the desired speed by three.
+Imagine a small motor driving a model car. On a level track each volt of command gives about three speed units once it settles. A test at 2 V gives six units and another at 4 V gives twelve. Dividing the speed change by the voltage change gives $(12-6)/(4-2)=3$ units per volt.
 
-The little hat on $\widehat K$ means an estimate. It might come from a test on a fresh battery. The actual machine may behave differently tomorrow. Also, asking for a command above the battery limit cannot make the battery stronger.
+Call this estimated gain $\widehat K$. The little hat means it came from our model. The forward calculation predicts speed from command, $y=\widehat K u$. For planning, start with the desired speed $r$ and solve for the command.
 
-## Make a wrong prediction on purpose
+$$
+\widehat K u_{\rm ff}=r,\qquad u_{\rm ff}=r/\widehat K
+$$
 
-Ask for 12 speed units. With estimated gain 3, start with $12/3=4$ command units. Suppose the actual gain is only 2.5. The machine delivers 10. The measured gap of 2 gives feedback a reason to help.
+This works as a steady plan when gain is nonzero and the model has no offset. It cannot instantly accelerate a mass or make an undersized battery supply unlimited voltage.
 
-Compare the first part of the traces with and without the planned command. Then match the gains and check the final result. A correct steady gain alone does not describe how quickly the speed builds.
+## Add feedback without counting the request twice
+
+Let the actual gain be $g$ and the feedback gain be $k$. Add a correction proportional to the remaining speed error $e=r-y$. At steady speed the actual motor multiplies the whole command by $g$.
+
+$$
+y=g(u_{\rm ff}+ke)
+$$
+
+Substitute $y=r-e$ and gather the error terms. This gives a useful way to predict how much of a planning mistake survives.
+
+$$
+r-gu_{\rm ff}=e+gke
+$$
+
+$$
+e=\frac{r-gu_{\rm ff}}{1+gk}
+$$
+
+Read the top first. It is the gap you would have with the plan alone. The denominator tells how much feedback reduces it. A perfect plan leaves no steady gap, although a temporary error can still occur while the car speeds up.
+
+## Test a car with extra cargo
+
+Ask for 12 speed units. The model says three units per volt, so plan $12/3=4$ V. Cargo reduces the real gain to 2.5. The plan alone produces $2.5(4)=10$ and misses by two.
+
+With feedback gain 1 the lasting gap becomes $2/(1+2.5)=0.571$. Add 0.571 V to the plan. Check the answer backwards by multiplying 4.571 V by 2.5. The predicted speed is about 11.43.
+
+<table className="worked-values">
+  <caption>Three controllers on the loaded car</caption>
+  <thead>
+    <tr><th scope="col">Strategy</th><th scope="col">Settled speed</th><th scope="col">Gap from 12</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Plan only</th><td>10.00</td><td>2.00</td></tr>
+    <tr><th scope="row">Feedback only</th><td>8.57</td><td>3.43</td></tr>
+    <tr><th scope="row">Both</th><td>11.43</td><td>0.57</td></tr>
+  </tbody>
+</table>
+
+The middle row uses the same equation with the planned command set to zero. The full request of 12 now appears in the numerator. This explains why proportional feedback alone needs a bigger lasting gap.
+
+## Make the estimate wrong in the other direction
+
+Keep the estimate at 3 and raise actual gain to 4. Look at the plan-only curve before adding feedback. The car now runs too fast. The sign of the correction should reverse. Try setting feedback gain to zero to identify which curves coincide.
+
+<details className="reasoning">
+  <summary>Can a perfect gain estimate remove a one-second transport delay?</summary>
+
+No. A command sent now must wait one second to take effect. If you already know the next part of the planned route, you can schedule a command early. An unexpected disturbance gives no such preview. Use feedback to handle the part the plan could not predict.
+
+</details>

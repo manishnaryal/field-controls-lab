@@ -8,8 +8,8 @@ formula: "Δφ = 360 f Δt"
 problem: "The steering starts to wobble when the network is busy. What can one late message change?"
 intuition: "A delayed command spends part of a cycle waiting in the queue."
 objectives: ["Calculate phase loss (deg) from crossover (Hz) and worst delay (ms).","Use the model to answer “Which timing statistic reveals a rare late task?”"]
-note: "A single pure delay approximates one timing condition. Variable jitter needs time-domain testing."
-field: "Replay a timestamp trace with missed updates and inspect peak tracking error."
+note: "An average delay can hide individual late readings. Use their actual ages to investigate a wobble."
+field: "Replay recorded message times in a simulation, including missed updates. Compare the biggest error with a run using the average delay."
 prompt: "Double crossover (Hz) and hold worst delay (ms) fixed. Predict the new phase loss (deg) before moving the slider."
 tex: "\\Delta\\phi=360^\\circ f\\Delta t"
 bridges: "digital-feedback.4 frequency.4"
@@ -17,22 +17,61 @@ challenge: {"q":"At 10 Hz a single message takes 25 ms. How far has the motion a
 cards: [{"q":"Which timing statistic reveals a rare late task?","answer":"Tail latency","distractor":"Mean task rate alone","why":"Express the worst observed latency as a fraction of a cycle and multiply by a full turn."},{"q":"Delay and jitter — what would you look for in a test?","answer":"Replay a timestamp trace with missed updates and inspect peak tracking error.","distractor":"Replay evenly spaced packets with the average delay substituted for each timestamp.","why":"A single pure delay approximates one timing condition. Variable jitter needs time-domain testing."}]
 ---
 
-## When a message gets stuck in traffic
+## The message arrived on time, but how old is it?
 
-A steering sensor measures an angle right now. A busy network queues the reading. The controller eventually answers a question about where the wheels used to be. The time from measurement to action is **delay**.
+A robot sends its steering angle over a busy network. The controller wakes up every 5 ms without fail. Does that guarantee it reads a fresh angle? A packet could have waited in a queue before the controller saw it.
 
-If every trip takes 10 milliseconds, you can plan around that. If trips vary from 2 to 30 milliseconds, a different problem appears. The variation in timing is called jitter.
+Write two times on each reading. When did the sensor capture it? When did the controller use it? Their difference is the age of the information, assuming both clocks agree. A steady wait creates **delay**. Variation in that wait from one reading to another is one kind of **jitter**.
 
-## Turn a delay into a piece of a circle
+## Watch an old picture guide a moving machine
 
-Imagine a dot moving once around a clock for each cycle of the steering motion. In $\Delta t$ seconds at $f$ cycles per second the dot travels $f\Delta t$ turns. Multiply by 360 to get degrees.
+Suppose a wheel turns left and right five times a second. When the wheel is near the middle it moves quickly. A reading taken a few milliseconds ago may show a noticeably different position. Near the end of a swing the wheel is slowing down, so the same delay causes less position error.
 
-The same late packet costs more angle at a faster rhythm. Near the frequency where the loop gain equals one, extra angle can use up the room that keeps the correction from reinforcing the motion.
+A fixed delay shifts a whole repeating wave sideways. If the delay keeps changing, some portions move more than others. The delayed wave can look stretched in one place and squeezed in another. A single shift can no longer describe all the readings.
 
-## Check the slowest delivery
+## Change a wait into an angle
 
-At 5 Hz a packet delayed by 15 milliseconds loses $360\times5\times0.015=27$ degrees. With 40 degrees to spare that leaves 13 for other delays. A 30 millisecond packet would cost 54.
+One full cycle lasts $1/f$ seconds for a frequency $f$ in hertz. During a delay of $\Delta t$ seconds the fraction of a cycle that passes is the delay divided by that period.
 
-Compare the fixed-lag wave to a run with occasional late samples. Two logs can share an average and have different worst gaps. Use timestamps to see which commands were actually held longer.
+$$
+\text{fraction missed}=\frac{\Delta t}{1/f}=f\Delta t
+$$
 
-The unusually slow end of a set of delivery times is called tail latency. An average can easily hide it.
+Multiply by 360 degrees for the size of the phase loss. A fixed delay shows up as negative phase on a frequency plot. For a variable delay this calculation describes each reading's age in degrees of the test wave.
+
+At a loop's gain crossover, the phase margin tells us how much extra lag a simple stable loop can tolerate before reaching the critical angle. Compare the cost with the margin you had **before** adding this delay. Avoid counting the same wait twice if it was already included in a measured response.
+
+## Audit the oldest packet in a test
+
+Use 5 Hz, a base delay of 15 ms and variation of 60%. The variation is $0.60(15)=9$ ms either way. The youngest reading is 6 ms old and the oldest is 24 ms old. Convert milliseconds to seconds before multiplying.
+
+$$
+360^\circ(5)(0.024)=43.2^\circ
+$$
+
+<table className="worked-values">
+  <caption>A 5 Hz steering test with 40 degrees initially available</caption>
+  <thead>
+    <tr><th scope="col">Reading age</th><th scope="col">Angle used</th><th scope="col">Angle left</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">6 ms</th><td>10.8°</td><td>29.2°</td></tr>
+    <tr><th scope="row">15 ms</th><td>27°</td><td>13°</td></tr>
+    <tr><th scope="row">24 ms</th><td>43.2°</td><td>−3.2°</td></tr>
+  </tbody>
+</table>
+
+The average looks comfortable. A constant wait of 24 ms would exceed this simple margin. One packet that old is a warning to examine the time history. It cannot by itself prove that the actual varying-delay system will become unstable.
+
+The fixed-delay lab curve has the same average age as the varying one. Use the lower graph to find the oldest readings and the upper one to see how far the delivered signal has moved from the current wave.
+
+## Decide what to record next
+
+Set age variation to zero and check that the two delayed traces overlap. Restore 60% and double the wave rate. The age graph stays the same, but the angular cost doubles. Save capture times, arrival times and missed updates when investigating a real run.
+
+<details className="reasoning">
+  <summary>At 5 Hz, what constant wait would use all 40 degrees?</summary>
+
+Divide 40 by $360\times5$ to get 0.0222 seconds, about 22.2 ms. A 15 ms base leaves about 7.2 ms of extra wait before that boundary. Other uncounted delays reduce the allowance. Replay measured packet ages in a simulation to test repeated late messages.
+
+</details>

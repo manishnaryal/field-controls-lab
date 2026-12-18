@@ -43,7 +43,15 @@ export function LessonView({
     save({ last: l.id });
   }, [l.id]);
   const book = l.reading.split(" ")[0];
-  const [open, idea, example] = parts;
+  const foundations = l.module.startsWith("F-");
+  const [open, principle] = parts;
+  const [idea, example, reflection] = parts.slice(foundations ? 2 : 1);
+  const lab = {
+    id: "lab",
+    name: "Try it yourself",
+    short: "Interactive lab",
+    body: <Widget key={l.id} l={l} />,
+  };
   const blocks = [
     {
       id: "problem",
@@ -52,25 +60,31 @@ export function LessonView({
       body: (
         <>
           {open.text}
-          <div className="reading-line">
-            <BookOpen size={17} />
-            <Link href={readings[0].href}>
-              {readings[0].book} · {readings[0].title} →
-            </Link>
-          </div>
+          {!foundations && (
+            <div className="reading-line">
+              <BookOpen size={17} />
+              <Link href={readings[0].href}>
+                {readings[0].book} · {readings[0].title} →
+              </Link>
+            </div>
+          )}
         </>
       ),
     },
-    {
-      id: "lab",
-      name: "Try it yourself",
-      short: "Interactive lab",
-      body: <Widget key={l.id} l={l} />,
-    },
+    ...(foundations
+      ? [
+          {
+            id: "principle",
+            name: principle.title,
+            short: "How it works",
+            body: principle.text,
+          },
+        ]
+      : [lab]),
     {
       id: "math",
       name: idea.title,
-      short: "The idea",
+      short: foundations ? "Math, step by step" : "The idea",
       body: (
         <>
           {idea.text}
@@ -84,9 +98,22 @@ export function LessonView({
       short: "Worked example",
       body: <>{example.text}</>,
     },
+    ...(foundations
+      ? [
+          lab,
+          {
+            id: "reflect",
+            name: reflection.title,
+            short: "Try a new case",
+            body: reflection.text,
+          },
+        ]
+      : []),
     {
       id: "field",
-      name: "From the numbers to the machine",
+      name: foundations
+        ? "Check the numbers in practice"
+        : "From the numbers to the machine",
       short: "Field notes",
       body: (
         <>
@@ -152,7 +179,11 @@ export function LessonView({
       short: "Knowledge check",
       body: <Checks id={l.id} data={[l]} />,
     },
-  ].filter((b) => !revision || !["problem", "lab", "field"].includes(b.id));
+  ].filter(
+    (b) =>
+      !revision ||
+      !["problem", "principle", "lab", "reflect", "field"].includes(b.id),
+  );
   return (
     <div className={"shell study course-reader tone" + m.track}>
       <div className="crumb">
@@ -183,6 +214,11 @@ export function LessonView({
           <h1>{l.title}</h1>
           <p className="lede">{l.problem}</p>
           <div className="quick-links">
+            {foundations && (
+              <a href="#example" className="text-link">
+                Worked example ↓
+              </a>
+            )}
             {revision ? (
               <button
                 className="text-link"

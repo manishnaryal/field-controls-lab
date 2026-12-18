@@ -8,8 +8,8 @@ formula: "xₖ₊₁ = Axₖ + Buₖ"
 problem: "A cart coasts through a missing position sample. Which quantities predict its next location?"
 intuition: "Two carts at the same point can be moving in opposite directions."
 objectives: ["Calculate position change (m) from velocity (m/s) and interval (s).","Use the model to answer “Why keep velocity in a position model?”"]
-note: "A state can be unmeasured. It still belongs in the dynamics."
-field: "Compare a constant-velocity prediction against the next encoder sample during coasting and braking."
+note: "Velocity belongs in the model even when the camera sees position alone."
+field: "Use the last known velocity to predict the next picture. Compare a coasting run with a braking run to see when this rule needs an input."
 prompt: "Double velocity (m/s) and hold interval (s) fixed. Predict the new position change (m) before moving the slider."
 tex: "x_{k+1}=Ax_k+Bu_k,\\qquad p_{k+1}=p_k+v_k\\Delta t"
 bridges: "feedback.3 tracking.1"
@@ -17,20 +17,79 @@ challenge: {"q":"A cart starts at 7 m moving at −2 m/s. Where will it be after
 cards: [{"q":"Why keep velocity in a position model?","answer":"Position alone cannot predict the next position","distractor":"It eliminates sensor noise","why":"Keep both position and velocity in the state. At constant speed integrate velocity over the sample interval to advance position."},{"q":"State-space models — what would you look for in a test?","answer":"Compare a constant-velocity prediction against the next encoder sample during coasting and braking.","distractor":"Use only the final position to check both speed and acceleration.","why":"A state can be unmeasured. It still belongs in the dynamics."}]
 ---
 
-## What a still photo leaves out
+## The missing frame in a race
 
-Two footballs appear at the same spot in two photos. One is on the way up. The other is falling. Knowing just the height leaves you guessing where each ball will be in the next frame. Add velocity and you can start predicting.
+A camera photographs a cart as it passes the two-metre mark. The next picture is missing. Your job is to draw where the cart will be half a second later. Can you do it with just that picture?
 
-A **state** is a list of the facts about the present that a model needs to predict the future, given what happens next. For a cart on a track, try position and velocity.
+Another team shows you the same picture played backwards. Their cart passes exactly the same mark going the opposite way. The two futures disagree. The picture tells you position. To predict the next picture you also need velocity, including its sign.
 
-## Write a rule for each row
+A **state** is a collection of numbers that, together with the future inputs and a model, tells us how the system will evolve. For a freely rolling cart on a straight track we can begin with position and velocity.
 
-The little $k$ counts pictures. The letter $x$ holds the list. A matrix is a table of numbers that mixes entries of one list to make another. The table $A$ describes how the cart carries its motion forward. The table $B$ describes how the input $u$ changes that motion.
+## Keep two lines in a notebook
 
-At constant velocity the new position is the old position plus velocity times elapsed time. Velocity itself stays the same. That gives two rows.
+Choose a starting mark and call right positive. Write position $p$ in metres and velocity $v$ in metres per second. Put them one above the other in a column called a **vector**. The subscript $k$ identifies the current picture.
 
-## Predict before seeing the next frame
+$$
+x_k=\begin{bmatrix}p_k\\v_k\end{bmatrix}
+$$
 
-Start at 2 metres moving at 3 metres per second. Half a second later the change is $3\times0.5=1.5$ metres, so position is 3.5 metres. With velocity −3 the same starting point would lead to 0.5 metre.
+If the track is level and drag is negligible, the net force is zero. Newton's law says acceleration is then zero, so velocity stays the same. In a time interval $\Delta t$, the cart travels $v_k\Delta t$ metres with the sign telling us which way.
 
-Trace both paths from their common start. A sensor that sees only position can report the same first reading for very different states.
+$$
+p_{k+1}=p_k+\Delta t\,v_k
+$$
+
+$$
+v_{k+1}=v_k
+$$
+
+These lines are a model of coasting. If we know the motor is braking, we have extra information and should include it as an input.
+
+## Read a matrix one row at a time
+
+A **matrix** is a rectangular table of numbers. Multiply the entries of a row by the matching entries of the state column and add. The first row makes the next position. The second makes the next velocity.
+
+$$
+A=\begin{bmatrix}1&\Delta t\\0&1\end{bmatrix}
+$$
+
+The top row says take one copy of position and add time times velocity. The bottom row says ignore position and keep one copy of velocity. The zeros are useful instructions.
+
+Suppose acceleration $u_k$ is constant during one interval. Velocity changes by $u_k\Delta t$. The extra distance is the triangular area under the extra velocity, half the base $\Delta t$ times the height $u_k\Delta t$. So the input column is
+
+$$
+B=\begin{bmatrix}(\Delta t)^2/2\\\Delta t\end{bmatrix}
+$$
+
+The general rule adds motion carried forward by $A$ and motion caused by the input through $B$. The shorter position rule below is the coasting case.
+
+## Reconstruct the lost picture
+
+Start at 2 m with velocity +3 m/s. Half a second later the displacement is $3(0.5)=1.5$ m and the new position is $2+1.5=3.5$ m. Reversing the starting velocity changes the addition into subtraction.
+
+<table className="worked-values">
+  <caption>Two possible films with the same opening frame</caption>
+  <thead>
+    <tr><th scope="col">Time (s)</th><th scope="col">Rightward cart (m)</th><th scope="col">Leftward cart (m)</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>2</td><td>2</td></tr>
+    <tr><th scope="row">0.25</th><td>2.75</td><td>1.25</td></tr>
+    <tr><th scope="row">0.5</th><td>3.5</td><td>0.5</td></tr>
+  </tbody>
+</table>
+
+Now give the rightward cart a constant braking acceleration of −2 m/s² for the same half second. The extra distance term is $(-2)(0.5)^2/2=-0.25$ m. The final state is position 3.25 m and velocity $3-2(0.5)=2$ m/s.
+
+Check this without a matrix. Average velocity under constant acceleration is $(3+2)/2=2.5$ m/s. Multiply by half a second to get 1.25 m, then add the initial two metres.
+
+## Decide what the sensor really measures
+
+The lab shows the two coasting carts. Double the time until the second picture and compare the separation. Then set speed to zero. A position camera reports only the first row of the state. Velocity can still be important even if it never appears directly on the display.
+
+<details className="reasoning">
+  <summary>When would position and velocity leave out an important clue?</summary>
+
+Imagine a motor whose current takes time to change. Two carts with equal position and velocity but different stored current can develop different torque next. If the command controls voltage and current dynamics matter, include current in the state too. The choice depends on the physics and the prediction you need.
+
+</details>

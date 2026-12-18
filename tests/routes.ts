@@ -83,6 +83,22 @@ async function run() {
                 body.includes('type="number"'),
               path,
             );
+          if (/^\/course\/F-[A-D]\//.test(path)) {
+            for (const marker of [
+              'id="principle"',
+              'id="math"',
+              'id="example"',
+              'class="worked-values"',
+              'id="reflect"',
+              'class="reasoning"',
+            ]) {
+              assert.ok(body.includes(marker), path + " missing " + marker);
+            }
+            assert.ok(
+              body.indexOf('id="example"') < body.indexOf('id="lab"'),
+              path,
+            );
+          }
           for (const edge of links) {
             if (edge.course === path)
               assert.ok(
