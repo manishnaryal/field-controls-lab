@@ -251,7 +251,7 @@ export const models: Record<string, Model> = {
       max: [12.5, 5],
       count: false,
     },
-    calc: (a, b) => Math.sqrt(a),
+    calc: (a) => Math.sqrt(a),
   },
   "f-a-7": {
     ...{
