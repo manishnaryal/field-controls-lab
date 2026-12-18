@@ -58,7 +58,7 @@ export function CodeTabs() {
               type="button"
               aria-pressed={activeTab === tab}
               onClick={() => setActiveTab(tab)}
-              className={`rounded px-3 py-1.5 text-sm font-semibold capitalize ${activeTab === tab ? "bg-white text-ink shadow-sm" : "text-steel"}`}
+              className={`rounded-sm px-3 py-1.5 text-sm font-semibold capitalize ${activeTab === tab ? "bg-white text-ink shadow-xs" : "text-steel"}`}
             >
               {tab}
             </button>

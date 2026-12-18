@@ -1,7 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { cn } from "../components/utils";
 import { emptyStudy, storageKey, studyStore } from "../lib/study-store";
+
+test("Lab styles keep opacity, variants and text size when colors change", () => {
+  assert.equal(
+    cn("text-sm text-steel bg-white", "text-ink bg-signal/10", {
+      "hover:bg-signal/5": true,
+      "bg-panel": false,
+    }),
+    "text-sm text-ink bg-signal/10 hover:bg-signal/5",
+  );
+});
+
+test("The card and active tab shadows replace each other in either order", () => {
+  assert.equal(cn("shadow-card", "shadow-xs"), "shadow-xs");
+  assert.equal(cn("shadow-xs", "shadow-card"), "shadow-card");
+});
 
 test("The published Lucide notice matches the installed icon library", () => {
   const notice = (file: string) =>
