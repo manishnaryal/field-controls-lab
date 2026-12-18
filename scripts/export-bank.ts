@@ -48,11 +48,11 @@ const rows = [
   }),
 ];
 const escapeCell = (entry: string) =>
-  '"' + (/^[=+@-]/.test(entry) ? "'" : "") + entry.replaceAll('"', '""') + '"';
+  '"' + (/^\s*[=+@-]/.test(entry) ? "'" : "") + entry.replaceAll('"', '""') + '"';
 writeFileSync(
   "public/question-bank.csv",
   "\uFEFF" +
-    rows.map((row) => row.map(escapeCell).join(",")).join("\r\n") +
-    "\r\n",
+    rows.map((row) => row.map(escapeCell).join(",")).join("\n") +
+    "\n",
 );
 console.log("Exported " + (rows.length - 1) + " questions.");

@@ -38,6 +38,7 @@ export function Header({ modules }: { modules: CourseModule[] }) {
   const pathname = usePathname(),
     ref = useRef<HTMLDialogElement>(null),
     [query, setQuery] = useState(""),
+    [limited, setLimited] = useState(false),
     [bank, setBank] = useState<Hit[]>([]);
   const study = useStudy();
   function open() {
@@ -45,9 +46,16 @@ export function Header({ modules }: { modules: CourseModule[] }) {
     ref.current?.showModal();
     if (!bank.length)
       fetch("/api/search")
-        .then((r) => r.json())
-        .then(setBank)
-        .catch(() => {});
+        .then((r) => {
+          if (!r.ok) throw Error("Search unavailable");
+          return r.json();
+        })
+        .then((rows) => {
+          if (!Array.isArray(rows)) throw Error("Invalid search index");
+          setBank(rows);
+          setLimited(false);
+        })
+        .catch(() => setLimited(true));
   }
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -158,6 +166,12 @@ export function Header({ modules }: { modules: CourseModule[] }) {
             </button>
           </div>
           <div className="hits">
+            {limited && (
+              <p role="status">
+                Showing modules and lessons only. Reopen search to retry the
+                full index.
+              </p>
+            )}
             <small>
               {query ? results.length + " results" : "Browse modules"}
             </small>

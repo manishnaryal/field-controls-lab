@@ -1,0 +1,10 @@
+name: Course suggestion
+description: Suggest a teaching improvement.
+body:
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would make this concept easier to understand?
+      description: Include the lesson path and a fictional example. Leave out personal information and copyrighted excerpts.
+    validations:
+      required: true

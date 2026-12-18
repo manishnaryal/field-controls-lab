@@ -1,0 +1,20 @@
+name: Reproducible problem
+description: Report a calculation, lesson or interface problem using fictional data.
+body:
+  - type: markdown
+    attributes:
+      value: Use the private route in SECURITY.md for vulnerabilities. Omit personal details, local paths, real machine logs and book files.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Lesson or lab and steps to reproduce
+      description: Give a relative route, browser version, units and synthetic inputs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and observed outcomes
+      description: Include a derivation or reference for calculation issues.
+    validations:
+      required: true

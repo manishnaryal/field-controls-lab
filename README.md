@@ -1,12 +1,27 @@
 # Field Controls Lab
 
-A Next.js course in control systems with 115 lessons and a Robotics capstone across 15 modules. The [textbook curriculum](http://127.0.0.1:3000/library) adds 40 readings, 172 topic sections with worked exercises, and 38 interactive labs across F1–F6 and AT1–AT6. The map, interview path, simulators and review tools run on the local machine.
+Learn control systems by changing a model and comparing the result with a calculation. The course is for engineering students, controls practitioners and interview candidates. It includes 115 lessons and a robotics capstone across 15 modules. The [textbook curriculum](http://127.0.0.1:3000/library) adds 40 readings, 172 worked exercises and 38 interactive labs.
+
+![Root locus lab showing two closed-loop poles, gain and pole-rate sliders, the course list on the left and lesson sections on the right](docs/course-preview.jpg)
+
+For a first experiment, open [Calibrate a tank gauge](http://127.0.0.1:3000/course/F-0/units-and-algebra#lab). With a 1 V empty reading and sensitivity of 0.04 V/cm, a 50 cm water level produces 3 V. Move the height to 75 cm and predict the reading before checking the simulated gauge. It should show 4 V. Use the left list to change lessons and the right outline to jump to the worked example. On narrow screens both menus are above the lesson.
 
 ## Running locally
 
-Use Node 24 and npm. In PowerShell from the extracted project directory, run `npm.cmd ci` on a fresh copy, then `npm.cmd run dev -- --hostname 127.0.0.1 --port 3000`. Open [the course](http://127.0.0.1:3000/). For a production build run `npm.cmd run build` followed by `npm.cmd start -- --hostname 127.0.0.1`.
+Use Node.js 24 and npm 11. Start from an authorized source ZIP extracted into its own folder, or clone an existing local copy with `git clone --no-local "<path-to-repository>" field-controls-lab`. Open the folder containing `package.json`. There is no public download URL.
 
-- [Maths and physics prerequisites](http://127.0.0.1:3000/course/F-0) starts Foundations with 15 optional lessons. Use the module quiz to find gaps, or open **Review prerequisites** in a later lesson’s navigation to revisit a related example. Each refresher links forward to the applications it supports.
+```sh
+npm ci
+npm run dev -- --hostname 127.0.0.1 --port 3000
+```
+
+Open [the course](http://127.0.0.1:3000/). Use `npm.cmd` in PowerShell if script execution is disabled. For a production run, stop the development server, run `npm run build` and then `npm start -- --hostname 127.0.0.1 --port 3000`. If the port is busy, choose another port and adjust the local links. A different port has separate progress.
+
+The instructions were tested on Windows. The npm scripts use Node.js and require no browser extensions or user account. Install dependencies with development tools included. No API keys or environment file are needed. Set `NEXT_TELEMETRY_DISABLED=1` in your shell to disable Next.js tool telemetry. Installation and audit use the npm registry. After installation, reading, search, simulations, fonts and practice use the local server. Keep it running. The site has no offline page cache. If the search index is unavailable, local module and lesson names remain searchable.
+
+## Using the course
+
+- [Maths and physics prerequisites](http://127.0.0.1:3000/course/F-0) starts Foundations with 15 optional lessons. Try the module quiz to find gaps, or open **Review prerequisites** in a later lesson’s navigation.
 - **Books** follows the [assigned topics and chapter references](docs/curriculum-coverage.md). Search by book, topic or chapter. Choose a local PDF inside a reading to open the corresponding page. The selection lasts for the current tab session and the site never uploads the PDF. See the [F5 notebook run](docs/notebook-verification.md) for execution details.
 - **Textbook problems** at [Practice by chapter](http://127.0.0.1:3000/practice/chapters) let you review the setup, enter numerical results and open worked solutions. Reading and exercise completion are saved separately from the original lesson scores.
 - **Textbook labs** at [Labs by chapter](http://127.0.0.1:3000/labs/textbooks) include editable controls, CSV download of plotted values and settings, and a solve-time benchmark in AT1. The [Python workbook](public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [MATLAB example](public/practice/flywheel_mpc.m) requires Optimization Toolbox and has not been run in MATLAB.
@@ -23,7 +38,7 @@ Each activity is a trusted local MDX file in `content/<module>/`. Copy a file in
 
 For a new lesson, reuse a calculator key from [lib/models.ts](lib/models.ts) or add a new typed model there. The default calculation uses the two labeled engineering inputs. Specialized labs are in [Widget](components/Widget.tsx), [RobotLab](components/RobotLab.tsx) and [lib/simulations](lib/simulations). Keep the formula and units in sync with the exercise. The oral prompts in [lib/interviews.ts](lib/interviews.ts) are original material and are associated by model key. Refresh [the bank](public/question-bank.csv) with `npm.cmd run export:bank`. Production builds also regenerate it.
 
-Use [lib/course.ts](lib/course.ts) to edit track order, books, prerequisites or module names. Reading references follow the supplied course blueprint and local Controls Mastery Path study plan. The reading guide maps codes to editions and lessons. No textbook PDFs are included. PI5 and PI9 are partial holdings, and the PI9 chapter is background on fluid properties. The teaching material and questions were written locally from those references. They are independent of the inaccessible Claude cloud files.
+Use [lib/course.ts](lib/course.ts) to edit track order, books, prerequisites or module names. The reading guide maps codes to editions and lessons. No textbook PDFs are included. Some references cover selected chapters only.
 
 The simulations are teaching models. The [course experiments](lib/lesson-labs/index.ts) use labelled controls and plots to compare responses, track motion and test predictions. Add a model there, connect a matching textbook experiment or implement a dedicated interactive view in the lesson widget. The two-link arm uses rigid links, a point payload and numerical integration. Its pick-and-place report checks simulated joint limits, peak error and torque clipping. Treat its pass criterion as an exercise, never as hardware validation.
 
@@ -33,8 +48,30 @@ Each reading in [the curriculum directory](curriculum) corresponds to one entry 
 
 Run `npm.cmd run export:study` to regenerate the coverage guide and workbook. The workbook includes the Python snippets from the readings and numerical checks. Run its cells in order after changing those examples. The production build also refreshes these artifacts.
 
+## Privacy and accuracy
+
+Anyone sharing the same browser profile and site origin can view your saved course progress, answer results, study path, revision setting, last lesson and review schedule. Use **My progress → Clear course progress** and confirm to erase this record. Clearing site data or losing the profile also loses progress. There is no cloud backup. If storage cannot be read or written, check the warning on the progress page before leaving the tab. PDF choices use temporary browser URLs. Use **Forget** or reload the tab to release them. Downloaded files remain on your device.
+
+The browser requests pages, assets and the search index from the course server. Search terms and quiz answers are evaluated locally. Server operators may see requested URLs. The app has no analytics service or email sign-up. Keep private files outside the project, especially outside `public/`. See [security guidance](SECURITY.md).
+
+Use simulated results for study only. The [numerical comparison](docs/accuracy.md) checks a particular step response against an independent integrator. It does not validate a real controller, safety system or every simulation.
+
 ## Verification
 
-Run `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` and `npm.cmd run test:routes` in order. The last command uses the production build on a temporary loopback port and checks all lessons, standalone simulators, module overviews, reference sheets and core pages. When extending the curriculum, update the counts in the course and route tests.
+After `npm ci`, run these from a Git checkout.
 
-[Homepage artwork and generation prompt](docs/illustration.md)
+```sh
+npm run check:files
+npm run lint
+npm test
+npm run check:accuracy
+npm run build
+npm run test:routes
+npm audit
+```
+
+The file check needs Git metadata. The route checks start the production build on a temporary loopback port. Builds regenerate the tracked question bank, coverage guide and Python workbook. The MATLAB script is tracked source. Generated third-party notices are installation-specific and excluded from Git. If tracked outputs change, review the source and regenerated diff together. Only trusted contributors should edit the executable MDX.
+
+## Rights and participation
+
+All rights reserved for original materials. See [LICENSE](LICENSE), [third-party sources and notices](THIRD_PARTY.md), [contribution guidance](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md).

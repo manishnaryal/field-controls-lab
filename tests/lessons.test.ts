@@ -80,7 +80,7 @@ for (const [id, m] of Object.entries(lessonLabs)) {
   test(id + " · plotted experiments remain finite at slider corners", () => {
     const defaults = m.knobs.map((k) => k[4]);
     const grid = Array.from({ length: 2 ** m.knobs.length }, (_, mask) =>
-      m.knobs.map((k, i) => k[1 + ((mask >> i) & 1)]),
+      m.knobs.map((k, i) => ((mask >> i) & 1 ? k[2] : k[1])),
     );
     for (const values of [defaults, ...grid]) {
       const result = m.run(...values);

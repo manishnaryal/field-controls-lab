@@ -1,8 +1,17 @@
 "use client";
 import Link from "next/link";
-import { percent, Ring, useStudy } from "./progress";
+import { useState } from "react";
+import {
+  clearStudy,
+  percent,
+  Ring,
+  useStudy,
+  useStorageWarning,
+} from "./progress";
 import { route, type CourseModule } from "@/lib/course";
 export function ProgressView({ modules }: { modules: CourseModule[] }) {
+  const warning = useStorageWarning();
+  const [cleared, setCleared] = useState(false);
   const s = useStudy(),
     all = modules.flatMap((m) => m.lessons),
     weak = all.filter(
@@ -19,8 +28,8 @@ export function ProgressView({ modules }: { modules: CourseModule[] }) {
       </Link>
       <h1>My progress</h1>
       <p className="lede">
-        {s.done.length} of {all.length} activities complete. Scores and review
-        dates are saved in this browser.
+        {s.done.length} of {all.length} activities complete.{" "}
+        {warning || "Scores and review dates are saved in this browser."}
       </p>
       <Link className="text-link mb-6" href="/library">
         Textbook curriculum · {s.studied?.length || 0} readings complete ·{" "}
@@ -67,6 +76,31 @@ export function ProgressView({ modules }: { modules: CourseModule[] }) {
               Review flashcards →
             </Link>
           </div>
+          <section className="surface mt-5">
+            <h3>Data on this device</h3>
+            <p>
+              Anyone using this browser profile can see your progress. Clearing
+              it removes scores, answers, study history, settings and review
+              dates for this site.
+            </p>
+            <button
+              className="text-link"
+              type="button"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Permanently clear this course’s progress in this browser? This cannot be undone.",
+                  )
+                )
+                  setCleared(clearStudy());
+              }}
+            >
+              Clear course progress
+            </button>
+            {cleared && !warning && (
+              <p role="status">Course progress cleared.</p>
+            )}
+          </section>
         </aside>
       </div>
     </div>

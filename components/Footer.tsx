@@ -10,6 +10,12 @@ export function Footer() {
             Interactive lessons and engineering labs for control systems,
             robotics and industrial applications.
           </p>
+          <p className="mt-2">
+            Original materials · All rights reserved.{" "}
+            <a className="underline" href="/third-party-notices.txt">
+              Third-party notices
+            </a>
+          </p>
         </div>
         <div className="flex flex-wrap gap-4">
           <Link href="/library" className="hover:text-ink">

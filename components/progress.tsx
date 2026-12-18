@@ -1,37 +1,22 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { Summary } from "@/lib/course";
-export type Study = {
-  done: string[];
-  studied?: string[];
-  solved?: string[];
-  last?: string;
-  revision?: boolean;
-  scores: Record<string, number>;
-  deck: Record<string, { due: number; level: number }>;
-  answers: Record<string, number>;
-  path?: string[];
-};
-const initial: Study = { done: [], scores: {}, deck: {}, answers: {} };
-const key = "field-controls-study-v1";
-let state = initial,
-  loaded = false;
+import {
+  emptyStudy,
+  storageKey,
+  studyStore,
+  type Study,
+} from "../lib/study-store";
+
+const store = studyStore(() => window.localStorage);
 const listeners = new Set<() => void>();
-function read() {
-  if (!loaded && typeof window !== "undefined") {
-    loaded = true;
-    try {
-      state = { ...initial, ...JSON.parse(localStorage.getItem(key) ?? "{}") };
-    } catch {
-      state = initial;
-    }
-  }
-  return state;
-}
-function refresh() {
-  loaded = false;
-  read();
+function notify() {
   listeners.forEach((fn) => fn());
+}
+function refresh(event: StorageEvent) {
+  if (event.key !== storageKey && event.key !== null) return;
+  store.reload();
+  notify();
 }
 function subscribe(fn: () => void) {
   listeners.add(fn);
@@ -42,17 +27,22 @@ function subscribe(fn: () => void) {
   };
 }
 export function useStudy() {
-  return useSyncExternalStore(subscribe, read, () => initial);
+  return useSyncExternalStore(subscribe, store.load, () => emptyStudy);
+}
+export function useStorageWarning() {
+  return useSyncExternalStore(subscribe, store.warning, () => "");
+}
+export function clearStudy() {
+  const cleared = store.clear();
+  notify();
+  return cleared;
 }
 export function save(change: Partial<Study>) {
-  state = { ...read(), ...change };
-  try {
-    localStorage.setItem(key, JSON.stringify(state));
-  } catch {}
-  listeners.forEach((fn) => fn());
+  store.save(change);
+  notify();
 }
 export function review(id: string, success: boolean) {
-  const { deck } = read();
+  const { deck } = store.load();
   const level = success ? Math.min(5, (deck[id]?.level || 0) + 1) : 0;
   save({
     deck: {

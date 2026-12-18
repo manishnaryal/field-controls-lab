@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Activity, BrainCircuit, Mail, RadioTower, RotateCcw, Target, Trophy } from "lucide-react";
+import { Activity, BrainCircuit, RadioTower, RotateCcw, Target, Trophy } from "lucide-react";
 import { AiTutorPlaceholder } from "@/components/AiTutorPlaceholder";
 import { CodeTabs } from "@/components/CodeTabs";
 import { MetricCard } from "@/components/MetricCard";
@@ -519,20 +519,10 @@ export function MasterLab({ scenario }: { scenario?: string }) {
             <div className="space-y-4">
               <AiTutorPlaceholder />
               <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-card">
-                <div className="flex items-center gap-2">
-                  <Mail className="h-5 w-5 text-signal" aria-hidden="true" />
-                  <h3 className="font-semibold text-ink">Email capture placeholder</h3>
-                </div>
-                <div className="mt-4 flex gap-2">
-                  <input
-                    type="email"
-                    placeholder="engineer@example.com"
-                    className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-signal"
-                  />
-                  <button type="button" className="rounded-md bg-ink px-3 py-2 text-sm font-semibold text-white">
-                    Join
-                  </button>
-                </div>
+                <h3 className="font-semibold text-ink">Before you use the results</h3>
+                <p className="mt-2 text-sm leading-6 text-steel">
+                  This model uses synthetic data. A stable plot alone cannot validate controller settings for real equipment.
+                </p>
               </section>
             </div>
           </section>

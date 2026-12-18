@@ -27,6 +27,9 @@ async function run() {
     const paths = [
       "/",
       "/progress",
+      "/about",
+      "/blog",
+      "/pricing",
       "/practice",
       "/library",
       "/labs/textbooks",
@@ -52,6 +55,17 @@ async function run() {
       if (file.endsWith(".ipynb")) assert.equal(JSON.parse(text).nbformat, 4);
       else assert.match(text, /function .*flywheel_mpc/);
     }
+    const notices = await fetch(root + "/third-party-notices.txt");
+    assert.equal(notices.status, 200);
+    const terms = await notices.text();
+    for (const named of [
+      "react@",
+      "katex@",
+      "@fontsource-variable/inter@",
+      "lucide-react@",
+      "SIL OPEN FONT LICENSE",
+    ])
+      assert.ok(terms.includes(named), named);
     const search = await (await fetch(root + "/api/search")).json();
     // 116 formulas, 164 lesson interview cards and 46 standalone bank questions.
     assert.equal(search.length, 326 + studyHits().length);
@@ -66,6 +80,11 @@ async function run() {
               !body.includes('id="__next_error__"'),
             path,
           );
+          assert.ok(body.includes('href="/third-party-notices.txt"'), path);
+          if (path === "/progress")
+            assert.ok(body.includes("Clear course progress"));
+          if (path.includes("real-world-pid"))
+            assert.ok(!body.includes('type="email"'));
           if (path.endsWith("?quiz=1"))
             assert.ok(
               body.includes("One new situation per lesson") &&

@@ -3,45 +3,55 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run export:notices",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "tsx --test tests/course.test.ts tests/curriculum.test.ts tests/lessons.test.ts",
+    "test": "tsx --test tests/course.test.ts tests/curriculum.test.ts tests/lessons.test.ts tests/release.test.ts",
     "test:routes": "tsx tests/routes.ts",
     "export:bank": "tsx scripts/export-bank.ts",
     "export:study": "tsx scripts/export-study.ts",
-    "prebuild": "npm run export:bank && npm run export:study"
+    "prebuild": "npm run export:bank && npm run export:study && npm run export:notices",
+    "check:accuracy": "tsx scripts/check-accuracy.ts",
+    "check:files": "node scripts/check-files.mjs",
+    "export:notices": "node scripts/export-notices.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "@mdx-js/mdx": "^3.1.1",
-    "@types/node": "^20.12.12",
-    "@types/react": "^19.2.15",
-    "@types/react-dom": "^19.2.3",
-    "autoprefixer": "^10.4.19",
     "clsx": "^2.1.1",
     "katex": "^0.19.1",
     "lucide-react": "^0.468.0",
-    "next": "^16.2.6",
-    "postcss": "8.5.15",
+    "next": "^16.5.3",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "recharts": "^3.8.1",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
     "tailwind-merge": "^2.3.0",
-    "tailwindcss": "^3.4.3",
-    "typescript": "^5.4.5",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@types/node": "^20.12.12",
+    "@types/react": "^19.2.15",
+    "@types/react-dom": "^19.2.3",
+    "autoprefixer": "^10.4.19",
     "eslint": "^9.39.0",
-    "eslint-config-next": "^16.2.6",
+    "eslint-config-next": "^16.5.3",
+    "postcss": "8.5.35",
     "prettier": "^3.10.3",
-    "tsx": "^4.23.16"
+    "tailwindcss": "^3.4.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.4.5"
   },
   "overrides": {
-    "postcss": "8.5.15"
+    "postcss": "$postcss",
+    "katex": "$katex"
+  },
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "24.x",
+    "npm": ">=11"
   }
 }

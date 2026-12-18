@@ -1,0 +1,68 @@
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+const read = (path) => readFileSync(path, "utf8");
+const { packages } = JSON.parse(read("package-lock.json"));
+const fallback = {
+  "client-only": "node_modules/react/LICENSE",
+  "victory-vendor": "docs/licenses/victory.txt",
+  "remark-math": "docs/licenses/remark-math.txt",
+  "rehype-katex": "docs/licenses/remark-math.txt",
+};
+const inventory = [],
+  notices = new Map();
+function add(label, path) {
+  const terms = read(path).replaceAll("\r", "").trim();
+  if (!terms) throw Error("Empty license for " + label);
+  const labels = notices.get(terms) ?? [];
+  labels.push(label);
+  notices.set(terms, labels);
+}
+for (const [dir, info] of Object.entries(packages)) {
+  if (!dir) continue;
+  const name = dir.split("node_modules/").at(-1);
+  const label = name + "@" + info.version;
+  const source = "https://www.npmjs.com/package/" + name + "/v/" + info.version;
+  inventory.push(
+    [label, info.license, info.dev ? "development" : "runtime", source].join(
+      " | ",
+    ),
+  );
+  if (info.dev || !existsSync(dir)) continue;
+  const files = readdirSync(dir, { withFileTypes: true }).filter(
+    (f) => f.isFile() && /^(licen[cs]e|copying|notice)([._-]|$)/i.test(f.name),
+  );
+  if (!files.length && fallback[name]) add(label, fallback[name]);
+  else if (!files.length) throw Error("Review license for " + label);
+  for (const f of files) add(label, join(dir, f.name));
+}
+for (const dir of [
+  "node_modules/next/dist/compiled",
+  "node_modules/victory-vendor/lib-vendor",
+]) {
+  for (const entry of readdirSync(dir, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (entry.isFile() && /^(licen[cs]e|notice)([._-]|$)/i.test(entry.name)) {
+      const path = join(entry.parentPath, entry.name);
+      add(path.replaceAll("\\", "/").split("node_modules/").at(-1), path);
+    }
+  }
+}
+const output = [
+  "Field Controls Lab | Third-party notices",
+  "The project rights notice does not apply to third-party components.",
+  "The inventory includes optional platforms and tools. License texts below cover installed runtime packages and bundled notices found in Next.js and Victory.",
+  inventory.sort().join("\n"),
+  ...[...notices].map(
+    ([terms, labels]) => labels.sort().join("\n") + "\n\n" + terms,
+  ),
+];
+writeFileSync("public/third-party-notices.txt", output.join("\n\n") + "\n");
+console.log(
+  inventory.length +
+    " locked entries and " +
+    notices.size +
+    " distinct notice texts.",
+);
