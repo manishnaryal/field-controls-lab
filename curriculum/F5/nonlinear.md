@@ -36,7 +36,7 @@ Watch $N_{\rm eff}=1/\sum_i w_i^2$ in the comparison lab. Uniform weights give t
 
 ? With weights 0.7, 0.1, 0.1 and 0.1, what is the effective count? | 1.923~0.002 | The sum of squares is 0.52. Its reciprocal lies below half the population of four, so the lab would resample.
 
-## Future information and adaptive tracking | Notebooks 13–14 · smoothing and adaptive filtering
+## Future information and adaptive tracking | Notebooks 13–14 · 13-Smoothing.ipynb and 14-Adaptive-Filtering.ipynb
 
 A fixed-interval smoother revisits an entire recorded trajectory. A fixed-lag smoother delays the estimate by a set number of observations. A fixed-point smoother keeps updating one historical instant, such as launch time. Use the F6 offline exercise to see where uncertainty falls. A controller can only use results available at its actuation timestamp.
 

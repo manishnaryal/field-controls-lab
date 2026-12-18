@@ -44,7 +44,7 @@ export default async function Sheet({
                   <small>{l.reading}</small>
                 </td>
                 <td>
-                  <Typeset tex={l.tex} />
+                  <Typeset tex={l.tex} scrollable />
                 </td>
                 <td>{l.note}</td>
               </tr>

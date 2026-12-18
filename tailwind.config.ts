@@ -7,8 +7,8 @@ const config: Config = {
       colors: {
         ink: "#101820",
         steel: "#3f5666",
-        signal: "#d94f30",
-        copper: "#b77b3b",
+        signal: "#b63c21",
+        copper: "#865120",
         panel: "#f7f9fb"
       },
       boxShadow: {

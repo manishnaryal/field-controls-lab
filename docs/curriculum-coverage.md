@@ -6,7 +6,7 @@ This guide follows the assigned chapter ranges and topic list for F1–F6 and AT
 
 Each section ends with a practice question and a worked solution. PDF page references count from the cover of the supplied edition. F5 follows the notebook numbers. The two MPC readings share the same benchmark. The lab directory lists it once.
 
-The original [practice workbook](../public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [F5 execution notes](notebook-verification.md) document the separate runs of the supplied notebooks. The [MATLAB controller](../public/practice/flywheel_mpc.m) needs MATLAB and Optimization Toolbox and has not been run in MATLAB.
+The original [practice workbook](../public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [F5 execution notes](notebook-verification.md) document the separate runs of the supplied notebooks. The [flywheel controller](../public/practice/flywheel_mpc.m) was [checked in GNU Octave](accuracy.md). Its MATLAB branch needs Optimization Toolbox and remains unverified.
 
 ## F1 · Åström & Murray · Feedback Systems, 2nd ed.
 
@@ -204,7 +204,7 @@ Multivariate Kalman filter · state and measurement models · process and measur
 - [Build one complete Kalman step](http://127.0.0.1:3000/library/F5/tracking#part-2) · Notebook 07 · 07-Kalman-Filter-Math.ipynb
 - [Tune by inspecting innovations](http://127.0.0.1:3000/library/F5/tracking#part-3) · Notebook 08 · 08-Designing-Kalman-Filters.ipynb
   - [Lab · Tune a two-state position tracker](http://127.0.0.1:3000/library/F5/tracking#lab-innovations)
-- [Debug a multichannel implementation](http://127.0.0.1:3000/library/F5/tracking#part-4) · Notebook 08 · measurement dimensions
+- [Debug a multichannel implementation](http://127.0.0.1:3000/library/F5/tracking#part-4) · Notebook 08 · 08-Designing-Kalman-Filters.ipynb
 
 [Practice this reading](http://127.0.0.1:3000/practice/chapters?book=F5#tracking)
 
@@ -217,7 +217,7 @@ Nonlinear filtering · EKF vs UKF · particles · smoothing · adaptive filterin
 - [Extended Kalman filter on the same record](http://127.0.0.1:3000/library/F5/nonlinear#part-3) · Notebook 11 · 11-Extended-Kalman-Filters.ipynb
   - [Lab · Three filters on one sensor record](http://127.0.0.1:3000/library/F5/nonlinear#lab-comparison)
 - [Bootstrap particle filtering](http://127.0.0.1:3000/library/F5/nonlinear#part-4) · Notebook 12 · 12-Particle-Filters.ipynb
-- [Future information and adaptive tracking](http://127.0.0.1:3000/library/F5/nonlinear#part-5) · Notebooks 13–14 · smoothing and adaptive filtering
+- [Future information and adaptive tracking](http://127.0.0.1:3000/library/F5/nonlinear#part-5) · Notebooks 13–14 · 13-Smoothing.ipynb and 14-Adaptive-Filtering.ipynb
 - [Review the H-infinity filter](http://127.0.0.1:3000/library/F5/nonlinear#part-6) · Appendix D · Appendix-D-HInfinity-Filters.ipynb
 
 [Practice this reading](http://127.0.0.1:3000/practice/chapters?book=F5#nonlinear)

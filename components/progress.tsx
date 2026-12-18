@@ -58,7 +58,7 @@ export function percent(ls: Summary[], done: string[]) {
 }
 export function Ring({ value }: { value: number }) {
   return (
-    <div className="ring-meter" aria-label={value + "% complete"}>
+    <div className="ring-meter" role="img" aria-label={value + "% complete"}>
       <svg viewBox="0 0 40 40" aria-hidden="true">
         <circle cx="20" cy="20" r="18" />
         <circle

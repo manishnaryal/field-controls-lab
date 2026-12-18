@@ -46,7 +46,7 @@ export function Block({ text }: { text: string }) {
     return <div className="book-note">{rich(text.slice(2))}</div>;
   if (text.startsWith("~~~"))
     return (
-      <pre className="example-code">
+      <pre className="example-code" tabIndex={0}>
         <code>{text.slice(3, -3).trim()}</code>
       </pre>
     );
@@ -58,10 +58,11 @@ export function Block({ text }: { text: string }) {
           Download flywheel_mpc.m ↓
         </a>
         <p>
-          MATLAB and Optimization Toolbox required. Use a Mux to combine speed
+          For Simulink, use a Mux to combine speed
           and zero-based tick, then call flywheel_mpc(u) in an Interpreted
           MATLAB Function block. The example implements the browser lab’s
-          full-state controller. The file has not been run in MATLAB.
+          full-state controller. The standalone example runs in GNU Octave.
+          The MATLAB path requires Optimization Toolbox and is unverified.
         </p>
       </div>
     );

@@ -26,7 +26,7 @@ export function SystemDiagram({
   const sensorLabel = [hasNoise ? "noise" : null, "filter lag"].filter(Boolean).join(" + ");
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4">
+    <section className="min-w-0 rounded-lg border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-signal">System diagram</p>
@@ -35,7 +35,7 @@ export function SystemDiagram({
         <p className="text-xs font-semibold text-steel">r(t) {"->"} e(t) {"->"} u(t) {"->"} y(t)</p>
       </div>
 
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto" tabIndex={0}>
         <svg
           className="min-w-[760px]"
           viewBox="0 0 980 390"

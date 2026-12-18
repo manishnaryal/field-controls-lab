@@ -1,18 +1,18 @@
 function [volts, solveSeconds, exitFlag] = flywheel_mpc(input)
 % FLYWHEEL_MPC One control step for the Field Controls Lab AT1 flywheel.
-% Requires MATLAB and Optimization Toolbox (quadprog). Simulation only.
+% MATLAB + Optimization Toolbox (quadprog) or GNU Octave (qp). Simulation only.
 % input is [speed_in_radians_per_second, tick_index_starting_at_zero].
 % For Simulink, mux speed and tick into an Interpreted MATLAB Function
 % block with expression flywheel_mpc(u). Output width 1. Sample time 0.02.
 % Feed its output into the plant with A=exp(-0.1), B=4*(1-A), C=1, D=0.
 % No estimator or delay. Constraints and cost match browser lab defaults.
-% Offline check in MATLAB:
-% x=0; for k=0:99, [v,t,f]=flywheel_mpc([x,k]); assert(f>0)
-% x=exp(-.1)*x+4*(1-exp(-.1))*v; assert(abs(x)<=20+1e-6); end
+% Run tests/check_flywheel.m from the repository root for a closed-loop check.
 
-assert(numel(input)==2 && all(isfinite(input(:))));
-speed = input(1);
-tick = round(input(2));
+assert(isfloat(input) && isreal(input) && isvector(input) && ...
+    numel(input)==2 && all(isfinite(input(:))), 'Expected a finite [speed, tick] vector.');
+speed = double(input(1));
+tick = double(input(2));
+assert(tick>=0 && tick==fix(tick), 'Tick must be a nonnegative integer.');
 a = exp(-.1);
 b = 4*(1-a);
 N = 8;
@@ -21,7 +21,8 @@ vmax = 8;
 xmax = 20;
 assert(abs(speed)<=xmax+1e-6, 'Start inside the speed constraint.');
 persistent opts
-if isempty(opts)
+isOctave = exist('OCTAVE_VERSION','builtin') ~= 0;
+if ~isOctave && isempty(opts)
     opts = optimoptions('quadprog','Algorithm','active-set','Display','off');
 end
 clockStart = tic;
@@ -42,7 +43,13 @@ f = Gamma'*(phi*speed-r(2:end)) - .25*D'*ff;
 G = [Gamma; -Gamma];
 h = [xmax-phi*speed; xmax+phi*speed];
 lim = vmax*ones(M,1);
-[U,~,exitFlag] = quadprog(H,f,G,h,[],[],-lim,lim,zeros(M,1),opts);
+if isOctave
+    % qp takes two-sided inequalities, with no lower bound on G*U.
+    [U,~,status] = qp(zeros(M,1),H,f,[],[],-lim,lim,-inf(size(h)),G,h);
+    exitFlag = double(status.info == 0);
+else
+    [U,~,exitFlag] = quadprog(H,f,G,h,[],[],-lim,lim,zeros(M,1),opts);
+end
 solveSeconds = toc(clockStart);
 if exitFlag > 0 && all(isfinite(U)) && all(G*U <= h+1e-6) && all(abs(U)<=lim+1e-6)
     volts = U(1);

@@ -15,3 +15,20 @@ Both start from zero displacement and velocity. The target changes to a unit ste
 | Acceptance threshold | Maximum below 10⁻⁸ |
 
 Recorded on Windows with Node.js 24.16.0. All samples are included. The largest discrepancy occurs in an undamped case where phase error can accumulate. Sampling and integration have finite precision. This comparison exercises one idealized continuous-time model. Delays, saturation, sensor noise, hardware limits and the other labs require separate analysis.
+
+## Flywheel controller
+
+For this optional comparison install GNU Octave with `octave-cli` on PATH. After `npm ci`, run `npm run check:flywheel` from the project root. The [test](../tests/check_flywheel.m) executes the [downloadable controller](../public/practice/flywheel_mpc.m) and the [comparison script](../scripts/check-flywheel.ts) checks its voltage trace against the [browser solver](../lib/studies/predictive.ts).
+
+Both controllers start from rest. For every 0.02 s interval the modeled speed changes from x to ax + 4(1 − a)u, with a = exp(−0.1). The horizon spans eight steps with five independent voltage moves. Voltage is limited to ±8 V and speed to ±20 rad/s. The target ramps to 24 rad/s, holds and returns to zero. The test also starts from each speed boundary and checks rejection of 11 invalid inputs.
+
+| Measurement | Windows, GNU Octave 11.3.0 and Node.js 24.16.0 |
+| --- | --- |
+| Samples | All 100 commands, ticks 0 through 99 |
+| Median absolute difference | 8.88 × 10⁻¹⁶ V |
+| Largest absolute difference | 2.46 × 10⁻¹³ V at tick 21 |
+| Acceptance threshold | Maximum below 10⁻⁸ V |
+
+Octave uses its built-in quadratic programming solver. The two solvers use the same ideal plant, constraints and objective. Agreement checks the numerical implementation for this trace. It cannot establish hardware behavior, solve-time guarantees or performance under disturbances.
+
+To check the separate MATLAB branch, run `run('tests/check_flywheel.m')` from the project root in MATLAB with Optimization Toolbox. That branch and the Simulink integration remain unverified.

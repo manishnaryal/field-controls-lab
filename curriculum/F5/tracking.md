@@ -50,7 +50,7 @@ The default record with a maneuver produces mean NIS about 1.73. A short record 
 
 ? A scalar innovation is 1.2 m and its predicted standard deviation is 0.6 m. What is its NIS? | 4 | Normalize to two standard deviations and square. Flag sustained runs separately from isolated excursions.
 
-## Debug a multichannel implementation | Notebook 08 · measurement dimensions
+## Debug a multichannel implementation | Notebook 08 · 08-Designing-Kalman-Filters.ipynb
 
 For planar motion you might store $[x,y,v_x,v_y]^T$ or $[x,v_x,y,v_y]^T$. Both conventions work. In the first, $H$ selects columns 1 and 2 using one-based indexing. In the second, it selects 1 and 3. Generate a synthetic state with four distinct entries and verify that the reported coordinates are correct before updating real data.
 

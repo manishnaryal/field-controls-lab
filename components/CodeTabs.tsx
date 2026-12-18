@@ -45,7 +45,7 @@ export function CodeTabs() {
   const [activeTab, setActiveTab] = useState<"python" | "matlab">("python");
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white shadow-card">
+    <section className="min-w-0 rounded-lg border border-slate-200 bg-white shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
         <div className="flex items-center gap-2">
           <Code2 className="h-5 w-5 text-signal" aria-hidden="true" />
@@ -56,6 +56,7 @@ export function CodeTabs() {
             <button
               key={tab}
               type="button"
+              aria-pressed={activeTab === tab}
               onClick={() => setActiveTab(tab)}
               className={`rounded px-3 py-1.5 text-sm font-semibold capitalize ${activeTab === tab ? "bg-white text-ink shadow-sm" : "text-steel"}`}
             >
@@ -64,8 +65,8 @@ export function CodeTabs() {
           ))}
         </div>
       </div>
-      <pre className="overflow-x-auto p-4 text-sm leading-6 text-slate-100">
-        <code className="block rounded-md bg-ink p-4">{snippets[activeTab]}</code>
+      <pre tabIndex={0} className="m-4 overflow-x-auto rounded-md bg-ink text-sm leading-6 text-slate-100">
+        <code className="block min-w-max p-4">{snippets[activeTab]}</code>
       </pre>
     </section>
   );

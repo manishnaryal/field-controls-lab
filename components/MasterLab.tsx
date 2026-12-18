@@ -199,18 +199,19 @@ export function MasterLab({ scenario }: { scenario?: string }) {
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-[1800px] gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[430px_minmax(0,1fr)] lg:px-8 2xl:grid-cols-[470px_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-[1800px] grid-cols-1 gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[430px_minmax(0,1fr)] lg:px-8 2xl:grid-cols-[470px_minmax(0,1fr)]">
         <aside className="rounded-lg border border-slate-200 bg-white shadow-card lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-hidden">
           <div className="border-b border-slate-200 p-3">
             <div className="flex items-center gap-2">
               <BrainCircuit className="h-5 w-5 text-signal" aria-hidden="true" />
               <h2 className="font-semibold text-ink">Control bench</h2>
             </div>
-            <div className="mt-3 grid grid-cols-5 gap-1 rounded-md border border-slate-200 bg-slate-50 p-1">
+            <div className="mt-3 grid grid-cols-3 gap-1 sm:grid-cols-5 rounded-md border border-slate-200 bg-slate-50 p-1">
               {controlTabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
+                  aria-pressed={controlTab === tab.id}
                   onClick={() => setControlTab(tab.id)}
                   className={`rounded px-2 py-2 text-xs font-semibold ${controlTab === tab.id ? "bg-white text-ink shadow-sm" : "text-steel"}`}
                 >
@@ -350,7 +351,7 @@ export function MasterLab({ scenario }: { scenario?: string }) {
           </div>
         </aside>
 
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <section className="rounded-lg border border-slate-200 bg-white p-3 shadow-card">
             <div className="grid gap-3 xl:grid-cols-[1fr_auto] xl:items-center">
               <div>
@@ -366,7 +367,7 @@ export function MasterLab({ scenario }: { scenario?: string }) {
           </section>
 
           <section className="rounded-lg border border-slate-200 bg-white p-3 shadow-card">
-            <div className="grid gap-3 xl:grid-cols-[1fr_1fr_1fr_auto]">
+            <div className="grid grid-cols-1 gap-3 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
               <label className="block">
                 <span className="text-xs font-semibold uppercase tracking-wide text-steel">Scenario</span>
                 <select
@@ -477,7 +478,7 @@ export function MasterLab({ scenario }: { scenario?: string }) {
               </div>
             </div>
 
-            <div className="mt-3 grid gap-3 2xl:grid-cols-[minmax(0,1.35fr)_minmax(520px,0.65fr)]">
+            <div className="mt-3 grid grid-cols-1 gap-3 2xl:grid-cols-[minmax(0,1.35fr)_minmax(520px,0.65fr)]">
               <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-4">
                 {chartView !== "comparison" ? (
                   <SimulationChart data={samples} type={chartView} variant="embedded" heightClassName="h-[370px]" />
@@ -514,7 +515,7 @@ export function MasterLab({ scenario }: { scenario?: string }) {
             </div>
           </section>
 
-          <section className="grid gap-3 xl:grid-cols-[1fr_360px] 2xl:grid-cols-[1fr_420px]">
+          <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_420px]">
             <CodeTabs />
             <div className="space-y-4">
               <AiTutorPlaceholder />
@@ -709,7 +710,7 @@ function ComparisonTable({
   }>;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200">
+    <div tabIndex={0} className="overflow-x-auto rounded-lg border border-slate-200">
       <table className="w-full min-w-[760px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-steel">

@@ -14,6 +14,7 @@
     "export:study": "tsx scripts/export-study.ts",
     "prebuild": "npm run export:bank && npm run export:study && npm run export:notices",
     "check:accuracy": "tsx scripts/check-accuracy.ts",
+    "check:flywheel": "tsx scripts/check-flywheel.ts",
     "check:files": "node scripts/check-files.mjs",
     "export:notices": "node scripts/export-notices.mjs"
   },

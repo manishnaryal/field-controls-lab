@@ -22,6 +22,6 @@ The inventory is a starting point for checking a specific distribution. A bundle
 
 ## Course and artwork
 
-[Reading guide](lib/course.ts) lists books and editions. The [coverage guide](docs/curriculum-coverage.md) identifies textbook chapters, notebook numbers and PDF page locations. Page numbers include the cover and can differ across editions. Original worked examples and numerical simulations are teaching interpretations. They are independent of any publisher or equipment manufacturer.
+The [reading sources](docs/sources.md) identify the books, editions, previews and notebook collection. The [coverage guide](docs/curriculum-coverage.md) identifies textbook chapters, notebook numbers and PDF page locations. Page numbers include the cover and can differ across editions. Original worked examples and numerical simulations are teaching interpretations. They are independent of any publisher or equipment manufacturer.
 
 The [homepage diagram](docs/illustration.md) plots the course model using SVG paths and gradients. The [course preview](docs/course-preview.jpg) is a local browser capture with synthetic data. It displays the bundled Inter typeface and interface icons described above. The [notebook verification notes](docs/notebook-verification.md) describe separate runs of third-party material. No rights to the cited books, third-party notebooks, trademarks or software are granted by the project notice.
