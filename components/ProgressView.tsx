@@ -22,6 +22,10 @@ export function ProgressView({ modules }: { modules: CourseModule[] }) {
         {s.done.length} of {all.length} activities complete. Scores and review
         dates are saved in this browser.
       </p>
+      <Link className="text-link mb-6" href="/library">
+        Textbook curriculum · {s.studied?.length || 0} readings complete ·{" "}
+        {s.solved?.length || 0} problems solved →
+      </Link>
       <div className="two-col">
         <div className="surface">
           {modules.map((m) => (

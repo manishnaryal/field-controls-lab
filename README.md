@@ -1,11 +1,14 @@
 # Field Controls Lab
 
-A Next.js course in control systems with 100 lessons and a Robotics capstone across 14 modules. The map, interview path, simulators and review tools run on the local machine.
+A Next.js course in control systems with 100 lessons and a Robotics capstone across 14 modules. The [textbook curriculum](http://127.0.0.1:3000/library) adds 40 readings, 172 topic sections with worked exercises, and 38 interactive labs across F1–F6 and AT1–AT6. The map, interview path, simulators and review tools run on the local machine.
 
 ## Running locally
 
 Use Node 24 and npm. In PowerShell from the extracted project directory, run `npm.cmd ci` on a fresh copy, then `npm.cmd run dev -- --hostname 127.0.0.1 --port 3000`. Open [the course](http://127.0.0.1:3000/). For a production build run `npm.cmd run build` followed by `npm.cmd start -- --hostname 127.0.0.1`.
 
+- **Books** follows the [assigned topics and chapter references](docs/curriculum-coverage.md). Search by book, topic or chapter. Choose a local PDF inside a reading to open the corresponding page. The selection lasts for the current tab session and the site never uploads the PDF. See the [F5 notebook run](docs/notebook-verification.md) for execution details.
+- **Textbook problems** at [Practice by chapter](http://127.0.0.1:3000/practice/chapters) let you review the setup, enter numerical results and open worked solutions. Reading and exercise completion are saved separately from the original lesson scores.
+- **Textbook labs** at [Labs by chapter](http://127.0.0.1:3000/labs/textbooks) include editable controls, CSV download of plotted values and settings, and a solve-time benchmark in AT1. The [Python workbook](public/practice/control-workbook.ipynb) uses NumPy and Matplotlib. The [MATLAB example](public/practice/flywheel_mpc.m) requires Optimization Toolbox and has not been run in MATLAB.
 - **Course** supports grid and list views, a suggested interview path and unrestricted module navigation. Ctrl+K searches lesson titles, formulas and interview cards.
 - **Practice** includes the full question bank, a 31-question core set, spaced review, 90-second mock answers and four response plots. [Download the CSV](public/question-bank.csv).
 - **Labs** opens the interactive models independently of the lessons. The original Master Lab is still at `/labs/real-world-pid`.
@@ -21,6 +24,12 @@ For a new lesson, reuse a calculator key from [lib/models.ts](lib/models.ts) or 
 Use [lib/course.ts](lib/course.ts) to edit track order, books, prerequisites or module names. Reading references follow the supplied course blueprint and local Controls Mastery Path study plan. The reading guide maps codes to editions and lessons. No textbook PDFs are included. PI5 and PI9 are partial holdings, and the PI9 chapter is background on fluid properties. The teaching material and questions were written locally from those references. They are independent of the inaccessible Claude cloud files.
 
 The simulations are teaching models. The generic explorers plot a relationship over a controlled range. The two-link arm uses rigid links, a point payload and numerical integration. Its pick-and-place report checks simulated joint limits, peak error and torque clipping. Treat its pass criterion as an exercise, never as hardware validation.
+
+## Editing textbook material
+
+Each reading in [the curriculum directory](curriculum) corresponds to one entry in [the curriculum index](lib/curriculum.ts). Start a section with `## Title | Reference · PDF 123` or the relevant notebook reference. Separate paragraphs with blank lines and use KaTeX for math. Every section has one worked exercise. Use `? Prompt | value~tolerance | Solution` for a numerical question and leave the answer blank for a reviewed explanation. Add a lab using `@ experimentName` from [the experiment registry](lib/studies/index.ts). Use `+ lesson-slug` for an earlier lesson widget.
+
+Run `npm.cmd run export:study` to regenerate the coverage guide and workbook. The workbook includes the Python snippets from the readings and numerical checks. Run its cells in order after changing those examples. The production build also refreshes these artifacts.
 
 ## Verification
 

@@ -5,7 +5,7 @@ export const definitions = [
     "Classical control",
     "Model a machine, predict its transient response and shape the loop in the frequency domain.",
     "",
-    "F1",
+    "F1 F2",
   ],
   [
     "F-B",
@@ -19,7 +19,7 @@ export const definitions = [
     "Digital control",
     "Move a continuous design onto a sampled controller and account for delay and quantization.",
     "F-B",
-    "F3",
+    "F2 F3 F4",
   ],
   [
     "F-D",
@@ -109,7 +109,7 @@ export const definitions = [
 export const pathOrder = ["F-A", "F-B", "PI-C", "F-C", "F-D"];
 export const library: Record<string, string> = {
   F1: "Åström & Murray · Feedback Systems, 2nd ed.",
-  F2: "Chen & Tomizuka · Introduction to Modern Controls (first two chapters)",
+  F2: "Chen & Tomizuka · Introduction to Modern Controls (three-chapter preview)",
   F3: "Franklin, Powell & Workman · Digital Control of Dynamic Systems, 3rd ed.",
   F4: "Veness · Controls Engineering in the FIRST Robotics Competition",
   F5: "Labbe · Kalman and Bayesian Filters in Python",

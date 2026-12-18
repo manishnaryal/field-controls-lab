@@ -3,6 +3,8 @@ import { useSyncExternalStore } from "react";
 import type { Summary } from "@/lib/course";
 export type Study = {
   done: string[];
+  studied?: string[];
+  solved?: string[];
   last?: string;
   revision?: boolean;
   scores: Record<string, number>;

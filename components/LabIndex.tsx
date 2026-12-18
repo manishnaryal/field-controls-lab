@@ -11,6 +11,9 @@ export function LabIndex({ modules }: { modules: CourseModule[] }) {
       <p className="lede">
         Change a parameter, inspect the response and test a prediction.
       </p>
+      <Link className="text-link mb-6" href="/labs/textbooks">
+        Explore textbook labs by chapter →
+      </Link>
       <div className="banner">
         <div>
           <span className="eyebrow">Master Lab</span>

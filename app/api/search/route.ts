@@ -1,8 +1,9 @@
+import { studyHits } from "@/lib/book-content";
 import { lessons } from "@/lib/load-course";
 import { route, num } from "@/lib/course";
 export function GET() {
-  return Response.json(
-    lessons().flatMap((l) => [
+  return Response.json([
+    ...lessons().flatMap((l) => [
       {
         name: l.formula,
         label: num(l) + " · Formula · " + l.title,
@@ -14,5 +15,6 @@ export function GET() {
         href: route(l) + "#interview",
       })),
     ]),
-  );
+    ...studyHits(),
+  ]);
 }

@@ -1,0 +1,471 @@
+.study-link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
+  margin-left: auto;
+  margin-right: 20px;
+  border: 1px solid #cfdef6;
+  background: white;
+  padding: 8px 14px;
+  border-radius: 9px;
+}
+.study-link:hover {
+  background: #edf4ff;
+}
+.study-link span:nth-of-type(2) {
+  display: none;
+}
+.bookshelf {
+  margin: 30px 0 60px;
+}
+.book-filter,
+.book-filter label,
+.book-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.book-filter {
+  justify-content: space-between;
+}
+.book-filter .view-toggle button {
+  font-size: 14px;
+  font-weight: 560;
+  padding: 9px 13px;
+}
+.book-filter label {
+  border: 1px solid #d3ddeb;
+  border-radius: 10px;
+  background: white;
+  color: var(--muted);
+  padding: 0 12px;
+  min-width: min(340px, 100%);
+}
+.book-filter label input[type="search"] {
+  border: 0;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 10px 0;
+}
+.book-links {
+  margin: 18px 0;
+}
+.book-links .tag {
+  padding: 6px 11px;
+}
+.study .shelf {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: 5%;
+  margin-bottom: 18px;
+  padding: 30px;
+}
+.book-title h2 {
+  margin: 15px 0 7px;
+  font-size: 23px;
+  line-height: 1.27;
+}
+.book-title p {
+  margin: 0 0 20px;
+}
+.book-title small {
+  color: var(--muted);
+}
+.shelf .tag {
+  font-size: 14px;
+}
+.book-unit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  padding: 16px 25px 16px 0;
+}
+.book-unit:first-child {
+  padding-top: 0;
+}
+.book-unit:last-child {
+  border: none;
+  padding-bottom: 0;
+}
+.book-unit > svg {
+  position: absolute;
+  right: 0;
+  top: 40%;
+  color: var(--accent);
+}
+.book-unit b {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  font-size: 17px;
+}
+.book-unit > span:not(.eyeline) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.eyeline {
+  color: var(--accent);
+  font-weight: 620;
+  font-size: 12px;
+  letter-spacing: 0.035em;
+}
+a.book-unit:hover b {
+  color: var(--accent);
+}
+.related-study {
+  margin-top: 25px;
+}
+.book-study {
+  max-width: 1180px;
+}
+.book-study .two-col {
+  grid-template-columns: minmax(0, 1fr) 305px;
+  gap: 4%;
+}
+.book-part {
+  border-top: 1px solid var(--border);
+  margin-top: 26px;
+  padding-top: 26px;
+}
+.book-part .eyeline {
+  margin-bottom: 8px;
+}
+.book-part p,
+.book-part li,
+.work-it details div {
+  font-size: 16px;
+  line-height: 1.85;
+  color: #314660;
+  overflow-wrap: anywhere;
+}
+.book-part strong {
+  font-weight: 640;
+  color: #152b49;
+}
+.book-part h3 {
+  margin: 24px 0 10px;
+}
+.book-study aside p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.display-math {
+  display: block;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #dae3f1;
+  border-radius: 12px;
+  color: #153b73;
+  padding: 17px 18px;
+  margin: 18px 0;
+}
+.display-math .katex-display {
+  margin: 0;
+  width: max-content;
+  min-width: 100%;
+}
+.inline-math .katex {
+  font-size: 1.1em;
+}
+.inline-math {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+  overflow-y: hidden;
+  padding: 2px 2px;
+  scrollbar-width: none;
+}
+.example-code {
+  background: #0b223d;
+  color: #deedff;
+  overflow: auto;
+  padding: 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  margin: 14px 0;
+}
+.book-note {
+  margin: 18px 0;
+  padding: 15px 19px;
+  background: #e9f1ff;
+  color: #274979;
+  border-left: 3px solid #628fee;
+  border-radius: 0 10px 10px 0;
+  font-size: 15px;
+}
+.work-it {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 23px;
+  margin: 24px 0;
+}
+.work-it > strong {
+  font-size: 13px;
+  color: var(--accent);
+}
+.work-it form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.work-it input {
+  border: 1px solid #c9d5e7;
+  padding: 9px 11px;
+  border-radius: 9px;
+  max-width: 155px;
+}
+.work-it details[open] summary {
+  margin-bottom: 12px;
+}
+.work-it form span {
+  font-size: 13px;
+}
+.small-toc {
+  display: none;
+}
+.practice-embed {
+  margin: 22px 0;
+}
+.practice-embed > a {
+  margin-bottom: 12px;
+}
+@media (min-width: 981px) and (max-width: 1100px) {
+  .bar .finder {
+    min-width: 126px;
+  }
+}
+@media (max-width: 980px) {
+  .study .shelf {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+  .book-title p {
+    margin-bottom: 5px;
+  }
+  .book-study .two-col {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .small-toc {
+    display: block;
+  }
+  .book-filter .view-toggle button {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .book-study .sticky-card {
+    position: static;
+    max-height: none;
+  }
+}
+@media (max-width: 730px) {
+  .top nav a svg {
+    display: none;
+  }
+  .study-link {
+    margin-right: 8px;
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .study-link span:first-of-type,
+  .study-link svg:last-child {
+    display: none;
+  }
+  .study-link span:nth-of-type(2) {
+    display: inline;
+  }
+  .book-filter label {
+    width: 100%;
+  }
+  .top nav {
+    gap: 4px;
+  }
+  .book-part p,
+  .book-part li,
+  .work-it details div {
+    font-size: 15px;
+  }
+  .display-math {
+    font-size: 14px;
+    padding: 13px;
+  }
+  .work-it {
+    padding: 16px;
+  }
+}
+@media (max-width: 385px) {
+  .top nav a {
+    font-size: 11px;
+  }
+  .book-filter .view-toggle button {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .book-filter .view-toggle {
+    gap: 0;
+  }
+}
+.experiment {
+  margin: 25px 0;
+}
+.experiment h3 {
+  margin: 15px 0;
+}
+.experiment .knob {
+  font-size: 13px;
+}
+.bench-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+}
+.bench-metrics div {
+  padding: 12px;
+  background: #edf4fe;
+  border-radius: 10px;
+}
+.bench-metrics small,
+.bench-metrics strong {
+  display: block;
+}
+.bench-metrics small {
+  font-size: 12px;
+  color: #475f7d;
+}
+.bench-metrics strong {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+.experiment .legend {
+  font-size: 12px;
+}
+.chapter-actions {
+  display: flex;
+  gap: 14px 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.book-links [aria-current="page"] {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.book-study article,
+.book-study .book-part,
+.book-study .experiment {
+  min-width: 0;
+}
+.book-part,
+.shelf,
+.experiment {
+  scroll-margin-top: 5px;
+}
+.book-part .lab-link .eyeline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.book-part .lab-link h3 {
+  margin: 12px 0;
+}
+.book-part .lab-link p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+.lab-link:hover h3 {
+  color: var(--accent);
+}
+.problem-list {
+  margin: 15px 0 24px;
+}
+.problem-list small {
+  margin-left: auto;
+}
+.work-it details {
+  margin-top: 12px;
+}
+.work-it summary {
+  cursor: pointer;
+}
+.book-study .actions {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+@media (max-width: 980px) {
+  .book-study .two-col,
+  .study .shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .book-study .two-col > article {
+    min-width: 0;
+  }
+  .book-study .sticky-card {
+    max-height: none;
+  }
+  .chapter-actions {
+    gap: 10px 14px;
+  }
+  .book-study .crumb {
+    flex-wrap: wrap;
+  }
+  .book-part,
+  .experiment,
+  .shelf {
+    scroll-margin-top: 5px;
+  }
+}
+.practice-context summary {
+  color: var(--blue);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 580;
+}
+.practice-context[open] {
+  padding: 16px 20px;
+  background: #eef4fc;
+  border-radius: 12px;
+}
+.experiment .legend button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 3px;
+  cursor: pointer;
+}
+.experiment .legend button[aria-pressed="false"] {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.experiment .legend button:hover {
+  color: var(--blue);
+}
+.plot-help {
+  margin-top: 14px;
+  color: var(--muted);
+  gap: 6px;
+}
+.plot-help small {
+  font-size: 12px;
+}
+.plot-help button {
+  font-size: 13px;
+}

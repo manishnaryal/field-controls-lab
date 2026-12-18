@@ -94,6 +94,12 @@ export function CourseMap({ modules }: { modules: CourseModule[] }) {
       </section>
       <div className="map-head">
         <h2>Course map</h2>
+        <Link className="study-link" href="/library">
+          <BookOpen size={17} />
+          <span>Textbook curriculum</span>
+          <span>Books</span>
+          <ArrowRight size={15} />
+        </Link>
         <div className="view-toggle">
           {[LayoutGrid, List].map((I, i) => (
             <button

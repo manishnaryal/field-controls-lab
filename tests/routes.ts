@@ -1,5 +1,7 @@
 import next from "next";
 import { createServer } from "node:http";
+import { books } from "../lib/curriculum";
+import { studyHits, contents } from "../lib/book-content";
 import { catalog } from "../lib/load-course";
 import { route } from "../lib/course";
 import assert from "node:assert/strict";
@@ -19,6 +21,9 @@ async function run() {
       "/progress",
       "/practice",
       "/library",
+      "/labs/textbooks",
+      ...books.map((b) => "/practice/chapters?book=" + b.code),
+      ...contents().map((x) => x.href),
       "/cheat-sheets",
       "/labs",
       "/labs/real-world-pid?scenario=hydraulicStick",
@@ -28,8 +33,18 @@ async function run() {
         ...m.lessons.flatMap((l) => [route(l), "/labs/explore/" + l.id]),
       ]),
     ];
+    for (const file of [
+      "/practice/flywheel_mpc.m",
+      "/practice/control-workbook.ipynb",
+    ]) {
+      const response = await fetch(root + file);
+      assert.equal(response.status, 200, file);
+      const text = await response.text();
+      if (file.endsWith(".ipynb")) assert.equal(JSON.parse(text).nbformat, 4);
+      else assert.match(text, /function .*flywheel_mpc/);
+    }
     const search = await (await fetch(root + "/api/search")).json();
-    assert.equal(search.length, 335);
+    assert.equal(search.length, 335 + studyHits().length);
     for (let i = 0; i < paths.length; i += 4)
       await Promise.all(
         paths.slice(i, i + 4).map(async (path) => {
@@ -46,6 +61,22 @@ async function run() {
               body.includes('id="interview"') && body.includes('id="lab"'),
               path,
             );
+          if (path.startsWith("/practice/chapters"))
+            assert.ok(body.includes("Worked solution"), path);
+          if (path.startsWith("/library/")) {
+            assert.ok(
+              body.includes('class="book-part"') &&
+                body.includes("Worked solution"),
+              path,
+            );
+            assert.ok(!body.includes("katex-error"), path);
+            for (const hit of studyHits().filter((h) =>
+              h.href.startsWith(path + "#"),
+            )) {
+              const anchor = hit.href.split("#")[1];
+              assert.ok(body.includes('id="' + anchor + '"'), hit.href);
+            }
+          }
           if (path.startsWith("/labs/explore/"))
             assert.ok(body.includes('class="sandbox"'), path);
         }),

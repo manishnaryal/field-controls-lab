@@ -3,6 +3,8 @@ import "@fontsource-variable/inter/index.css";
 import "./globals.css";
 import "./course.css";
 import "./study.css";
+import "katex/dist/katex.min.css";
+import "./books.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { catalog } from "@/lib/load-course";

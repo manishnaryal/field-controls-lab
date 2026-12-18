@@ -1,3 +1,4 @@
+import { ReadingLinks } from "@/components/ReadingLinks";
 import { notFound } from "next/navigation";
 import { catalog, lessons } from "@/lib/load-course";
 import { ModuleView } from "@/components/ModuleView";
@@ -12,6 +13,7 @@ export default async function Overview({
   return (
     <ModuleView
       moduleInfo={m}
+      studies={<ReadingLinks code={id} />}
       data={lessons().filter((l) => l.module === id)}
     />
   );

@@ -10,6 +10,8 @@ export function Plot({
   start = 0,
   dot,
   yLabel,
+  hiddenLines = [],
+  toggleLine,
 }: {
   lines: number[][];
   names: string[];
@@ -18,8 +20,10 @@ export function Plot({
   start?: number;
   dot?: [number, number];
   yLabel?: string;
+  hiddenLines?: number[];
+  toggleLine?: (i: number) => void;
 }) {
-  const all = lines.flat(),
+  const all = lines.filter((_, i) => !hiddenLines.includes(i)).flat(),
     top = Math.max(...all, 0),
     bottom = Math.min(0, ...all);
   const hi = top === bottom ? 1 : top,
@@ -29,17 +33,36 @@ export function Plot({
   return (
     <div className="plot">
       <div className="legend">
-        {names.map((n, i) => (
-          <span key={n}>
-            <i style={{ background: colors[i] }} />
-            {n}
-          </span>
-        ))}
+        {names.map((n, i) => {
+          const label = (
+            <>
+              <i style={{ background: colors[i] }} />
+              {n}
+            </>
+          );
+          return toggleLine && names.length > 1 ? (
+            <button
+              key={n}
+              type="button"
+              title={"Toggle " + n}
+              aria-pressed={!hiddenLines.includes(i)}
+              onClick={() => toggleLine(i)}
+            >
+              {label}
+            </button>
+          ) : (
+            <span key={n}>{label}</span>
+          );
+        })}
       </div>
       <svg
         viewBox="0 0 520 226"
         role="img"
-        aria-label={names.join(" and ") + " by " + axis}
+        aria-label={
+          names.filter((_, i) => !hiddenLines.includes(i)).join(" and ") +
+          " by " +
+          axis
+        }
       >
         {[0, 0.25, 0.5, 0.75, 1].map((t) => (
           <g key={t} stroke="#dae4f0" fill="#54647c" fontSize="12">
@@ -52,21 +75,31 @@ export function Plot({
             </text>
           </g>
         ))}
-        {lines.map((line, i) => (
-          <polyline
-            key={i}
-            points={line
-              .map(
-                (v, j) =>
-                  x(j / (line.length - 1)).toFixed(2) + "," + y(v).toFixed(2),
-              )
-              .join(" ")}
-            fill="none"
-            stroke={colors[i]}
-            strokeWidth="2.4"
-            strokeLinejoin="round"
-          />
-        ))}
+        {lines.map((line, i) =>
+          hiddenLines.includes(i) ? null : (
+            <polyline
+              key={i}
+              points={line
+                .map(
+                  (v, j) =>
+                    x(j / (line.length - 1)).toFixed(2) + "," + y(v).toFixed(2),
+                )
+                .join(" ")}
+              fill="none"
+              stroke={colors[i]}
+              strokeDasharray={
+                toggleLine &&
+                /^(target|reference|upper bound|critical|threshold|wall|[+−]95%)/i.test(
+                  names[i],
+                )
+                  ? "6 5"
+                  : undefined
+              }
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+          ),
+        )}
         {dot && (
           <circle
             cx={x((dot[0] - start) / (end - start))}

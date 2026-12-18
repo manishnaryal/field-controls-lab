@@ -22,9 +22,11 @@ import { Checks, Calculation } from "./Checks";
 import { useStudy, Ring, percent } from "./progress";
 export function ModuleView({
   moduleInfo: m,
+  studies,
   data,
 }: {
   moduleInfo: CourseModule;
+  studies: React.ReactNode;
   data: Lesson[];
 }) {
   const [step, setStep] = useState(0);
@@ -108,6 +110,7 @@ export function ModuleView({
               </>
             )}
           </div>
+          {studies}
         </article>
         <aside>
           <div className="surface">

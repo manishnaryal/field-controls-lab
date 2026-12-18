@@ -11,17 +11,19 @@ import {
   Layers,
   FlaskConical,
   Files,
+  LibraryBig,
   ArrowUpRight,
 } from "lucide-react";
 import { route, num, type CourseModule } from "@/lib/course";
 import { useStudy, percent } from "./progress";
 const links = [
   ["/", "Course", BookOpen],
+  ["/library", "Books", LibraryBig],
   ["/practice", "Practice", Layers],
   ["/labs", "Labs", FlaskConical],
   ["/cheat-sheets", "Cheat sheets", Files],
 ] as const;
-type Hit = { name: string; label: string; href: string };
+type Hit = { name: string; label: string; keywords?: string; href: string };
 export function Header({ modules }: { modules: CourseModule[] }) {
   const pathname = usePathname(),
     ref = useRef<HTMLDialogElement>(null),
@@ -56,7 +58,11 @@ export function Header({ modules }: { modules: CourseModule[] }) {
       .trim()
       .toLowerCase()
       .split(/\s+/)
-      .every((q) => (h.name + " " + h.label).toLowerCase().includes(q));
+      .every((q) =>
+        (h.name + " " + h.label + " " + (h.keywords || ""))
+          .toLowerCase()
+          .includes(q),
+      );
   const results = query.trim()
     ? [...base, ...bank].filter(match)
     : base.filter((x) => x.href.split("/").length === 3);
@@ -134,8 +140,8 @@ export function Header({ modules }: { modules: CourseModule[] }) {
                 }
               }}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search lessons, formulas and questions"
-              aria-label="Search lessons, formulas and questions"
+              placeholder="Search lessons, books, formulas and questions"
+              aria-label="Search lessons, books, formulas and questions"
             />
             <button aria-label="Close" onClick={() => ref.current?.close()}>
               <X size={20} />

@@ -58,6 +58,9 @@ export function Practice({
         Rehearse a technical interview, review missed concepts or diagnose a
         machine from its response.
       </p>
+      <Link className="text-link mb-6" href="/practice/chapters">
+        Practice textbook problems with worked solutions →
+      </Link>
       <div className="tabs">
         {sorts.map((s, i) => (
           <button aria-pressed={i === tab} key={s} onClick={() => change(i)}>
