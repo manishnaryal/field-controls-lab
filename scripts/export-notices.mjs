@@ -32,6 +32,20 @@ for (const [dir, info] of Object.entries(packages)) {
   const files = readdirSync(dir, { withFileTypes: true }).filter(
     (f) => f.isFile() && /^(licen[cs]e|copying|notice)([._-]|$)/i.test(f.name),
   );
+  // Unix platforms ship libvips separately. Windows bundles it with sharp.
+  // Both publish their library-by-library licensing table in the README.
+  const separateVips = name.startsWith("@img/sharp-libvips-");
+  if (separateVips || name.startsWith("@img/sharp-win32-")) {
+    const path = join(dir, "README.md");
+    const notice = read(path);
+    if (
+      !/^## Licensing\s*$/m.test(notice) ||
+      !/^\| libvips\s*\| LGPL/m.test(notice)
+    )
+      throw Error("Review libvips notices for " + label);
+    add(label, path);
+  }
+  if (separateVips && !files.length) continue;
   if (!files.length && fallback[name]) add(label, fallback[name]);
   else if (!files.length) throw Error("Review license for " + label);
   for (const f of files) add(label, join(dir, f.name));
