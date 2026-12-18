@@ -18,6 +18,8 @@
 
 The project uses the packages as installed. It overrides dependency resolution for PostCSS and KaTeX. For packages missing a top-level license file, the notice generator includes the React license for its client marker and upstream texts for [remark-math and rehype-katex](docs/licenses/remark-math.txt) and [Victory](docs/licenses/victory.txt). These texts come from the [remark-math repository](https://github.com/remarkjs/remark-math/blob/main/license) and [Victory v37.3.6](https://github.com/FormidableLabs/victory/blob/v37.3.6/LICENSE.txt). Upstream attributions are retained.
 
+The platform packages for libvips list the bundled libraries and their terms in the package README. The generator includes that notice from the installed `@img/sharp-libvips-*` package or from `@img/sharp-win32-*` on Windows. It also retains the sharp license file.
+
 The inventory is a starting point for checking a specific distribution. A bundled server, browser build or hosted service needs a separate review of the actual files, notices and any source obligations. Do not distribute the local dependency tree or Next.js caches.
 
 ## Course and artwork
