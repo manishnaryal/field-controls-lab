@@ -15,6 +15,8 @@ test("Every reading code leads to a published citation", () => {
     "AT1",
   ]);
   assert.throws(() => readingCodes("F1 §1 · PI99 §2"));
+  assert.match(markdownCredit("F5"), /Jr\. \[Kalman/);
+  assert.match(readingCredit("F5"), /Jr\. Kalman/);
   for (const [code, source] of Object.entries(sources)) {
     assert.equal(new URL(source.url).protocol, "https:");
     assert.ok(docs.includes(markdownCredit(code)), code);

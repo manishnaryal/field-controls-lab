@@ -195,9 +195,13 @@ export function licenseLink(code: NonNullable<Source["license"]>) {
   };
 }
 
+function authorLine(authors: string) {
+  return authors.endsWith(".") ? authors : authors + ".";
+}
+
 export function citation(code: string) {
   const s = sources[code];
-  return s.authors + ". " + s.title + ". " + s.edition;
+  return authorLine(s.authors) + " " + s.title + ". " + s.edition;
 }
 
 export function readingCredit(reading: string) {
@@ -208,7 +212,7 @@ export function markdownCredit(code: string) {
   const s = sources[code];
   const license = s.license && licenseLink(s.license);
   return [
-    s.authors + ". [" + s.title + "](" + s.url + ").",
+    authorLine(s.authors) + " [" + s.title + "](" + s.url + ").",
     s.edition,
     s.note,
     license && "[Text license · " + license.label + "](" + license.href + ").",

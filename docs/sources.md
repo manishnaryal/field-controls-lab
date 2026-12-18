@@ -24,7 +24,7 @@ Tyler Veness. [Controls Engineering in the FIRST Robotics Competition](https://g
 
 ### F5
 
-Roger R. Labbe Jr.. [Kalman and Bayesian Filters in Python](https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python). Notebooks 01–14 and Appendix D. The project README identifies the book license below and MIT for software. Check individual file notices before reuse. [Text license · CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Roger R. Labbe Jr. [Kalman and Bayesian Filters in Python](https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python). Notebooks 01–14 and Appendix D. The project README identifies the book license below and MIT for software. Check individual file notices before reuse. [Text license · CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Further reading on Kalman filtering · [R. E. Kalman, A New Approach to Linear Filtering and Prediction Problems (1960)](https://doi.org/10.1115/1.3662552).
 
