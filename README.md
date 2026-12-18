@@ -12,7 +12,7 @@
 
 ## Running locally
 
-Use **Node.js 24** and **npm 11**. The course runs on your computer without an account, API key or environment file. Only the standalone exercises need Python or GNU Octave.
+Use **Node.js 26 or 24** and **npm 11 or later**. The course runs on your computer without an account, API key or environment file. Only the standalone exercises need Python or GNU Octave.
 
 1. Clone the repository, or use **Code → Download ZIP** on GitHub and extract it into its own folder.
 
@@ -117,6 +117,10 @@ npm audit
 ```
 
 The file check uses Git metadata. The route checks start the production build on a temporary loopback port. For the optional solver comparison, put `octave-cli` on your PATH and run `npm run check:flywheel`.
+
+`npm run lint` runs ESLint 10 across JavaScript and TypeScript, then the Next.js Core Web Vitals rules. The [Next.js lint workspace](tools/next-lint/package.json) keeps ESLint 9 for the import, React and accessibility plugins that still require it. A single `npm ci` installs both from the root lockfile. Use `npm ls --all` to check for conflicting peers.
+
+CI builds and tests the course on both supported Node.js versions. The lockfile includes Node 26 declarations. To reproduce the Node 24 compatibility check, use Node 24 and run `npm install --no-save --ignore-scripts @types/node@24.19.5` after `npm ci`. This checks that the code still compiles against the older API. Another `npm ci` restores the locked declarations.
 
 <details>
 <summary>Editing the course</summary>

@@ -19,7 +19,9 @@ function add(label, path) {
   notices.set(terms, labels);
 }
 for (const [dir, info] of Object.entries(packages)) {
-  if (!dir) continue;
+  // The private lint workspace and its local link are project files.
+  // Include its installed dependencies in the inventory like any others.
+  if (!dir || info.link || dir === "tools/next-lint") continue;
   const name = dir.split("node_modules/").at(-1);
   const label = name + "@" + info.version;
   const source = "https://www.npmjs.com/package/" + name + "/v/" + info.version;

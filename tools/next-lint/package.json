@@ -1,0 +1,12 @@
+{
+  "name": "@field-controls/next-lint",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lint": "cd ../.. && eslint --config tools/next-lint/eslint.config.mjs ."
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3"
+  }
+}
