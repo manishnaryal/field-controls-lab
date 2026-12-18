@@ -48,6 +48,24 @@ export function LessonView({
   useEffect(() => {
     save({ last: l.id });
   }, [l.id]);
+  // Fields above a linked question can reflow as the lesson and math fonts
+  // load. Realign the question once, leaving normal section navigation alone.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!questions.some((item) => item.id === id)) return;
+    let cancelled = false;
+    const frame = requestAnimationFrame(async () => {
+      await document.fonts.ready;
+      if (cancelled || window.location.hash.slice(1) !== id) return;
+      const question = document.getElementById(id);
+      question?.scrollIntoView({ block: "start" });
+      question?.querySelector("summary")?.focus({ preventScroll: true });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [questions]);
   const book = l.reading.split(" ")[0];
   const foundations = l.module.startsWith("F-");
   const refresher = l.module === "F-0";
