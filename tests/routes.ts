@@ -53,7 +53,8 @@ async function run() {
       else assert.match(text, /function .*flywheel_mpc/);
     }
     const search = await (await fetch(root + "/api/search")).json();
-    assert.equal(search.length, 335 + studyHits().length);
+    // 101 formulas, 134 lesson interview cards and 46 standalone bank questions.
+    assert.equal(search.length, 281 + studyHits().length);
     for (let i = 0; i < paths.length; i += 4)
       await Promise.all(
         paths.slice(i, i + 4).map(async (path) => {

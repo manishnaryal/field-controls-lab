@@ -5,6 +5,7 @@ import { catalog, lessons } from "../lib/load-course";
 import { library } from "../lib/course";
 import { models } from "../lib/models";
 import { interviews } from "../lib/interviews";
+import { bankQuestions, isTemplateCard } from "../lib/question-bank";
 import { simulateArm, dynamics, blend } from "../lib/simulations/arm";
 import {
   plan,
@@ -110,4 +111,30 @@ test("preview, identification, nonlinear motion and sensor fusion", () => {
   assert.ok(dropout.uncertainty[135] > localize(4, 6, false).uncertainty[135]);
   assert.ok(dropout.fused[200] < dropout.odom[200]);
   assert.ok(Math.hypot(...phaseTrace(2, 1).at(-1)!) < 1);
+});
+
+test("standalone interview bank links to real lessons and replaces template cards", () => {
+  const all = lessons();
+  assert.equal(bankQuestions.filter((b) => b.set === "Case study").length, 31);
+  assert.ok(bankQuestions.filter((b) => b.set === "Classic").length >= 15);
+  assert.equal(
+    new Set(bankQuestions.map((b) => b.id)).size,
+    bankQuestions.length,
+  );
+  assert.equal(
+    new Set(bankQuestions.map((b) => b.q)).size,
+    bankQuestions.length,
+  );
+  for (const b of bankQuestions) {
+    assert.ok(
+      all.some((l) => l.module === b.module && l.id === b.lesson),
+      b.id,
+    );
+    assert.ok(b.answer.length > 120 && b.followUps.length >= 1, b.id);
+    assert.ok(!isTemplateCard(b.q), b.id);
+  }
+  const templates = all
+    .flatMap((l) => l.cards)
+    .filter((c) => isTemplateCard(c.q));
+  assert.equal(templates.length, 100);
 });

@@ -121,7 +121,7 @@ export function Practice({
                   <span className="tag mr-2">{c.module}</span>
                   {c.q}
                 </summary>
-                <p>{c.answer}</p>
+                <p className="whitespace-pre-line">{c.answer}</p>
                 <div className="between">
                   <Link className="text-link" href={c.href}>
                     Study {c.title} →
@@ -209,7 +209,7 @@ function Deck({ items }: { items: Item[] }) {
       </div>
       <div className="flash">
         <h2>{card.q}</h2>
-        {show && <p>{card.answer}</p>}
+        {show && <p className="whitespace-pre-line">{card.answer}</p>}
       </div>
       {show ? (
         <div className="between">
@@ -324,7 +324,7 @@ function Mock({ items }: { items: Item[] }) {
           <p>
             <b>Compare your answer</b>
           </p>
-          <p>{card.answer}</p>
+          <p className="whitespace-pre-line">{card.answer}</p>
           <div className="between">
             <button className="btn outline-btn" onClick={() => next(false)}>
               Needs review
