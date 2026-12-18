@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { emptyStudy, storageKey, studyStore } from "../lib/study-store";
+
+test("The published Lucide notice matches the installed icon library", () => {
+  const notice = (file: string) =>
+    readFileSync(file, "utf8").replaceAll("\r\n", "\n").trim();
+  assert.equal(
+    notice("docs/licenses/lucide.txt"),
+    notice("node_modules/lucide-react/LICENSE"),
+  );
+});
 
 function sandbox() {
   const data = new Map([["unrelated", "keep"]]);
